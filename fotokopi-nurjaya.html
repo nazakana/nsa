@@ -8683,27 +8683,63 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             }
 
-            const valPotonganJam = row.potongan_jam || row.potonganjam;
-            if (valPotonganJam) {
-                const menitBiji = dapatkanTotalMenit(valPotonganJam);
-                if (menitBiji > 0) {
-                    totalMenitPotongan += menitBiji;
-                    const valAlasanPot = row.alasan_potongan_jam || row.alasanpotonganjam;
-                    const txtAlasanPot = valAlasanPot ? String(valAlasanPot).trim() : "Potongan jam kerja";
-                    listHtmlPotongan += `<li><span class="font-bold text-slate-700">${tanggalRapi}:</span> ${txtAlasanPot}</li>`;
-                }
-            }
+function formatTanggalDenganHari(tglStr) {
+    if (!tglStr) return "";
 
-            const valTambahanJam = row.tambahan_jam || row.tambahanjam;
-            if (valTambahanJam) {
-                const menitBiji = dapatkanTotalMenit(valTambahanJam);
-                if (menitBiji > 0) {
-                    totalMenitTambahan += menitBiji;
-                    const valAlasanTam = row.alasan_tambahan_jam || row.alasantambahanjam;
-                    const txtAlasanTam = valAlasanTam ? String(valAlasanTam).trim() : "Tambahan jam kerja";
-                    listHtmlTambahan += `<li><span class="font-bold text-slate-700">${tanggalRapi}:</span> ${txtAlasanTam}</li>`;
-                }
-            }
+    const str = String(tglStr).trim();
+    const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let tanggalObj = null;
+
+    // Mendukung format DD/MM/YYYY atau DD-MM-YYYY
+    const matchDmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (matchDmy) {
+        const hariAngka = parseInt(matchDmy[1], 10);
+        const bulanAngka = parseInt(matchDmy[2], 10);
+        const tahunAngka = parseInt(matchDmy[3], 10);
+        tanggalObj = new Date(tahunAngka, bulanAngka - 1, hariAngka);
+    } else {
+        // Fallback jika formatnya YYYY-MM-DD, ISO string, atau objek Date
+        const parsed = new Date(str);
+        if (!isNaN(parsed.getTime())) {
+            tanggalObj = parsed;
+        }
+    }
+
+    if (!tanggalObj || isNaN(tanggalObj.getTime())) {
+        return str;
+    }
+
+    const dd = String(tanggalObj.getDate()).padStart(2, "0");
+    const mm = String(tanggalObj.getMonth() + 1).padStart(2, "0");
+    const yyyy = tanggalObj.getFullYear();
+    const hari = namaHari[tanggalObj.getDay()];
+
+    return `${hari}, ${dd}/${mm}/${yyyy}`;
+}
+
+const tanggalTampil = formatTanggalDenganHari(tanggalRapi);
+
+const valPotonganJam = row.potongan_jam || row.potonganjam;
+if (valPotonganJam) {
+    const menitBiji = dapatkanTotalMenit(valPotonganJam);
+    if (menitBiji > 0) {
+        totalMenitPotongan += menitBiji;
+        const valAlasanPot = row.alasan_potongan_jam || row.alasanpotonganjam;
+        const txtAlasanPot = valAlasanPot ? String(valAlasanPot).trim() : "Potongan jam kerja";
+        listHtmlPotongan += `<li class="text-slate-200 mb-3"><span class="inline-block bg-rose-100 text-rose-900 text-xs font-bold px-2 py-0.5 rounded-md mb-1">${tanggalTampil}</span><br><span class="text-sm leading-relaxed">${txtAlasanPot}</span></li>`;
+    }
+}
+
+const valTambahanJam = row.tambahan_jam || row.tambahanjam;
+if (valTambahanJam) {
+    const menitBiji = dapatkanTotalMenit(valTambahanJam);
+    if (menitBiji > 0) {
+        totalMenitTambahan += menitBiji;
+        const valAlasanTam = row.alasan_tambahan_jam || row.alasantambahanjam;
+        const txtAlasanTam = valAlasanTam ? String(valAlasanTam).trim() : "Tambahan jam kerja";
+        listHtmlTambahan += `<li class="text-slate-200 mb-3"><span class="inline-block bg-emerald-100 text-emerald-900 text-xs font-bold px-2 py-0.5 rounded-md mb-1">${tanggalTampil}</span><br><span class="text-sm leading-relaxed">${txtAlasanTam}</span></li>`;
+    }
+}
         });
 
         dataPresensiHitung.hariJadwal2 = j2;
