@@ -10413,7 +10413,129 @@ window.simpanDataSuhuApotek = async function(e) {
 
     return false;
 };
+// ================= HELPER PARSING NAMA SHEET & PERSENTASE INPUT =================
+let cacheDaftarSheetBulan = [];
 
+function parseSheetNameToMeta(sheetName) {
+    const namaBulanList = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const match = String(sheetName || "").trim().match(/^([a-zA-Z]+)\s*(\d{4})$/);
+    if (!match) {
+        const now = new Date();
+        const t = now.getFullYear();
+        const b = now.getMonth();
+        return {
+            sheetName: `${namaBulanList[b]}${t}`,
+            namaBulan: namaBulanList[b],
+            tahun: t,
+            bulanIdx: b,
+            jumlahHari: new Date(t, b + 1, 0).getDate(),
+            label: `${namaBulanList[b]} ${t}`
+        };
+    }
+
+    const bulanStr = match[1].toLowerCase();
+    const tahun = parseInt(match[2], 10);
+    const bulanIdx = namaBulanList.findIndex(b => b.toLowerCase() === bulanStr);
+    const validBulanIdx = bulanIdx >= 0 ? bulanIdx : new Date().getMonth();
+    const namaBulan = namaBulanList[validBulanIdx];
+    const jumlahHari = new Date(tahun, validBulanIdx + 1, 0).getDate();
+
+    return {
+        sheetName: `${namaBulan}${tahun}`,
+        namaBulan,
+        tahun,
+        bulanIdx: validBulanIdx,
+        jumlahHari,
+        label: `${namaBulan} ${tahun}`
+    };
+}
+
+async function fetchDaftarSheetBulan(defaultSheetName) {
+    try {
+        const res = await fetch(`${API_URL_SUHU_APOTEK}?action=getSheets`);
+        const json = await res.json();
+        if (json && json.status === "success" && Array.isArray(json.sheets) && json.sheets.length > 0) {
+            cacheDaftarSheetBulan = json.sheets;
+            const adaDefault = cacheDaftarSheetBulan.some(s => s.sheetName.toLowerCase() === defaultSheetName.toLowerCase());
+            if (!adaDefault) {
+                const metaDef = parseSheetNameToMeta(defaultSheetName);
+                cacheDaftarSheetBulan.unshift({
+                    sheetName: metaDef.sheetName,
+                    label: metaDef.label
+                });
+            }
+            return cacheDaftarSheetBulan;
+        }
+    } catch (err) {
+        console.warn("Gagal deteksi daftar sheet bulan:", err);
+    }
+
+    const metaFallback = parseSheetNameToMeta(defaultSheetName);
+    cacheDaftarSheetBulan = [{ sheetName: metaFallback.sheetName, label: metaFallback.label }];
+    return cacheDaftarSheetBulan;
+}
+
+function hitungPersentaseInputBulan(dataArray, jumlahHari, namaBulan) {
+    const totalTargetShift = jumlahHari * 2;
+    const shiftTerisiSet = new Set();
+
+    const extractDayNum = (tglStr) => {
+        if (!tglStr) return 0;
+        let str = String(tglStr).trim();
+        if (str.includes("T")) str = str.split("T")[0];
+        if (str.includes("-")) {
+            const parts = str.split("-");
+            return parseInt(parts[parts.length - 1], 10) || 0;
+        }
+        return parseInt(str, 10) || 0;
+    };
+
+    const isValidVal = (val) => val !== null && val !== undefined && val !== "" && val !== "-" && !String(val).includes("T");
+
+    if (Array.isArray(dataArray)) {
+        dataArray.forEach(row => {
+            const dayNum = extractDayNum(row.tanggal);
+            if (dayNum >= 1 && dayNum <= jumlahHari) {
+                if (isValidVal(row.temperatur_1) || isValidVal(row.kelembapan_1)) {
+                    shiftTerisiSet.add(`${dayNum}-1`);
+                }
+                if (isValidVal(row.temperatur_2) || isValidVal(row.kelembapan_2)) {
+                    shiftTerisiSet.add(`${dayNum}-2`);
+                }
+            }
+        });
+    }
+
+    const jumlahTerisi = shiftTerisiSet.size;
+    const persenRaw = totalTargetShift > 0 ? (jumlahTerisi / totalTargetShift) * 100 : 0;
+    const persenFormatted = Number.isInteger(persenRaw) ? `${persenRaw}%` : `${persenRaw.toFixed(1).replace('.', ',')}%`;
+
+    let teksIndikator = "";
+    let status = "kurang";
+
+    if (persenRaw >= 100) {
+        teksIndikator = `Bulan ${namaBulan} telah diinput lengkap 100% (${jumlahTerisi} dari ${totalTargetShift} jadwal shift)`;
+        status = "lengkap";
+    } else if (jumlahTerisi === 0) {
+        teksIndikator = `Bulan ${namaBulan} belum diinput sama sekali 0% (0 dari ${totalTargetShift} jadwal shift)`;
+        status = "kurang";
+    } else {
+        teksIndikator = `Bulan ${namaBulan} hanya diinput ${persenFormatted} (${jumlahTerisi} dari ${totalTargetShift} jadwal shift)`;
+        status = persenRaw >= 80 ? "sedang" : "kurang";
+    }
+
+    return {
+        jumlahTerisi,
+        totalTargetShift,
+        persenRaw,
+        persenFormatted,
+        teksIndikator,
+        status
+    };
+}
 // State global untuk menyimpan data & instance Chart.js agar tab bisa berpindah instan tanpa fetch ulang
 let cacheDataRekapSuhuApotek = [];
 let cacheMetaBulanRekap = { tahun: new Date().getFullYear(), bulanIdx: new Date().getMonth(), jumlahHari: 30 };
@@ -10446,35 +10568,15 @@ window.switchTabRekapGrafik = function(jenisTab) {
     renderGrafikRekapSuhu();
 };
 
-// Buka Modal Grafik Rekap Bulanan
+// Buka Modal Grafik Rekap Bulanan (Auto-detek sheet & hitung persentase input)
 window.bukaModalRekapSuhu = async function() {
     const modalRekap = document.getElementById('modal-rekap-suhu-apotek');
     if (!modalRekap) return;
 
     const inputTgl = document.getElementById('input-suhu-tanggal');
-    let tglValue = inputTgl ? inputTgl.value : "";
-    if (!tglValue) {
-        tglValue = new Date().toISOString().split('T')[0];
-    }
+    const tglValue = (inputTgl && inputTgl.value) ? inputTgl.value : new Date().toISOString().split('T')[0];
+    const defaultSheetName = getNamaSheetSuhu(tglValue);
 
-    const sheetName = getNamaSheetSuhu(tglValue);
-    const parts = tglValue.split('-');
-    const tahun = parts.length >= 2 ? parseInt(parts[0], 10) : new Date().getFullYear();
-    const bulanIdx = parts.length >= 2 ? parseInt(parts[1], 10) - 1 : new Date().getMonth();
-    const jumlahHari = new Date(tahun, bulanIdx + 1, 0).getDate(); // Otomatis 28/29/30/31 hari sesuai bulan
-
-    cacheMetaBulanRekap = { tahun, bulanIdx, jumlahHari };
-
-    const labelBulan = document.getElementById('rekap-label-bulan');
-    if (labelBulan) {
-        const namaBulanList = [
-            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-        ];
-        labelBulan.textContent = `Bulan: ${namaBulanList[bulanIdx] || ""} ${tahun}`;
-    }
-
-    // Reset tab default ke Suhu setiap kali modal dibuka
     activeTabRekapGrafik = 'suhu';
     const btnSuhu = document.getElementById('tab-btn-grafik-suhu');
     const btnKelembapan = document.getElementById('tab-btn-grafik-kelembapan');
@@ -10485,43 +10587,89 @@ window.bukaModalRekapSuhu = async function() {
 
     modalRekap.classList.remove('hidden');
 
+    const selectEl = document.getElementById('rekap-select-bulan');
+    if (selectEl) {
+        selectEl.innerHTML = `<option value="${defaultSheetName}">Memuat daftar bulan...</option>`;
+    }
+
+    const daftarSheets = await fetchDaftarSheetBulan(defaultSheetName);
+    if (selectEl) {
+        selectEl.innerHTML = daftarSheets.map(s =>
+            `<option value="${s.sheetName}" ${s.sheetName.toLowerCase() === defaultSheetName.toLowerCase() ? 'selected' : ''}>Bulan: ${s.label}</option>`
+        ).join('');
+    }
+
+    await gantiBulanRekapSuhu(selectEl ? selectEl.value : defaultSheetName);
+};
+
+window.gantiBulanRekapSuhu = async function(sheetNamePilihan) {
+    if (!sheetNamePilihan) return;
+
+    const meta = parseSheetNameToMeta(sheetNamePilihan);
+    cacheMetaBulanRekap = meta;
+
     const containerTabel = document.getElementById('rekap-suhu-tabel-container');
+    const elIndikator = document.getElementById('rekap-indikator-persen');
+
+    if (elIndikator) {
+        elIndikator.className = "text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 text-slate-500 flex items-center gap-2";
+        elIndikator.innerHTML = `<i class="fas fa-circle-notch animate-spin text-pink-500"></i> <span>Menghitung persentase input Bulan ${meta.namaBulan}...</span>`;
+    }
+
     if (containerTabel) {
         containerTabel.innerHTML = `
             <div class="flex flex-col items-center justify-center py-14 text-gray-400 gap-2">
                 <i class="fas fa-circle-notch animate-spin text-2xl text-pink-500"></i>
-                <span class="text-xs font-semibold">Memuat grafik pemantauan ${sheetName}...</span>
+                <span class="text-xs font-semibold">Memuat grafik pemantauan ${meta.label}...</span>
             </div>
         `;
     }
 
     try {
-        const response = await fetch(`${API_URL_SUHU_APOTEK}?sheetName=${sheetName}`);
+        const response = await fetch(`${API_URL_SUHU_APOTEK}?sheetName=${meta.sheetName}`);
         const result = await response.json();
 
-        if (result && result.status === "success" && Array.isArray(result.data) && result.data.length > 0) {
-            cacheDataRekapSuhuApotek = result.data;
+        cacheDataRekapSuhuApotek = (result && result.status === "success" && Array.isArray(result.data)) ? result.data : [];
+
+        const infoPersen = hitungPersentaseInputBulan(cacheDataRekapSuhuApotek, meta.jumlahHari, meta.namaBulan);
+        if (elIndikator) {
+            if (infoPersen.status === "lengkap") {
+                elIndikator.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2";
+                elIndikator.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> <span>${infoPersen.teksIndikator}</span>`;
+            } else if (infoPersen.status === "sedang") {
+                elIndikator.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2";
+                elIndikator.innerHTML = `<i class="fas fa-exclamation-circle text-amber-600"></i> <span>${infoPersen.teksIndikator}</span>`;
+            } else {
+                elIndikator.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-2";
+                elIndikator.innerHTML = `<i class="fas fa-triangle-exclamation text-rose-600"></i> <span>${infoPersen.teksIndikator}</span>`;
+            }
+        }
+
+        if (cacheDataRekapSuhuApotek.length > 0) {
             renderGrafikRekapSuhu();
         } else {
-            cacheDataRekapSuhuApotek = [];
             containerTabel.innerHTML = `
                 <div class="flex flex-col items-center justify-center py-14 text-gray-400 gap-2">
                     <i class="fas fa-chart-area text-3xl text-gray-300"></i>
-                    <span class="text-xs font-semibold">Belum ada data pemantauan untuk ${sheetName}.</span>
+                    <span class="text-xs font-semibold">Belum ada data pemantauan untuk ${meta.label}.</span>
                 </div>
             `;
         }
     } catch (err) {
         console.warn("Gagal mengambil data rekap:", err);
-        containerTabel.innerHTML = `
-            <div class="flex flex-col items-center justify-center py-14 text-rose-400 gap-2">
-                <i class="fas fa-exclamation-triangle text-2xl"></i>
-                <span class="text-xs font-semibold">Gagal memuat data dari Cloud. Pastikan koneksi stabil.</span>
-            </div>
-        `;
+        if (elIndikator) {
+            elIndikator.innerHTML = `<i class="fas fa-exclamation-triangle text-rose-500"></i> <span>Gagal menghitung persentase input.</span>`;
+        }
+        if (containerTabel) {
+            containerTabel.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-14 text-rose-400 gap-2">
+                    <i class="fas fa-exclamation-triangle text-2xl"></i>
+                    <span class="text-xs font-semibold">Gagal memuat data dari Cloud. Pastikan koneksi stabil.</span>
+                </div>
+            `;
+        }
     }
 };
-
 // Render 2 Grafik Line Chart (Shift 1 & Shift 2) dengan Sumbu Y Paten (Sticky)
 window.renderGrafikRekapSuhu = function() {
     const container = document.getElementById('rekap-suhu-tabel-container');
@@ -10975,64 +11123,83 @@ var cacheDataBulanIni = [];
 var namaSheetAktifGlobal = "";
 var chartInstancesA4 = [];
 
-// 9. Buka Modal Preview Laporan A4 Landscape
+// 9. Buka Modal Preview Laporan A4 Landscape (Auto-detek sheet & hitung persentase input)
 window.bukaModalPreviewLaporanA4 = async function() {
     const modalPreview = document.getElementById('modal-preview-laporan-a4');
     if (!modalPreview) return;
 
     const inputTgl = document.getElementById('input-suhu-tanggal');
-    let tglValue = inputTgl ? inputTgl.value : "";
-    if (!tglValue) {
-        tglValue = new Date().toISOString().split('T')[0];
-    }
-
-    namaSheetAktifGlobal = getNamaSheetSuhu(tglValue);
-
-    const labelBulanA4 = document.getElementById('a4-label-bulan');
-    const parts = tglValue.split('-');
-    let tahunInt = new Date().getFullYear();
-    let bulanIndexInt = new Date().getMonth();
-
-    if (parts.length >= 2) {
-        tahunInt = parseInt(parts[0], 10);
-        bulanIndexInt = parseInt(parts[1], 10) - 1;
-        const namaBulanList = [
-            "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
-            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-        ];
-        if (labelBulanA4) {
-            labelBulanA4.textContent = `Bulan: ${namaBulanList[bulanIndexInt]} ${tahunInt}`;
-        }
-    }
+    const tglValue = (inputTgl && inputTgl.value) ? inputTgl.value : new Date().toISOString().split('T')[0];
+    const defaultSheetName = getNamaSheetSuhu(tglValue);
 
     modalPreview.classList.remove('hidden');
     requestAnimationFrame(adjustA4ScaleForDevice);
+
+    const selectA4 = document.getElementById('a4-select-bulan');
+    if (selectA4) {
+        selectA4.innerHTML = `<option value="${defaultSheetName}" class="text-slate-900">Memuat bulan...</option>`;
+    }
+
+    const daftarSheets = await fetchDaftarSheetBulan(defaultSheetName);
+    if (selectA4) {
+        selectA4.innerHTML = daftarSheets.map(s =>
+            `<option value="${s.sheetName}" class="text-slate-900" ${s.sheetName.toLowerCase() === defaultSheetName.toLowerCase() ? 'selected' : ''}>Bulan: ${s.label}</option>`
+        ).join('');
+    }
+
+    await gantiBulanLaporanA4(selectA4 ? selectA4.value : defaultSheetName);
+};
+
+window.gantiBulanLaporanA4 = async function(sheetNamePilihan) {
+    if (!sheetNamePilihan) return;
+
+    const meta = parseSheetNameToMeta(sheetNamePilihan);
+    namaSheetAktifGlobal = meta.sheetName;
+
+    const labelBulanA4 = document.getElementById('a4-label-bulan');
+    if (labelBulanA4) {
+        labelBulanA4.textContent = `Bulan: ${meta.label}`;
+    }
+
+    const elPersenA4 = document.getElementById('a4-indikator-persen');
+    if (elPersenA4) {
+        elPersenA4.textContent = `• Kelengkapan Input: Menghitung data ${meta.namaBulan}...`;
+    }
 
     const containerA4 = document.getElementById('a4-tabel-container');
     if (containerA4) {
         containerA4.innerHTML = `
             <div class="flex flex-col items-center justify-center h-full text-gray-400 gap-2">
                 <i class="fas fa-circle-notch animate-spin text-3xl text-pink-600"></i>
-                <span class="text-xs font-semibold">Menyiapkan grafik laporan A4 Landscape...</span>
+                <span class="text-xs font-semibold">Menyiapkan grafik laporan A4 (${meta.label})...</span>
             </div>
         `;
     }
 
     try {
-        const response = await fetch(`${API_URL_SUHU_APOTEK}?sheetName=${namaSheetAktifGlobal}`);
+        const response = await fetch(`${API_URL_SUHU_APOTEK}?sheetName=${meta.sheetName}`);
         const result = await response.json();
-        
-        cacheDataBulanIni = (result && result.status === "success" && result.data) ? result.data : [];
-        renderGrafikA4FullMonth(tahunInt, bulanIndexInt, cacheDataBulanIni);
+
+        cacheDataBulanIni = (result && result.status === "success" && Array.isArray(result.data)) ? result.data : [];
+
+        const infoPersen = hitungPersentaseInputBulan(cacheDataBulanIni, meta.jumlahHari, meta.namaBulan);
+        if (elPersenA4) {
+            elPersenA4.textContent = `• Kelengkapan Input: ${infoPersen.teksIndikator}.`;
+            elPersenA4.style.color = infoPersen.persenRaw < 100 ? '#b91c1c' : '#065f46';
+        }
+
+        renderGrafikA4FullMonth(meta.tahun, meta.bulanIdx, cacheDataBulanIni);
     } catch (err) {
         console.warn("Gagal ambil data untuk A4:", err);
         cacheDataBulanIni = [];
-        renderGrafikA4FullMonth(tahunInt, bulanIndexInt, []);
+        if (elPersenA4) {
+            elPersenA4.textContent = `• Kelengkapan Input: Bulan ${meta.namaBulan} gagal dimuat.`;
+        }
+        renderGrafikA4FullMonth(meta.tahun, meta.bulanIdx, []);
     } finally {
         setTimeout(adjustA4ScaleForDevice, 60);
     }
 };
-
 window.tutupModalPreviewLaporanA4 = function(e) {
     if (e) e.stopPropagation();
     document.getElementById('modal-preview-laporan-a4').classList.add('hidden');
@@ -11716,29 +11883,44 @@ window.addEventListener('resize', () => {
             </button>
         </div>
 
-        <!-- INFO BAR & SWITCH TAB (SUHU vs KELEMBAPAN) -->
-        <div class="px-3 sm:px-5 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-shrink-0">
-            <div class="flex items-center justify-between sm:justify-start gap-2">
-                <span id="rekap-label-bulan" class="text-xs font-extrabold text-pink-700 bg-pink-100/80 border border-pink-200 px-3 py-1.5 rounded-xl">
-                    Bulan: -
-                </span>
-                <span class="text-[10px] text-slate-500 font-medium sm:hidden">
-                    <i class="fas fa-arrows-left-right mr-1 text-pink-500"></i>Geser grafik ke samping
-                </span>
+        <!-- INFO BAR, DROPDOWN BULAN, INDIKATOR PERSENTASE & SWITCH TAB -->
+        <div class="px-3 sm:px-5 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col gap-2.5 flex-shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <!-- DROPDOWN PILIH BULAN (AUTO-DETEK SHEET) -->
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <div class="relative inline-flex items-center">
+                        <i class="fas fa-calendar-alt text-pink-600 text-xs absolute left-3 pointer-events-none"></i>
+                        <select id="rekap-select-bulan" onchange="gantiBulanRekapSuhu(this.value)"
+                            class="appearance-none text-xs font-extrabold text-pink-700 bg-pink-100/80 hover:bg-pink-100 border border-pink-200 pl-8 pr-8 py-1.5 rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+                            <option value="">Memuat bulan...</option>
+                        </select>
+                        <i class="fas fa-chevron-down text-pink-600 text-[10px] absolute right-3 pointer-events-none"></i>
+                    </div>
+
+                    <span class="text-[10px] text-slate-500 font-medium sm:hidden">
+                        <i class="fas fa-arrows-left-right mr-1 text-pink-500"></i>Geser grafik
+                    </span>
+                </div>
+
+                <!-- SWITCH TAB PILIHAN GRAFIK -->
+                <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl w-full sm:w-auto sm:min-w-[290px]">
+                    <button type="button" id="tab-btn-grafik-suhu" onclick="switchTabRekapGrafik('suhu')"
+                        class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-rose-600 shadow-sm">
+                        <i class="fas fa-temperature-half"></i>
+                        <span>Suhu (°C)</span>
+                    </button>
+                    <button type="button" id="tab-btn-grafik-kelembapan" onclick="switchTabRekapGrafik('kelembapan')"
+                        class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fas fa-droplet"></i>
+                        <span>Kelembapan (%)</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- SWITCH TAB PILIHAN GRAFIK -->
-            <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl w-full sm:w-auto sm:min-w-[290px]">
-                <button type="button" id="tab-btn-grafik-suhu" onclick="switchTabRekapGrafik('suhu')"
-                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-rose-600 shadow-sm">
-                    <i class="fas fa-temperature-half"></i>
-                    <span>Suhu (°C)</span>
-                </button>
-                <button type="button" id="tab-btn-grafik-kelembapan" onclick="switchTabRekapGrafik('kelembapan')"
-                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
-                    <i class="fas fa-droplet"></i>
-                    <span>Kelembapan (%)</span>
-                </button>
+            <!-- INDIKATOR PERSENTASE KEPATUHAN INPUT -->
+            <div id="rekap-indikator-persen" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 text-slate-600 flex items-center gap-2">
+                <i class="fas fa-chart-pie text-pink-500"></i>
+                <span>Menghitung persentase penginputan data...</span>
             </div>
         </div>
 
@@ -11763,12 +11945,13 @@ window.addEventListener('resize', () => {
 
     </div>
 </div>
+
 <!-- ================= MODAL PREVIEW LAPORAN A4 LANDSCAPE (DOM TO IMAGE) ================= -->
 <div id="modal-preview-laporan-a4" class="fixed inset-0 z-[9999999] hidden flex items-center justify-center p-2 sm:p-4 bg-slate-900/75 backdrop-blur-sm transition-all duration-300">
     <div class="relative bg-white w-full max-w-6xl rounded-[28px] shadow-2xl overflow-hidden flex flex-col border border-gray-200 h-[94vh]">
         
-        <!-- HEADER MODAL PREVIEW -->
-        <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-3 sm:p-4 text-white flex justify-between items-center flex-shrink-0">
+        <!-- HEADER MODAL PREVIEW + DROPDOWN PILIH BULAN -->
+        <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-2 flex-shrink-0">
             <div class="flex items-center gap-2.5">
                 <i class="fas fa-image text-pink-400 text-base sm:text-lg"></i>
                 <div>
@@ -11776,9 +11959,22 @@ window.addEventListener('resize', () => {
                     <p class="text-[10px] text-gray-400">Hasil akhir pemantauan suhu & kelembapan Apotek Nurjaya</p>
                 </div>
             </div>
-            <button type="button" onclick="tutupModalPreviewLaporanA4()" class="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
-                <i class="fas fa-times text-sm"></i>
-            </button>
+
+            <div class="flex items-center gap-2.5 ml-auto">
+                <!-- DROPDOWN PILIH BULAN UNTUK LAPORAN A4 -->
+                <div class="relative inline-flex items-center">
+                    <i class="fas fa-calendar-alt text-pink-400 text-xs absolute left-3 pointer-events-none"></i>
+                    <select id="a4-select-bulan" onchange="gantiBulanLaporanA4(this.value)"
+                        class="appearance-none text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 pl-8 pr-8 py-1.5 rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+                        <option value="" class="text-slate-900">Memuat bulan...</option>
+                    </select>
+                    <i class="fas fa-chevron-down text-gray-300 text-[10px] absolute right-3 pointer-events-none"></i>
+                </div>
+
+                <button type="button" onclick="tutupModalPreviewLaporanA4()" class="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
         </div>
 
         <!-- AREA PREVIEW -->
@@ -11815,9 +12011,12 @@ window.addEventListener('resize', () => {
 
                 <!-- TANDA TANGAN / FOOTER LAPORAN -->
                 <div class="mt-1.5 pt-1.5 border-t border-slate-300 flex justify-between items-end text-[10px] font-semibold text-slate-900 flex-shrink-0">
-                    <div class="text-left text-[9px] text-slate-500 max-w-md leading-snug">
-                        <p class="font-bold text-slate-700 m-0">Keterangan:</p>
+                    <div class="text-left text-[9px] text-slate-600 max-w-lg leading-snug">
+                        <p class="font-bold text-slate-800 m-0">Keterangan:</p>
                         <p class="m-0">• Shift 1: Pagi – Siang &nbsp;|&nbsp; • Shift 2: Siang – Malam &nbsp;|&nbsp; • Alat Ukur: Termohigrometer Digital HTC-1.</p>
+                        <p id="a4-indikator-persen" class="m-0 mt-0.5 font-extrabold text-slate-800">
+                            • Kelengkapan Input: Menghitung...
+                        </p>
                     </div>
                     <div class="flex items-end gap-16">
                         <div class="text-center">
@@ -11843,10 +12042,10 @@ window.addEventListener('resize', () => {
                 Batal
             </button>
             <button type="button" id="btn-proses-unduh-pdf" onclick="eksekusiUnduhPdfA4()"
-        class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-black tracking-wider uppercase transition-all shadow-md flex items-center gap-2">
-    <i class="fas fa-file-pdf"></i>
-    <span>Unduh Laporan Cetak PDF</span>
-</button>
+                class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-black tracking-wider uppercase transition-all shadow-md flex items-center gap-2">
+                <i class="fas fa-file-pdf"></i>
+                <span>Unduh Laporan Cetak PDF</span>
+            </button>
         </div>
 
     </div>
