@@ -15,23 +15,27 @@
     <script src="https://cdn.tailwindcss.com"></script>
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 	
-	
-	
-
 <style>
 
 .nsa-seam-fade-desktop {
     display: none;
 }
-/* ============================================================
+  /* ============================================================
      PATCH UNIVERSAL GPU STABLE (MODAL SMOOTH + GLASS NAV ALIVE)
      ============================================================ */
 
-  /* 1. Tap/font halus tanpa memaksa layer GPU berlebih pada semua modal/overlay */
+  /* 1. Akselerasi GPU untuk Seluruh Elemen Modal, Popup & Overlay */
   [id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
   [class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
   [class*="backdrop"], [class*="overlay"],
   dialog, .fixed.inset-0 {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    will-change: transform, opacity;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-perspective: 1000;
+    perspective: 1000;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
@@ -51,6 +55,8 @@
   aside .backdrop-blur-xl {
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
     backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
     isolation: isolate;
   }
 
@@ -62,7 +68,6 @@
     will-change: auto !important;
   }
 </style>
-
 <style>
 /* ========================================================================= */
 /* LOCK TOTAL LAYAR FULLSCREEN                                               */
@@ -1790,69 +1795,6 @@ body {
 .animate-border-pulse-fast {
     animation: neon-border-flash-emerald 0.45s infinite ease-in-out;
 }
-</style>
-
-
-<style id="nsa-mobile-noflicker-final">
-  /* 1. Perbaiki reset box-sizing yang tadi salah tulis (- menjadi *) */
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-
-  /* 2. Khusus Mobile (≤ 768px): Matikan blur berlapis & hentikan repaint paksa */
-  @media (max-width: 768px) {
-    /* Hentikan zoom/transform terus-menerus di wallpaper saat mobile agar GPU enteng */
-    .nsa-left-panel {
-      contain: none !important;
-      transform: none !important;
-    }
-
-    .nsa-wallpaper-slide {
-      contain: none !important;
-      will-change: opacity !important;
-      animation: nsaWallpaperCrossfade var(--nsa-slide-duration) linear infinite !important;
-      animation-delay: var(--nsa-slide-delay) !important;
-      transform: none !important;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-
-    /* Panel bawah: putih terang semi-transparan TANPA backdrop-filter (bebas flicker) */
-    .nsa-right-panel,
-    #nsaRightPanel {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(240, 253, 244, 0.95) 100%
-      ) !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-      isolation: auto !important;
-      will-change: transform;
-      transform: translate3d(0, calc(100% - 175px), 0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow: 0 -10px 24px rgba(4, 120, 87, 0.14) !important;
-    }
-
-    .nsa-right-panel.unlocked,
-    #nsaRightPanel.unlocked {
-      transform: translate3d(0, 0, 0);
-    }
-
-    /* Dynamic Island: emerald liquid look ringan TANPA backdrop-filter */
-    .ios-liquid-glass-emerald,
-    #dynamic-island-stok {
-      background: linear-gradient(
-        135deg,
-        rgba(4, 120, 87, 0.92) 0%,
-        rgba(6, 95, 70, 0.95) 100%
-      ) !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-      will-change: auto !important;
-    }
-  }
 </style>
 </head>
 <body>
