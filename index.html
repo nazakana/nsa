@@ -16,148 +16,22 @@
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 	
 	
-	<style id="nsa-mobile-glass-final-patch">
-  @media (max-width: 767.98px) {
-    /* Isolasi panel foto agar fade/zoom tidak memicu repaint seluruh layar */
-    .nsa-left-panel {
-      contain: layout style paint;
-      transform: translateZ(0);
-    }
-
-    .nsa-wallpaper-slide {
-      will-change: opacity;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      transform: translateZ(0);
-      contain: paint;
-    }
-
-    /* Panel bawah: blur ringan stabil + lapisan anak di atas */
-    .nsa-right-panel,
-    #nsaRightPanel {
-      will-change: transform;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background: rgba(255, 255, 255, 0.9) !important;
-      -webkit-backdrop-filter: blur(8px) !important;
-      backdrop-filter: blur(8px) !important;
-      box-shadow:
-        0 -10px 24px rgba(4, 120, 87, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-    }
-
-    .nsa-right-panel.unlocked,
-    #nsaRightPanel.unlocked {
-      transform: translate3d(0, 0, 0);
-    }
-
-    .nsa-right-panel > *,
-    #nsaRightPanel > *,
-    .ios-liquid-glass-emerald > *,
-    #dynamic-island-stok > * {
-      position: relative;
-      z-index: 2;
-      transform: translateZ(0);
-    }
-
-    /* Dynamic Island: kurangi readback berlapis di mobile */
-    .ios-liquid-glass-emerald,
-    #dynamic-island-stok {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      -webkit-backdrop-filter: blur(6px) !important;
-      backdrop-filter: blur(6px) !important;
-      background: rgba(4, 120, 87, 0.86) !important;
-    }
-  }
-
-  /* Fallback otomatis jika browser/WebView tidak mendukung backdrop-filter dengan stabil */
-  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .nsa-right-panel,
-    #nsaRightPanel {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-  }
-
-  /* Mode darurat: aktifkan otomatis oleh guard atau manual via html.nsa-safe-glass */
-  html.nsa-safe-glass .nsa-right-panel,
-  html.nsa-safe-glass #nsaRightPanel {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-  }
-
-  html.nsa-safe-glass .ios-liquid-glass-emerald,
-  html.nsa-safe-glass #dynamic-island-stok {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: rgba(4, 120, 87, 0.94) !important;
-  }
-</style>
-
-<script id="nsa-mobile-glass-guard">
-  (function () {
-    const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
-    if (!isMobile) return;
-
-    // Pre-decode wallpaper agar pergantian slide tidak memicu hitch
-    const slides = Array.from(document.querySelectorAll('.nsa-left-panel .nsa-wallpaper-slide'));
-    slides.forEach((el) => {
-      const bg = el.style.backgroundImage || '';
-      const match = bg.match(/url\(["']?([^"')]+)["']?\)/i);
-      if (!match) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = match[1];
-      if (img.decode) img.decode().catch(() => {});
-    });
-
-    // Fallback ke mode aman bila frame drop berulang
-    let slowFrames = 0;
-    let last = performance.now();
-    let samples = 0;
-
-    function checkFrame(now) {
-      samples += 1;
-      if (now - last > 55) slowFrames += 1;
-      last = now;
-
-      if (samples >= 90) {
-        if (slowFrames >= 18) {
-          document.documentElement.classList.add('nsa-safe-glass');
-          return;
-        }
-        samples = 0;
-        slowFrames = 0;
-      }
-      requestAnimationFrame(checkFrame);
-    }
-
-    requestAnimationFrame(checkFrame);
-  })();
-</script>
+	
 
 <style>
 
 .nsa-seam-fade-desktop {
     display: none;
 }
-  /* ============================================================
+/* ============================================================
      PATCH UNIVERSAL GPU STABLE (MODAL SMOOTH + GLASS NAV ALIVE)
      ============================================================ */
 
-  /* 1. Akselerasi GPU untuk Seluruh Elemen Modal, Popup & Overlay */
+  /* 1. Tap/font halus tanpa memaksa layer GPU berlebih pada semua modal/overlay */
   [id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
   [class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
   [class*="backdrop"], [class*="overlay"],
   dialog, .fixed.inset-0 {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    will-change: transform, opacity;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    -webkit-perspective: 1000;
-    perspective: 1000;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
@@ -177,8 +51,6 @@
   aside .backdrop-blur-xl {
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
     backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
     isolation: isolate;
   }
 
@@ -190,6 +62,7 @@
     will-change: auto !important;
   }
 </style>
+
 <style>
 /* ========================================================================= */
 /* LOCK TOTAL LAYAR FULLSCREEN                                               */
@@ -1917,6 +1790,69 @@ body {
 .animate-border-pulse-fast {
     animation: neon-border-flash-emerald 0.45s infinite ease-in-out;
 }
+</style>
+
+
+<style id="nsa-mobile-noflicker-final">
+  /* 1. Perbaiki reset box-sizing yang tadi salah tulis (- menjadi *) */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  /* 2. Khusus Mobile (≤ 768px): Matikan blur berlapis & hentikan repaint paksa */
+  @media (max-width: 768px) {
+    /* Hentikan zoom/transform terus-menerus di wallpaper saat mobile agar GPU enteng */
+    .nsa-left-panel {
+      contain: none !important;
+      transform: none !important;
+    }
+
+    .nsa-wallpaper-slide {
+      contain: none !important;
+      will-change: opacity !important;
+      animation: nsaWallpaperCrossfade var(--nsa-slide-duration) linear infinite !important;
+      animation-delay: var(--nsa-slide-delay) !important;
+      transform: none !important;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Panel bawah: putih terang semi-transparan TANPA backdrop-filter (bebas flicker) */
+    .nsa-right-panel,
+    #nsaRightPanel {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(240, 253, 244, 0.95) 100%
+      ) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      isolation: auto !important;
+      will-change: transform;
+      transform: translate3d(0, calc(100% - 175px), 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 -10px 24px rgba(4, 120, 87, 0.14) !important;
+    }
+
+    .nsa-right-panel.unlocked,
+    #nsaRightPanel.unlocked {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Dynamic Island: emerald liquid look ringan TANPA backdrop-filter */
+    .ios-liquid-glass-emerald,
+    #dynamic-island-stok {
+      background: linear-gradient(
+        135deg,
+        rgba(4, 120, 87, 0.92) 0%,
+        rgba(6, 95, 70, 0.95) 100%
+      ) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      will-change: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
