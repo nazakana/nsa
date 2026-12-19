@@ -16,38 +16,62 @@
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 	
 	
-	<style id="nsa-gpu-glass-patch">
-  /* Patch terpisah: cegah tile tearing & beban backdrop-filter berlebih di mobile */
+	<style id="nsa-mobile-glass-final-patch">
   @media (max-width: 767.98px) {
+    /* Isolasi panel foto agar fade/zoom tidak memicu repaint seluruh layar */
+    .nsa-left-panel {
+      contain: layout style paint;
+      transform: translateZ(0);
+    }
+
     .nsa-wallpaper-slide {
       will-change: opacity;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      transform: translateZ(0);
+      contain: paint;
     }
 
+    /* Panel bawah: blur ringan stabil + lapisan anak di atas */
     .nsa-right-panel,
     #nsaRightPanel {
       will-change: transform;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      background: rgba(255, 255, 255, 0.84) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
-      backdrop-filter: blur(12px) saturate(135%) !important;
+      background: rgba(255, 255, 255, 0.9) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      backdrop-filter: blur(8px) !important;
       box-shadow:
         0 -10px 24px rgba(4, 120, 87, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     }
 
+    .nsa-right-panel.unlocked,
+    #nsaRightPanel.unlocked {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .nsa-right-panel > *,
+    #nsaRightPanel > *,
+    .ios-liquid-glass-emerald > *,
+    #dynamic-island-stok > * {
+      position: relative;
+      z-index: 2;
+      transform: translateZ(0);
+    }
+
+    /* Dynamic Island: kurangi readback berlapis di mobile */
     .ios-liquid-glass-emerald,
     #dynamic-island-stok {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(6px) !important;
+      backdrop-filter: blur(6px) !important;
+      background: rgba(4, 120, 87, 0.86) !important;
     }
   }
 
-  /* Mode aman otomatis jika browser/WebView tidak mendukung backdrop-filter dengan stabil */
+  /* Fallback otomatis jika browser/WebView tidak mendukung backdrop-filter dengan stabil */
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .nsa-right-panel,
     #nsaRightPanel {
@@ -55,21 +79,64 @@
     }
   }
 
-  /* Kelas darurat opsional: aktifkan via JS/DevTools jika GPU masih glitch */
+  /* Mode darurat: aktifkan otomatis oleh guard atau manual via html.nsa-safe-glass */
   html.nsa-safe-glass .nsa-right-panel,
   html.nsa-safe-glass #nsaRightPanel {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    background: rgba(255, 255, 255, 0.94) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
   }
 
   html.nsa-safe-glass .ios-liquid-glass-emerald,
   html.nsa-safe-glass #dynamic-island-stok {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    background: rgba(4, 120, 87, 0.92) !important;
+    background: rgba(4, 120, 87, 0.94) !important;
   }
 </style>
+
+<script id="nsa-mobile-glass-guard">
+  (function () {
+    const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+    if (!isMobile) return;
+
+    // Pre-decode wallpaper agar pergantian slide tidak memicu hitch
+    const slides = Array.from(document.querySelectorAll('.nsa-left-panel .nsa-wallpaper-slide'));
+    slides.forEach((el) => {
+      const bg = el.style.backgroundImage || '';
+      const match = bg.match(/url\(["']?([^"')]+)["']?\)/i);
+      if (!match) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = match[1];
+      if (img.decode) img.decode().catch(() => {});
+    });
+
+    // Fallback ke mode aman bila frame drop berulang
+    let slowFrames = 0;
+    let last = performance.now();
+    let samples = 0;
+
+    function checkFrame(now) {
+      samples += 1;
+      if (now - last > 55) slowFrames += 1;
+      last = now;
+
+      if (samples >= 90) {
+        if (slowFrames >= 18) {
+          document.documentElement.classList.add('nsa-safe-glass');
+          return;
+        }
+        samples = 0;
+        slowFrames = 0;
+      }
+      requestAnimationFrame(checkFrame);
+    }
+
+    requestAnimationFrame(checkFrame);
+  })();
+</script>
+
 <style>
 
 .nsa-seam-fade-desktop {
