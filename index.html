@@ -79,10 +79,8 @@ body {
     box-sizing: border-box;
 }
 
-* {
+*, *::before, *::after {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 /* ========================================================================= */
@@ -188,8 +186,8 @@ body {
     pointer-events: none;
     z-index: 1;
 }
-.blob-1 { width: 180px; height: 180px; top: -40px; right: -40px; filter: blur(8px); }
-.blob-2 { width: 130px; height: 130px; bottom: 20px; left: -30px; filter: blur(8px); }
+.blob-1 { width: 180px; height: 180px; top: -40px; right: -40px; opacity: 0.6; }
+.blob-2 { width: 130px; height: 130px; bottom: 20px; left: -30px; opacity: 0.6; }
 
 .nsa-wave-divider-wrapper {
     display: none !important;
@@ -203,8 +201,8 @@ body {
         rgba(255, 255, 255, 0.70) 0%,
         rgba(255, 255, 255, 0.58) 100%
     );
-    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.18);
-    backdrop-filter: blur(28px) saturate(185%) brightness(1.18);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     border-radius: 36px 36px 0 0;
     border-top: 1px solid rgba(255, 255, 255, 0.85);
     padding: 10px 30px 0px !important;
@@ -471,12 +469,6 @@ body {
 }
 
 /* EFEK SWIPE UP: Bergeser jauh naik ke area atas */
-.nsa-portal-wrapper:has(.nsa-right-panel.unlocked) .archive-svg-icon-box,
-
-
-.nsa-portal-wrapper:has(.nsa-right-panel.unlocked) .cloud-top-right,
-
-
 .glow-ring-pulse {
     animation: pulseGlow 2.5s ease-in-out infinite alternate;
     transform-origin: center;
@@ -1660,8 +1652,8 @@ body {
         rgba(4, 120, 87, 0.42) 0%,
         rgba(6, 95, 70, 0.34) 100%
     );
-    backdrop-filter: blur(28px) saturate(185%);
-    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.32);
     box-shadow:
         0 18px 40px -8px rgba(2, 44, 34, 0.38),
@@ -1673,7 +1665,7 @@ body {
         border-radius 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
         background 0.35s ease,
         box-shadow 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    will-change: transform;
+
 }
 
 /* Tablet & Desktop (≥ 768px): posisi kiri atas tanpa offset tengah */
