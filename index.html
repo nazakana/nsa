@@ -20,54 +20,42 @@
 .nsa-seam-fade-desktop {
     display: none;
 }
-  /* ============================================================
-     PATCH UNIVERSAL GPU STABLE (MODAL SMOOTH + GLASS NAV ALIVE)
-     ============================================================ */
+/* ============================================================
+   PATCH UNIVERSAL GPU STABLE (REVISI RINGAN)
+   ============================================================ */
+[id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
+[class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
+[class*="backdrop"], [class*="overlay"],
+dialog, .fixed.inset-0 {
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  /* 1. Akselerasi GPU untuk Seluruh Elemen Modal, Popup & Overlay */
-  [id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
-  [class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
-  [class*="backdrop"], [class*="overlay"],
-  dialog, .fixed.inset-0 {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    will-change: transform, opacity;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    -webkit-perspective: 1000;
-    perspective: 1000;
-    -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
+@media (max-width: 1024px) {
+  [id*="modal"] [class*="backdrop-blur"],
+  [id*="popup"] [class*="backdrop-blur"],
+  [class*="backdrop-blur"]:not(aside *):not(aside) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
+}
 
-  /* 2. Matikan Blur HANYA pada Modal/Popup di Mobile agar Bebas Flicker */
-  @media (max-width: 1024px) {
-    [id*="modal"] [class*="backdrop-blur"],
-    [id*="popup"] [class*="backdrop-blur"],
-    [class*="backdrop-blur"]:not(aside *):not(aside) {
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-    }
-  }
+aside [class*="backdrop-blur"],
+aside .backdrop-blur-xl {
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  isolation: isolate;
+}
 
-  /* 3. KHUSUS FLOATING LIQUID GLASS BOTTOM NAV (iOS GLASS PRESERVED) */
-  aside [class*="backdrop-blur"],
-  aside .backdrop-blur-xl {
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
-    isolation: isolate;
-  }
-
-  /* 4. PERBAIKAN OVERLAY SIDEBAR: Kunci Agar Tidak Kebuka Sendiri saat Load */
-  #menuSidebarOverlay.hidden {
-    display: none !important;
-    -webkit-transform: none !important;
-    transform: none !important;
-    will-change: auto !important;
-  }
+#menuSidebarOverlay.hidden {
+  display: none !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
 </style>
+
+
 <style>
 /* ========================================================================= */
 /* LOCK TOTAL LAYAR FULLSCREEN                                               */
@@ -7858,6 +7846,89 @@ document.addEventListener("DOMContentLoaded", function() {
         slide.style.setProperty('--nsa-slide-delay', `${-(idx * PER_PHOTO_SEC)}s`);
     });
 })();
+</script>
+
+<style id="nsa-universal-glass-zoom-patch">
+  /* 1. Isolasi panel slideshow agar fade + zoom tidak memicu repaint global */
+  .nsa-left-panel {
+    isolation: isolate;
+    contain: paint;
+  }
+
+  .nsa-wallpaper-slide {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: opacity, transform;
+  }
+
+  /* 2. Glass transparan + blur terukur (hindari brightness() berlapis di mobile) */
+  .nsa-right-panel,
+  #nsaRightPanel {
+    isolation: isolate;
+    background: rgba(255, 255, 255, 0.76);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+
+  .ios-liquid-glass-emerald,
+  #dynamic-island-stok {
+    isolation: isolate;
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+
+  /* 3. Desktop tetap putih solid sesuai desain awal */
+  @media (min-width: 769px) {
+    .nsa-right-panel,
+    #nsaRightPanel {
+      background: #ffffff !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* 4. Mode darurat: kalau GPU HP masih flicker, matikan blur tanpa hapus transparansi */
+  html.nsa-glass-lite .nsa-right-panel,
+  html.nsa-glass-lite #nsaRightPanel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  html.nsa-glass-lite .ios-liquid-glass-emerald,
+  html.nsa-glass-lite #dynamic-island-stok,
+  html.nsa-glass-lite aside [class*="backdrop-blur"],
+  html.nsa-glass-lite aside .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(4, 120, 87, 0.9) !important;
+  }
+</style>
+
+<script id="nsa-glass-lite-fallback">
+  (function () {
+    let drops = 0;
+    let frames = 0;
+    let last = performance.now();
+
+    function tick(now) {
+      frames += 1;
+      if (now - last > 60) drops += 1;
+      last = now;
+
+      if (frames >= 120) {
+        if (drops >= 24) {
+          document.documentElement.classList.add('nsa-glass-lite');
+          return;
+        }
+        frames = 0;
+        drops = 0;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  })();
 </script>
 
 </body>
