@@ -15,7 +15,63 @@
     <script src="https://cdn.tailwindcss.com"></script>
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 	
+	
+	<style id="nsa-gpu-glass-patch">
+  /* Patch terpisah: cegah tile tearing & beban backdrop-filter berlebih di mobile */
+  @media (max-width: 767.98px) {
+    .nsa-wallpaper-slide {
+      will-change: opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .nsa-right-panel,
+    #nsaRightPanel {
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: rgba(255, 255, 255, 0.84) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+      backdrop-filter: blur(12px) saturate(135%) !important;
+      box-shadow:
+        0 -10px 24px rgba(4, 120, 87, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+
+    .ios-liquid-glass-emerald,
+    #dynamic-island-stok {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+    }
+  }
+
+  /* Mode aman otomatis jika browser/WebView tidak mendukung backdrop-filter dengan stabil */
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .nsa-right-panel,
+    #nsaRightPanel {
+      background: rgba(255, 255, 255, 0.95) !important;
+    }
+  }
+
+  /* Kelas darurat opsional: aktifkan via JS/DevTools jika GPU masih glitch */
+  html.nsa-safe-glass .nsa-right-panel,
+  html.nsa-safe-glass #nsaRightPanel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+  }
+
+  html.nsa-safe-glass .ios-liquid-glass-emerald,
+  html.nsa-safe-glass #dynamic-island-stok {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(4, 120, 87, 0.92) !important;
+  }
+</style>
 <style>
+
 .nsa-seam-fade-desktop {
     display: none;
 }
