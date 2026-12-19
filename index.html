@@ -129,8 +129,6 @@ body {
 }
 
 .nsa-wallpaper-slide {
-    --nsa-slide-duration: 15s;
-    --nsa-slide-delay: 0s;
     position: absolute;
     inset: 0;
     background-size: cover;
@@ -141,29 +139,28 @@ body {
     transform-origin: center center;
     pointer-events: none;
     z-index: 0;
+    transition: opacity 0.65s ease-in-out, transform 3.6s linear;
+}
+
+.nsa-wallpaper-slide {
+    transition: opacity 0.9s ease-in-out, transform 3.8s linear;
+}
+
+.nsa-wallpaper-slide.is-active {
+    opacity: 1;
+    z-index: 2;
     will-change: opacity, transform;
-    animation:
-        nsaWallpaperCrossfade var(--nsa-slide-duration) linear infinite,
-        nsaWallpaperZoom var(--nsa-slide-duration) linear infinite;
-    animation-delay: var(--nsa-slide-delay), var(--nsa-slide-delay);
 }
 
-/* Mulai & akhiri di opacity 0; fade-in cepat di awal, fade-out overlap di akhir */
-@keyframes nsaWallpaperCrossfade {
-    0%     { opacity: 0; }
-    4%     { opacity: 1; }
-    16%    { opacity: 1; }
-    20%    { opacity: 0; }
-    100%   { opacity: 0; }
+.nsa-wallpaper-slide.is-prev {
+    opacity: 0;
+    z-index: 1;
 }
 
-/* Zoom jalan mulus sepanjang tampil + overlap fade-out, lalu reset saat opacity 0 */
-@keyframes nsaWallpaperZoom {
-    0%     { transform: scale(1); }
-    20%    { transform: scale(1.08); }
-    20.01% { transform: scale(1); }
-    100%   { transform: scale(1); }
+.nsa-wallpaper-slide.is-zooming {
+    transform: scale(1.06);
 }
+
 
 .nsa-left-panel::after {
     content: "";
@@ -193,7 +190,6 @@ body {
     display: none !important;
 }
 
-/* Sisi Bawah: Bottom Sheet Drawer (Swipe Up to Unlock) - iOS Liquid Glass */
 /* Sisi Bawah: Bottom Sheet Drawer (Swipe Up to Unlock) - Bright iOS Liquid Glass */
 .nsa-right-panel {
     background: linear-gradient(
@@ -205,16 +201,19 @@ body {
     backdrop-filter: blur(10px);
     border-radius: 36px 36px 0 0;
     border-top: 1px solid rgba(255, 255, 255, 0.85);
-    padding: 10px 30px 0px !important;
+    padding: 10px 22px 14px !important;
     display: flex;
     flex-direction: column;
     width: 100vw;
     height: 67vh;
+    height: 67dvh;
     position: absolute;
     bottom: 0;
     left: 0;
     z-index: 5;
     isolation: isolate;
+    overflow: hidden;
+    box-sizing: border-box;
     box-shadow:
         0 -12px 30px rgba(4, 120, 87, 0.12),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
@@ -223,7 +222,6 @@ body {
     transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* State Unlocked: Naik penuh ke atas */
 .nsa-right-panel.unlocked {
     transform: translateY(0);
 }
@@ -237,7 +235,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 4px 0 10px;
+    padding: 4px 0 6px;
     cursor: pointer;
     touch-action: none;
     flex-shrink: 0;
@@ -248,7 +246,7 @@ body {
     height: 5px;
     background: rgba(15, 23, 42, 0.25);
     border-radius: 10px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .swipe-hint-group {
@@ -263,16 +261,6 @@ body {
     transition: opacity 0.3s ease;
 }
 
-.swipe-arrow-icon {
-    font-size: 11px;
-    animation: swipeBounce 1.5s infinite;
-}
-
-@keyframes swipeBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-}
-
 .nsa-right-panel.unlocked .swipe-hint-group {
     opacity: 0;
     pointer-events: none;
@@ -280,64 +268,471 @@ body {
 
 /* Style Text Welcome iOS Style */
 .welcome-header-group {
-    margin-bottom: 40px;
+    width: 100%;
+    margin-bottom: 10px;
     flex-shrink: 0;
     text-align: left;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    box-sizing: border-box;
 }
+
 .welcome-logo-img {
-    height: 64px;
+    height: 54px;
     width: auto;
     object-fit: contain;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
 }
+
 .welcome-text-black {
-    font-size: 30px;
+    font-size: 26px;
     font-weight: 800;
     color: #0f172a;
-    line-height: 1.1;
+    line-height: 1.08;
     letter-spacing: -0.5px;
     margin: 0;
 }
+
 .welcome-text-green {
-    font-size: 35px;
+    font-size: 31px;
     font-weight: 800;
     color: #047857;
-    line-height: 1.1;
+    line-height: 1.08;
     letter-spacing: -0.5px;
     margin-top: 2px;
 }
 
-/* Scrollable Container Khusus Tombol Menu */
+/* Container Utama di Dalam Panel */
 .nsa-menu-scroll-container {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    width: 100%;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: flex-start;
-    padding: 0 6px 12px;
-    margin-left: 0;
-    margin-right: 0;
-    scrollbar-width: none;
-}
-
-.nsa-menu-scroll-container::-webkit-scrollbar {
-    width: 0px;
-    height: 0px;
-    display: none;
-}
-
-/* Grid 2x3 Tombol Menu NSA */
-.menu-grid-2x3 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
+    padding: 0 2px 6px;
+    margin: 0 auto;
+    overflow: hidden;
     box-sizing: border-box;
+}
+
+.nsa-slider-wrapper {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* Viewport Rasio 3:2 */
+.nsa-slider-viewport {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    max-height: 29dvh;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 26px;
+    position: relative;
+    box-shadow: 0 10px 24px rgba(4, 120, 87, 0.22);
+    touch-action: pan-y;
+    box-sizing: border-box;
+}
+
+.nsa-slider-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* Kartu Individual Rasio 3:2 */
+.nsa-slide-card {
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    border: none;
+    padding: 16px 18px;
+    margin: 0;
+    background-color: #047857;
+    color: #ffffff;
+    text-decoration: none;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    box-sizing: border-box;
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nsa-slide-card:active {
+    transform: scale(0.985);
+}
+
+.nsa-card-bg {
+    position: absolute;
+    inset: 0;
+    background-color: #047857;
+    background-image: var(--bg-img);
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+    transition: transform 0.4s ease;
+}
+
+.nsa-slide-card:hover .nsa-card-bg {
+    transform: scale(1.04);
+}
+
+.nsa-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(6, 78, 59, 0.9) 0%,
+        rgba(4, 120, 87, 0.24) 58%,
+        rgba(0, 0, 0, 0.04) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+}
+
+.nsa-card-icon {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.92rem;
+    z-index: 2;
+}
+
+.nsa-card-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+}
+
+.nsa-card-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+}
+
+.nsa-card-desc {
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* ===== NAVIGASI iOS GLASS ===== */
+.nsa-glass-nav {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    position: relative;
+    z-index: 5;
+    box-sizing: border-box;
+}
+
+.nsa-nav-circle {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(4, 120, 87, 0.16);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #065f46;
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.nsa-nav-pill {
+    flex: 1 1 auto;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(4, 120, 87, 0.16);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nsa-nav-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #064e3b;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nsa-nav-counter {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #047857;
+    background: rgba(4, 120, 87, 0.12);
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* ===== 4 TOMBOL VOID KE SAMPING (SHAPE ICON iOS / SQUIRCLE) ===== */
+.nsa-void-row {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 2px;
+    box-sizing: border-box;
+}
+
+.nsa-void-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nsa-void-shape {
+    width: 100%;
+    max-width: 58px;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    background: rgba(4, 120, 87, 0.11);
+    border: 1px solid rgba(4, 120, 87, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    color: #047857;
+    font-size: 1.02rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.nsa-void-btn:hover .nsa-void-shape {
+    background: rgba(4, 120, 87, 0.18);
+    transform: translateY(-2px);
+}
+
+.nsa-void-btn:active .nsa-void-shape {
+    transform: scale(0.92);
+    background: #047857;
+    color: #ffffff;
+}
+
+.nsa-void-text {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* ===== DESKTOP: AUTO-CENTER & BATAS 4 SISI ===== */
+@media (min-width: 768px) {
+    .nsa-right-panel,
+    .nsa-right-panel.unlocked {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 100dvh !important;
+        transform: none !important;
+        border-radius: 30px !important;
+        padding: clamp(14px, 2.2vh, 24px) clamp(20px, 3vw, 34px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        scrollbar-width: none !important;
+    }
+
+    .nsa-right-panel::-webkit-scrollbar,
+    .nsa-menu-scroll-container::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .swipe-handle-bar {
+        display: none !important;
+    }
+
+    .welcome-header-group {
+        width: 100% !important;
+        max-width: var(--nsa-fit-width, 400px) !important;
+        margin: 0 auto clamp(6px, 1.2vh, 12px) auto !important;
+        flex-shrink: 0 !important;
+    }
+
+    .welcome-logo-img {
+        height: clamp(32px, 5.5dvh, 48px) !important;
+    }
+
+    .welcome-text-black {
+        font-size: clamp(18px, 2.6dvh, 24px) !important;
+    }
+
+    .welcome-text-green {
+        font-size: clamp(21px, 3.1dvh, 29px) !important;
+    }
+
+    .nsa-menu-scroll-container {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .nsa-slider-wrapper {
+        width: 100% !important;
+        max-width: var(--nsa-fit-width, 400px) !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: clamp(6px, 1.1dvh, 10px) !important;
+        box-sizing: border-box !important;
+    }
+
+    .nsa-slider-viewport {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        min-height: 84px !important;
+        max-height: 225px !important;
+        aspect-ratio: auto !important;
+        border-radius: clamp(16px, 2.4dvh, 22px) !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .nsa-slide-card {
+        padding: clamp(10px, 1.6dvh, 16px) clamp(12px, 1.8dvh, 18px) !important;
+    }
+
+    .nsa-card-icon {
+        width: clamp(28px, 4dvh, 34px) !important;
+        height: clamp(28px, 4dvh, 34px) !important;
+        border-radius: 10px !important;
+        font-size: clamp(0.75rem, 1.3dvh, 0.88rem) !important;
+    }
+
+    .nsa-card-title {
+        font-size: clamp(0.9rem, 1.6dvh, 1.02rem) !important;
+    }
+
+    .nsa-card-desc {
+        font-size: clamp(0.68rem, 1.2dvh, 0.76rem) !important;
+    }
+
+    .nsa-glass-nav {
+        flex-shrink: 0 !important;
+        gap: 7px !important;
+    }
+
+    .nsa-nav-circle,
+    .nsa-nav-pill {
+        height: clamp(30px, 4.2dvh, 36px) !important;
+    }
+
+    .nsa-nav-circle {
+        flex: 0 0 clamp(30px, 4.2dvh, 36px) !important;
+        width: clamp(30px, 4.2dvh, 36px) !important;
+        font-size: 0.78rem !important;
+    }
+
+    .nsa-nav-label {
+        font-size: 0.7rem !important;
+    }
+
+    .nsa-nav-counter {
+        font-size: 0.65rem !important;
+    }
+
+    .nsa-void-row {
+        flex-shrink: 0 !important;
+        gap: clamp(6px, 1vw, 8px) !important;
+    }
+
+    .nsa-void-shape {
+        max-width: clamp(34px, 5.4dvh, 48px) !important;
+        border-radius: clamp(10px, 1.7dvh, 15px) !important;
+        font-size: clamp(0.78rem, 1.4dvh, 0.96rem) !important;
+    }
+
+    .nsa-void-text {
+        font-size: clamp(0.58rem, 1.05dvh, 0.68rem) !important;
+    }
 }
 
 .btn-unit.btn-unit-grid {
@@ -402,41 +797,6 @@ body {
     opacity: 0.92;
 }
 
-/* Penyesuaian khusus PC / layar lebar: margin kiri-kanan lebih lega & tinggi tidak gendut */
-@media (min-width: 768px) {
-    .nsa-menu-scroll-container {
-        padding: 4px 36px 14px;
-        margin-left: 0;
-        margin-right: 0;
-    }
-
-    .menu-grid-2x3 {
-        gap: 10px;
-        padding: 0;
-    }
-
-    .btn-unit.btn-unit-grid {
-        min-height: 82px;
-        padding: 10px 12px;
-        border-radius: 22px;
-    }
-}
-/* HP sangat sempit */
-@media (max-width: 380px) {
-    .menu-grid-2x3 {
-        gap: 8px;
-    }
-
-    .btn-unit.btn-unit-grid {
-        min-height: 98px;
-        padding: 11px 8px;
-        border-radius: 20px;
-    }
-
-    .btn-unit-grid .btn-text {
-        font-size: 0.74rem;
-    }
-}
 
 /* ========================================================================= */
 /* ANIMATED SVG ARCHIVE ICON                                                */
@@ -1775,6 +2135,176 @@ body {
 .animate-border-pulse-fast {
     animation: neon-border-flash-emerald 0.45s infinite ease-in-out;
 }
+
+/* ===== MOBILE: AUTO-FIT TENGAH VERTIKAL & BATAS BAWAH AMAN ===== */
+@media (max-width: 767px) {
+    .nsa-right-panel {
+        height: 67vh !important;
+        height: 67dvh !important;
+        max-height: 67dvh !important;
+        padding: 8px 18px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .swipe-handle-bar {
+        padding: 2px 0 4px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .welcome-header-group {
+        margin-bottom: clamp(8px, 1.4dvh, 12px) !important;
+        flex-shrink: 0 !important;
+    }
+
+    .welcome-logo-img {
+        height: clamp(38px, 6dvh, 52px) !important;
+    }
+
+    .welcome-text-black {
+        font-size: clamp(20px, 3dvh, 26px) !important;
+    }
+
+    .welcome-text-green {
+        font-size: clamp(24px, 3.6dvh, 31px) !important;
+    }
+
+    /* Pusatkan blok slider secara vertikal tanpa merenggangkan isi di dalamnya */
+    .nsa-menu-scroll-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        padding: 2px 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Jarak napas terukur antar kartu, navbar, dan 4 tombol void */
+    .nsa-slider-wrapper {
+        width: 100% !important;
+        max-width: 390px !important;
+        height: auto !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: clamp(10px, 1.9dvh, 15px) !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Kartu 3:2 tetap rapat di dalam dirinya, tapi beri batas aman agar tidak menabrak bawah */
+    .nsa-slider-viewport {
+        width: 100% !important;
+        flex: 0 1 auto !important;
+        min-height: 84px !important;
+        max-height: min(29dvh, calc(67dvh - 245px)) !important;
+        aspect-ratio: 3 / 2 !important;
+        border-radius: clamp(18px, 3dvh, 24px) !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .nsa-slide-card {
+        padding: clamp(10px, 1.8dvh, 16px) clamp(12px, 2dvh, 18px) !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+    }
+
+    .nsa-card-icon {
+        width: clamp(30px, 4.4dvh, 36px) !important;
+        height: clamp(30px, 4.4dvh, 36px) !important;
+        top: clamp(10px, 1.6dvh, 14px) !important;
+        left: clamp(12px, 1.8dvh, 16px) !important;
+        font-size: clamp(0.8rem, 1.4dvh, 0.92rem) !important;
+    }
+
+    .nsa-card-content {
+        gap: 2px !important;
+    }
+
+    .nsa-card-title {
+        font-size: clamp(0.92rem, 1.8dvh, 1.08rem) !important;
+    }
+
+    .nsa-card-desc {
+        font-size: clamp(0.68rem, 1.25dvh, 0.76rem) !important;
+    }
+
+    /* Navbar iOS glass terkunci tidak terdorong keluar */
+    .nsa-glass-nav {
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        gap: 7px !important;
+    }
+
+    .nsa-nav-circle,
+    .nsa-nav-pill {
+        height: clamp(32px, 4.6dvh, 38px) !important;
+    }
+
+    .nsa-nav-circle {
+        flex: 0 0 clamp(32px, 4.6dvh, 38px) !important;
+        width: clamp(32px, 4.6dvh, 38px) !important;
+    }
+
+    /* 4 tombol void terkunci aman di atas batas bawah layar */
+    .nsa-void-row {
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        gap: clamp(6px, 1.6vw, 8px) !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+
+    .nsa-void-shape {
+        max-width: clamp(38px, 6.2dvh, 52px) !important;
+        border-radius: clamp(12px, 2dvh, 16px) !important;
+        font-size: clamp(0.85rem, 1.6dvh, 1rem) !important;
+    }
+
+    .nsa-void-text {
+        font-size: clamp(0.6rem, 1.15dvh, 0.68rem) !important;
+    }
+}
+
+/* Pastikan track & kartu benar-benar ikut tergeser saat klik panah / swipe */
+.nsa-slider-viewport {
+    overflow: hidden !important;
+    touch-action: pan-y pinch-zoom;
+}
+
+.nsa-slider-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.nsa-slider-track.is-dragging {
+    transition: none !important;
+}
+
+.nsa-slide-card {
+    flex: 0 0 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+}
 </style>
 </head>
 <body>
@@ -1809,6 +2339,10 @@ body {
     <!-- OVERLAY GRADASI PUTIH TERDEPAN (DESKTOP SAJA) -->
     <div class="nsa-seam-fade-desktop" aria-hidden="true"></div>
 	
+	
+	
+	
+	
     <!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
     <div class="nsa-right-panel" id="nsaRightPanel">
         
@@ -1830,86 +2364,188 @@ body {
             <img src="https://lh3.googleusercontent.com/d/1YzO1wQlp14cnaME86W-WD-TaNLEsLi85" alt="NSA Logo" class="welcome-logo-img">
         </div>
 
-<!-- SCROLLABLE WRAPPER UNTUK DAFTAR TOMBOL MENU -->
-<div class="nsa-menu-scroll-container">
-  <div class="menu-grid-2x3">
-    <a href="https://nazakana.github.io/Hitung-Kasir-Nurjaya/index.html" class="btn-unit btn-unit-grid btn-fotokopi" aria-label="Hitung Kasir">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-cash-register style-icon"></i>
-        </div>
-        <i class="fas fa-chevron-right chevron-right"></i>
-      </div>
-      <div class="btn-content">
-        <span class="btn-text">HITUNG KASIR</span>
-        <span class="btn-desc">Transaksi &amp; Tutup Kasir</span>
-      </div>
-    </a>
+<!-- SCROLLABLE / SLIDER WRAPPER UNTUK MENU NSA -->
+<!-- SLIDER 3:2 + GLASS NAV + 4 QUICK VOID BUTTONS -->
+<!-- Ubah baris .nsa-menu-scroll-container menjadi ini: -->
+<div class="nsa-menu-scroll-container" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; margin: 0 auto; box-sizing: border-box;">
 
-    <button type="button" onclick="bukaModalPilihKaryawan()" class="btn-unit btn-unit-grid btn-fotokopi">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-user-check style-icon"></i>
-        </div>
-        <i class="fas fa-users chevron-right"></i>
-      </div>
-      <div class="btn-content">
-        <span class="btn-text">PRESENSI</span>
-        <span class="btn-desc">Pencatatan Kehadiran</span>
-      </div>
-    </button>
+  <!-- Ubah baris .nsa-slider-wrapper menjadi ini: -->
+  <div class="nsa-slider-wrapper" style="width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 12px; box-sizing: border-box;">
 
-    <button type="button" onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')" class="btn-unit btn-unit-grid btn-fotokopi">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-print style-icon"></i>
-        </div>
-        <i class="fas fa-chevron-right chevron-right"></i>
-      </div>
-      <div class="btn-content">
-        <span class="btn-text">NURJAYA ABADI</span>
-        <span class="btn-desc">Data &amp; Arsip Digital</span>
-      </div>
-    </button>
+    <!-- VIEWPORT KARTU RASIO 3:2 -->
+    <div class="nsa-slider-viewport" id="nsaSliderViewport">
+      <div class="nsa-slider-track" id="nsaSliderTrack">
 
-    <button type="button" onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')" class="btn-unit btn-unit-grid btn-fotokopi">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-flask style-icon"></i>
-        </div>
-        <i class="fas fa-chevron-right chevron-right"></i>
-      </div>
-      <div class="btn-content">
-        <span class="btn-text">APOTEK NURJAYA</span>
-        <span class="btn-desc">Data &amp; Arsip Digital</span>
-      </div>
-    </button>
+<!-- CARD 1: HITUNG KASIR -->
+        <a href="https://nazakana.github.io/Hitung-Kasir-Nurjaya/index.html"
+           class="nsa-slide-card"
+           data-title="HITUNG KASIR"
+           aria-label="Hitung Kasir">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card1.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-cash-register"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">HITUNG KASIR</span>
+            <span class="nsa-card-desc">Transaksi &amp; Tutup Kasir</span>
+          </div>
+        </a>
 
-    <button type="button" onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'" class="btn-unit btn-unit-grid btn-fotokopi">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-shopping-cart style-icon"></i>
-        </div>
-        <i class="fas fa-chevron-right chevron-right"></i>
-      </div>
-      <div class="btn-content">
-        <span class="btn-text">NURJAYA SHOP</span>
-        <span class="btn-desc">Belanja Online</span>
-      </div>
-    </button>
+        <!-- CARD 2: PRESENSI -->
+        <button type="button"
+                onclick="bukaModalPilihKaryawan()"
+                class="nsa-slide-card"
+                data-title="PRESENSI">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card2.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">PRESENSI</span>
+            <span class="nsa-card-desc">Pencatatan Kehadiran</span>
+          </div>
+        </button>
 
-    <button type="button" onclick="bukaModalAksesCepat()" class="btn-unit btn-unit-grid btn-fotokopi">
-      <div class="btn-grid-top">
-        <div class="icon-wrapper">
-          <i class="fas fa-bolt style-icon"></i>
-        </div>
-        <i class="fas fa-chevron-right chevron-right"></i>
+        <!-- CARD 3: NURJAYA ABADI -->
+        <button type="button"
+                onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')"
+                class="nsa-slide-card"
+                data-title="NURJAYA ABADI">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card3.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-print"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">NURJAYA ABADI</span>
+            <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
+          </div>
+        </button>
+
+        <!-- CARD 4: APOTEK NURJAYA -->
+        <button type="button"
+                onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')"
+                class="nsa-slide-card"
+                data-title="APOTEK NURJAYA">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card4.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-flask"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">APOTEK NURJAYA</span>
+            <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
+          </div>
+        </button>
+
+        <!-- CARD 5: NURJAYA SHOP -->
+        <button type="button"
+                onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'"
+                class="nsa-slide-card"
+                data-title="NURJAYA SHOP">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card5.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">NURJAYA SHOP</span>
+            <span class="nsa-card-desc">Belanja Online</span>
+          </div>
+        </button>
+
+        <!-- CARD 6: AKSES CEPAT -->
+        <button type="button"
+                onclick="bukaModalAksesCepat()"
+                class="nsa-slide-card"
+                data-title="AKSES CEPAT">
+          <div class="nsa-card-bg" style="--bg-img: url('assets/card6.webp');"></div>
+          <div class="nsa-card-overlay"></div>
+          <div class="nsa-card-icon">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <div class="nsa-card-content">
+            <span class="nsa-card-title">AKSES CEPAT</span>
+            <span class="nsa-card-desc">Fitur pilihan efisien</span>
+          </div>
+        </button>
+
       </div>
-      <div class="btn-content">
-        <span class="btn-text">AKSES CEPAT</span>
-        <span class="btn-desc">Fitur pilihan efisien</span>
+    </div>
+
+    <!-- NAVIGASI ALA iOS GLASS (LINGKARAN - KAPSUL - LINGKARAN) -->
+    <div class="nsa-glass-nav">
+      <button type="button"
+              class="nsa-nav-circle"
+              id="nsaBtnPrev"
+              onclick="geserSlideNSA(-1)"
+              aria-label="Sebelumnya">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <div class="nsa-nav-pill">
+        <span class="nsa-nav-label" id="nsaNavLabel">HITUNG KASIR</span>
+        <span class="nsa-nav-counter" id="nsaNavCounter">1/6</span>
       </div>
-    </button>
+
+      <button type="button"
+              class="nsa-nav-circle"
+              id="nsaBtnNext"
+              onclick="geserSlideNSA(1)"
+              aria-label="Selanjutnya">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- 4 TOMBOL VOID KE SAMPING (SHAPE ICON iOS / SQUIRCLE) -->
+    <div class="nsa-void-row" role="group" aria-label="Pintasan Cepat">
+      <button type="button"
+              class="nsa-void-btn"
+              onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')"
+              title="Nurjaya Abadi"
+              aria-label="Nurjaya Abadi">
+        <span class="nsa-void-shape">
+          <i class="fas fa-print"></i>
+        </span>
+        <span class="nsa-void-text">Arsip</span>
+      </button>
+
+      <button type="button"
+              class="nsa-void-btn"
+              onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')"
+              title="Apotek Nurjaya"
+              aria-label="Apotek Nurjaya">
+        <span class="nsa-void-shape">
+          <i class="fas fa-flask"></i>
+        </span>
+        <span class="nsa-void-text">Apotek</span>
+      </button>
+
+      <button type="button"
+              class="nsa-void-btn"
+              onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'"
+              title="Nurjaya Shop"
+              aria-label="Nurjaya Shop">
+        <span class="nsa-void-shape">
+          <i class="fas fa-shopping-cart"></i>
+        </span>
+        <span class="nsa-void-text">Shop</span>
+      </button>
+
+      <button type="button"
+              class="nsa-void-btn"
+              onclick="bukaModalAksesCepat()"
+              title="Akses Cepat"
+              aria-label="Akses Cepat">
+        <span class="nsa-void-shape">
+          <i class="fas fa-bolt"></i>
+        </span>
+        <span class="nsa-void-text">Cepat</span>
+      </button>
+    </div>
+
   </div>
 </div>
 	</div>
@@ -7827,70 +8463,293 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 <script>
-(function syncNsaWallpaperSlides() {
-    const PER_PHOTO_SEC = 3;
-    const slides = document.querySelectorAll('.nsa-left-panel .nsa-wallpaper-slide');
+(function initNsaWallpaperSlidesJS() {
+    const PER_PHOTO_MS = 3000;
+    const FADE_MS = 900;
+    const slides = Array.from(document.querySelectorAll('.nsa-left-panel .nsa-wallpaper-slide'));
     if (!slides.length) return;
 
-    const totalSec = slides.length * PER_PHOTO_SEC;
-    slides.forEach((slide, idx) => {
-        slide.style.setProperty('--nsa-slide-duration', `${totalSec}s`);
-        slide.style.setProperty('--nsa-slide-delay', `${-(idx * PER_PHOTO_SEC)}s`);
+    // Preload ringan agar pergantian .webp tidak memicu decode hitch
+    slides.forEach((el) => {
+        const match = (el.style.backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/i);
+        if (!match) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = match[1];
     });
+
+    if (slides.length === 1) {
+        slides[0].classList.add('is-active');
+        requestAnimationFrame(() => requestAnimationFrame(() => slides[0].classList.add('is-zooming')));
+        return;
+    }
+
+    let activeIdx = 0;
+    let cleanupTimer = null;
+
+    function showSlide(nextIdx, prevIdx) {
+        const nextEl = slides[nextIdx];
+        const prevEl = prevIdx !== null ? slides[prevIdx] : null;
+
+        // Reset zoom slide berikutnya tanpa mematikan transition opacity
+        nextEl.classList.remove('is-prev', 'is-zooming');
+        void nextEl.offsetWidth;
+
+        if (prevEl && prevEl !== nextEl) {
+            prevEl.classList.remove('is-active');
+            prevEl.classList.add('is-prev');
+        }
+
+        requestAnimationFrame(() => {
+            nextEl.classList.add('is-active');
+            requestAnimationFrame(() => {
+                nextEl.classList.add('is-zooming');
+            });
+        });
+
+        clearTimeout(cleanupTimer);
+        cleanupTimer = setTimeout(() => {
+            slides.forEach((el, i) => {
+                if (i !== nextIdx) {
+                    el.classList.remove('is-active', 'is-prev', 'is-zooming');
+                }
+            });
+        }, FADE_MS + 120);
+    }
+
+    showSlide(0, null);
+
+    setInterval(() => {
+        const prevIdx = activeIdx;
+        activeIdx = (activeIdx + 1) % slides.length;
+        showSlide(activeIdx, prevIdx);
+    }, PER_PHOTO_MS);
 })();
 </script>
 
-<style id="nsa-final-noflicker-patch">
-  /* Pertahankan animasi crossfade + zoom wallpaper di semua ukuran layar */
-  .nsa-wallpaper-slide {
-    animation:
-      nsaWallpaperCrossfade var(--nsa-slide-duration, 15s) linear infinite,
-      nsaWallpaperZoom var(--nsa-slide-duration, 15s) linear infinite !important;
-    animation-delay: var(--nsa-slide-delay, 0s), var(--nsa-slide-delay, 0s) !important;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
+<script>
+  (function initNsaCardSliderSync() {
+    const viewport = document.getElementById('nsaSliderViewport');
+    const track = document.getElementById('nsaSliderTrack');
+    const navLabel = document.getElementById('nsaNavLabel');
+    const navCounter = document.getElementById('nsaNavCounter');
+    if (!track || !viewport) return;
 
-  /* Mobile & tablet: hindari readback backdrop-filter berlapis saat slideshow jalan */
-  @media (max-width: 1024px) {
-    .nsa-left-panel {
-      contain: none !important;
-      isolation: isolate;
+    const cards = Array.from(track.querySelectorAll('.nsa-slide-card'));
+    const total = cards.length;
+    if (total === 0) return;
+
+    let currentIndex = 0;
+    let startX = 0;
+    let currentDeltaX = 0;
+    let isDragging = false;
+    let suppressClick = false;
+
+    function getViewportWidth() {
+      return viewport.clientWidth || 1;
     }
 
-    .nsa-right-panel,
-    #nsaRightPanel,
-    .ios-liquid-glass-emerald,
-    #dynamic-island-stok,
-    .nsa-modal-overlay,
-    [class*="backdrop-blur"]:not(aside *):not(aside) {
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-      will-change: auto !important;
+    function applyTrackPosition(offsetPx = 0, animate = true) {
+      track.classList.toggle('is-dragging', !animate);
+      const basePx = -currentIndex * getViewportWidth();
+      track.style.transform = `translate3d(${basePx + offsetPx}px, 0, 0)`;
     }
 
-    .nsa-right-panel,
-    #nsaRightPanel {
-      background: rgba(255, 255, 255, 0.94) !important;
-      box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.16) !important;
+    function syncNavIndicator() {
+      const activeCard = cards[currentIndex];
+      const title = activeCard ? (activeCard.getAttribute('data-title') || '') : '';
+      if (navLabel) navLabel.textContent = title;
+      if (navCounter) navCounter.textContent = `${currentIndex + 1}/${total}`;
     }
 
-    .ios-liquid-glass-emerald,
-    #dynamic-island-stok {
-      background: rgba(4, 120, 87, 0.94) !important;
+    function goToSlide(index, animate = true) {
+      currentIndex = (index + total) % total;
+      applyTrackPosition(0, animate);
+      syncNavIndicator();
     }
-  }
 
-  /* Desktop: tetap putih solid tanpa blur pada panel kanan */
-  @media (min-width: 769px) {
-    .nsa-right-panel,
-    #nsaRightPanel {
-      background: #ffffff !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
+    // Ekspos fungsi global agar onclick tombol panah kiri/kanan tetap bekerja
+    window.geserSlideNSA = function (arah) {
+      goToSlide(currentIndex + arah, true);
+    };
+
+    // Cegah link/button terbuka tidak sengaja setelah swipe jauh
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClick = false;
+        }
+      }, true);
+    });
+
+    // Swipe / drag jari realtime (menggeser kartu bersama jari)
+    viewport.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      currentDeltaX = 0;
+      isDragging = true;
+      suppressClick = false;
+      track.classList.add('is-dragging');
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (!isDragging || !e.touches || e.touches.length !== 1) return;
+      currentDeltaX = e.touches[0].clientX - startX;
+
+      if (Math.abs(currentDeltaX) > 8) {
+        suppressClick = true;
+      }
+
+      // Sedikit resistensi di ujung pertama/terakhir agar terasa natural ala iOS
+      let resistedDelta = currentDeltaX;
+      if ((currentIndex === 0 && currentDeltaX > 0) || (currentIndex === total - 1 && currentDeltaX < 0)) {
+        resistedDelta = currentDeltaX * 0.35;
+      }
+
+      applyTrackPosition(resistedDelta, false);
+    }, { passive: true });
+
+    function finishTouch() {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove('is-dragging');
+
+      const threshold = Math.min(64, getViewportWidth() * 0.18);
+      if (currentDeltaX < -threshold && currentIndex < total - 1) {
+        goToSlide(currentIndex + 1, true);
+      } else if (currentDeltaX > threshold && currentIndex > 0) {
+        goToSlide(currentIndex - 1, true);
+      } else {
+        // Loop halus kalau di-swipe melewati ujung dengan jarak cukup jauh
+        if (currentDeltaX < -threshold * 1.4 && currentIndex === total - 1) {
+          goToSlide(0, true);
+        } else if (currentDeltaX > threshold * 1.4 && currentIndex === 0) {
+          goToSlide(total - 1, true);
+        } else {
+          applyTrackPosition(0, true);
+        }
+      }
+
+      setTimeout(() => {
+        suppressClick = false;
+      }, 60);
     }
-  }
-</style>
+
+    viewport.addEventListener('touchend', finishTouch, { passive: true });
+    viewport.addEventListener('touchcancel', finishTouch, { passive: true });
+
+    // Jaga posisi tetap presisi saat orientasi HP / ukuran jendela berubah
+    window.addEventListener('resize', () => {
+      applyTrackPosition(0, false);
+    }, { passive: true });
+
+    goToSlide(0, false);
+  })();
+</script>
+
+
+<script>
+  (function syncNsaDesktopFit() {
+    const panel = document.getElementById('nsaRightPanel');
+    const wrapper = panel ? panel.querySelector('.nsa-slider-wrapper') : null;
+    if (!panel || !wrapper || typeof ResizeObserver === 'undefined') return;
+
+    const applyFit = () => {
+      if (window.innerWidth < 768) {
+        wrapper.style.removeProperty('--nsa-fit-width');
+        return;
+      }
+      const panelH = panel.clientHeight;
+      const header = panel.querySelector('.welcome-header-group');
+      const headerH = header ? header.getBoundingClientRect().height : 80;
+      const navH = 44;
+      const voidH = 78;
+      const paddingV = 56;
+      const availableForCard = Math.max(96, panelH - headerH - navH - voidH - paddingV);
+
+// Skala lebih ringkas untuk desktop (maksimal 410px)
+const idealWidth = Math.min(410, Math.max(240, availableForCard * 1.45));
+wrapper.style.setProperty('--nsa-fit-width', `${Math.round(idealWidth)}px`);
+    };
+
+    const ro = new ResizeObserver(applyFit);
+    ro.observe(panel);
+    window.addEventListener('resize', applyFit, { passive: true });
+    applyFit();
+  })();
+  
+  
+</script>
+
+<script id="nsa-maintenance-patch">
+(() => {
+  if (document.getElementById('nsa-maint-overlay')) return;
+
+  const lockScroll = () => {
+    document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+    if (document.body) document.body.style.setProperty('overflow', 'hidden', 'important');
+  };
+  lockScroll();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'nsa-maint-overlay';
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('role', 'dialog');
+  overlay.style.cssText = [
+    'position:fixed',
+    'inset:0',
+    'width:100dvw',
+    'height:100dvh',
+    'z-index:2147483647',
+    'display:flex',
+    'align-items:center',
+    'justify-content:center',
+    'padding:20px',
+    'background:rgba(15,23,42,.92)',
+    'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
+    'user-select:none',
+    'touch-action:none'
+  ].join(';');
+
+  overlay.innerHTML = `
+    <div style="background:#fff;color:#0f172a;max-width:400px;width:100%;padding:28px 24px;border-radius:18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)">
+      <div style="font-size:40px;line-height:1;margin-bottom:12px">🛠️</div>
+      <h2 style="margin:0 0 8px;font-size:20px;font-weight:700">Halaman Sedang Dalam Perbaikan</h2>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#475569">Pemeliharaan sistem sedang berlangsung. Halaman ini dikunci sementara dan belum bisa diakses.</p>
+    </div>
+  `;
+
+  const mount = () => {
+    if (!document.body) return;
+    if (!document.getElementById('nsa-maint-overlay')) {
+      document.body.appendChild(overlay);
+    }
+    lockScroll();
+  };
+
+  mount();
+  document.addEventListener('DOMContentLoaded', mount, { once: true });
+
+  ['keydown', 'keyup', 'keypress', 'wheel', 'contextmenu'].forEach((evt) => {
+    window.addEventListener(evt, (e) => {
+      if (evt !== 'keydown' || e.key === 'Escape' || e.key === 'F12') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, { capture: true, passive: false });
+  });
+
+  const guard = new MutationObserver(() => {
+    if (!document.getElementById('nsa-maint-overlay')) mount();
+  });
+  const startGuard = () => {
+    if (document.body) guard.observe(document.body, { childList: true, subtree: false });
+  };
+  document.body ? startGuard() : document.addEventListener('DOMContentLoaded', startGuard, { once: true });
+})();
+</script>
 
 </body>
 </html>
