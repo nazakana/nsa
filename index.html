@@ -7848,36 +7848,48 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
-<style id="nsa-universal-glass-zoom-patch">
-  /* 1. Isolasi panel slideshow agar fade + zoom tidak memicu repaint global */
-  .nsa-left-panel {
-    isolation: isolate;
-    contain: paint;
-  }
-
+<style id="nsa-final-noflicker-patch">
+  /* Pertahankan animasi crossfade + zoom wallpaper di semua ukuran layar */
   .nsa-wallpaper-slide {
+    animation:
+      nsaWallpaperCrossfade var(--nsa-slide-duration, 15s) linear infinite,
+      nsaWallpaperZoom var(--nsa-slide-duration, 15s) linear infinite !important;
+    animation-delay: var(--nsa-slide-delay, 0s), var(--nsa-slide-delay, 0s) !important;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: opacity, transform;
   }
 
-  /* 2. Glass transparan + blur terukur (hindari brightness() berlapis di mobile) */
-  .nsa-right-panel,
-  #nsaRightPanel {
-    isolation: isolate;
-    background: rgba(255, 255, 255, 0.76);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
+  /* Mobile & tablet: hindari readback backdrop-filter berlapis saat slideshow jalan */
+  @media (max-width: 1024px) {
+    .nsa-left-panel {
+      contain: none !important;
+      isolation: isolate;
+    }
+
+    .nsa-right-panel,
+    #nsaRightPanel,
+    .ios-liquid-glass-emerald,
+    #dynamic-island-stok,
+    .nsa-modal-overlay,
+    [class*="backdrop-blur"]:not(aside *):not(aside) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      will-change: auto !important;
+    }
+
+    .nsa-right-panel,
+    #nsaRightPanel {
+      background: rgba(255, 255, 255, 0.94) !important;
+      box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    .ios-liquid-glass-emerald,
+    #dynamic-island-stok {
+      background: rgba(4, 120, 87, 0.94) !important;
+    }
   }
 
-  .ios-liquid-glass-emerald,
-  #dynamic-island-stok {
-    isolation: isolate;
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
-  }
-
-  /* 3. Desktop tetap putih solid sesuai desain awal */
+  /* Desktop: tetap putih solid tanpa blur pada panel kanan */
   @media (min-width: 769px) {
     .nsa-right-panel,
     #nsaRightPanel {
@@ -7886,50 +7898,7 @@ document.addEventListener("DOMContentLoaded", function() {
       backdrop-filter: none !important;
     }
   }
-
-  /* 4. Mode darurat: kalau GPU HP masih flicker, matikan blur tanpa hapus transparansi */
-  html.nsa-glass-lite .nsa-right-panel,
-  html.nsa-glass-lite #nsaRightPanel {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: rgba(255, 255, 255, 0.9) !important;
-  }
-
-  html.nsa-glass-lite .ios-liquid-glass-emerald,
-  html.nsa-glass-lite #dynamic-island-stok,
-  html.nsa-glass-lite aside [class*="backdrop-blur"],
-  html.nsa-glass-lite aside .backdrop-blur-xl {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: rgba(4, 120, 87, 0.9) !important;
-  }
 </style>
-
-<script id="nsa-glass-lite-fallback">
-  (function () {
-    let drops = 0;
-    let frames = 0;
-    let last = performance.now();
-
-    function tick(now) {
-      frames += 1;
-      if (now - last > 60) drops += 1;
-      last = now;
-
-      if (frames >= 120) {
-        if (drops >= 24) {
-          document.documentElement.classList.add('nsa-glass-lite');
-          return;
-        }
-        frames = 0;
-        drops = 0;
-      }
-      requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
-  })();
-</script>
 
 </body>
 </html>
