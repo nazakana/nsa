@@ -16,6 +16,9 @@
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 	
 <style>
+.nsa-seam-fade-desktop {
+    display: none;
+}
   /* ============================================================
      PATCH UNIVERSAL GPU STABLE (MODAL SMOOTH + GLASS NAV ALIVE)
      ============================================================ */
@@ -115,23 +118,80 @@ body {
 
 /* Sisi Atas: Mode Lockscreen (100vh Memenuhi Layar Utama) */
 .nsa-left-panel {
-    background: #047857;
+    background-color: #047857;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     height: 100vh;
+    height: 100dvh;
     width: 100%;
-    padding: 20px; 
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    align-items: center; 
+    align-items: center;
     justify-content: center;
     text-align: center;
     position: absolute;
     top: 0;
     left: 0;
-    flex-shrink: 0; 
+    flex-shrink: 0;
+    overflow: hidden;
+    isolation: isolate;
     z-index: 1;
     transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.nsa-wallpaper-slide {
+    --nsa-slide-duration: 15s;
+    --nsa-slide-delay: 0s;
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1);
+    transform-origin: center center;
+    pointer-events: none;
+    z-index: 0;
+    will-change: opacity, transform;
+    animation:
+        nsaWallpaperCrossfade var(--nsa-slide-duration) linear infinite,
+        nsaWallpaperZoom var(--nsa-slide-duration) linear infinite;
+    animation-delay: var(--nsa-slide-delay), var(--nsa-slide-delay);
+}
+
+/* Mulai & akhiri di opacity 0; fade-in cepat di awal, fade-out overlap di akhir */
+@keyframes nsaWallpaperCrossfade {
+    0%     { opacity: 0; }
+    4%     { opacity: 1; }
+    16%    { opacity: 1; }
+    20%    { opacity: 0; }
+    100%   { opacity: 0; }
+}
+
+/* Zoom jalan mulus sepanjang tampil + overlap fade-out, lalu reset saat opacity 0 */
+@keyframes nsaWallpaperZoom {
+    0%     { transform: scale(1); }
+    20%    { transform: scale(1.08); }
+    20.01% { transform: scale(1); }
+    100%   { transform: scale(1); }
+}
+
+.nsa-left-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+        to top,
+        #047857 0%,
+        rgba(4, 120, 87, 0.92) 22%,
+        rgba(4, 120, 87, 0.55) 48%,
+        rgba(4, 120, 87, 0) 78%
+    );
+}
 .nsa-liquid-blob {
     position: absolute;
     border-radius: 50%;
@@ -146,11 +206,19 @@ body {
     display: none !important;
 }
 
-/* Sisi Bawah: Bottom Sheet Drawer (Swipe Up to Unlock) */
+/* Sisi Bawah: Bottom Sheet Drawer (Swipe Up to Unlock) - iOS Liquid Glass */
+/* Sisi Bawah: Bottom Sheet Drawer (Swipe Up to Unlock) - Bright iOS Liquid Glass */
 .nsa-right-panel {
-    background: #ffffff;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.70) 0%,
+        rgba(255, 255, 255, 0.58) 100%
+    );
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.18);
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.18);
     border-radius: 36px 36px 0 0;
-    padding: 10px 30px 0px !important; 
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
+    padding: 10px 30px 0px !important;
     display: flex;
     flex-direction: column;
     width: 100vw;
@@ -159,12 +227,13 @@ body {
     bottom: 0;
     left: 0;
     z-index: 5;
-    box-shadow: 0 -15px 35px rgba(0, 0, 0, 0.25);
-    overflow: hidden !important;
-    
+    isolation: isolate;
+    box-shadow:
+        0 -12px 30px rgba(4, 120, 87, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.35);
     transform: translateY(calc(100% - 175px));
     transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
 }
 
 /* State Unlocked: Naik penuh ke atas */
@@ -190,7 +259,7 @@ body {
 .drag-pill {
     width: 42px;
     height: 5px;
-    background: #cbd5e1;
+    background: rgba(15, 23, 42, 0.25);
     border-radius: 10px;
     margin-bottom: 6px;
 }
@@ -199,7 +268,7 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #059669;
+    color: #047857;
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
@@ -414,16 +483,10 @@ body {
 
 /* EFEK SWIPE UP: Bergeser jauh naik ke area atas */
 .nsa-portal-wrapper:has(.nsa-right-panel.unlocked) .archive-svg-icon-box,
-.nsa-left-panel.shift-up .archive-svg-icon-box {
-    transform: translateY(-225px) scale(1) !important;
-}
+
 
 .nsa-portal-wrapper:has(.nsa-right-panel.unlocked) .cloud-top-right,
-.nsa-left-panel.shift-up .cloud-top-right {
-    transform: translateY(-80px);
-    opacity: 0.15;
-    transition: all 0.6s ease;
-}
+
 
 .glow-ring-pulse {
     animation: pulseGlow 2.5s ease-in-out infinite alternate;
@@ -874,20 +937,36 @@ body {
         margin-top: 20px !important; /* <--- UBAH/TAMBAHKAN NILAI INI SESUAI KEBUTUHAN */
     }
 
-    .nsa-left-panel {
+.nsa-left-panel {
         width: 45% !important;
         height: 100% !important;
         position: relative !important;
         padding: 45px !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border-right: none !important;
         justify-content: center !important;
+        z-index: 1 !important;
+    }
+
+.nsa-left-panel::after {
+        right: 0;
+        background: linear-gradient(
+            to left,
+            #ffffff 0%,
+            #ffffff 4%,
+            rgba(255, 255, 255, 0.96) 9%,
+            rgba(255, 255, 255, 0.84) 17%,
+            rgba(255, 255, 255, 0.62) 28%,
+            rgba(255, 255, 255, 0.36) 42%,
+            rgba(255, 255, 255, 0.14) 58%,
+            rgba(255, 255, 255, 0) 76%
+        );
     }
 
     .nsa-main-title { font-size: 28px !important; }
     .nsa-main-subtitle { font-size: 14px !important; }
     .nsa-brand-tagline { display: block !important; }
 
-    .nsa-right-panel {
+.nsa-right-panel {
         width: 55% !important;
         height: 100% !important;
         position: relative !important;
@@ -900,7 +979,28 @@ body {
         flex-direction: column !important;
         justify-content: space-between !important;
         overflow: hidden !important;
+        z-index: 2 !important;
     }
+	
+.nsa-seam-fade-desktop {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(45% - 220px);
+        width: 220px;
+        pointer-events: none;
+        z-index: 999;
+        background: linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.35) 55%,
+            rgba(255, 255, 255, 0.85) 82%,
+            #ffffff 96%,
+            #ffffff 100%
+        );
+    }
+
 
     .swipe-handle-bar {
         display: none !important;
@@ -1713,43 +1813,21 @@ body {
 <!-- Container Split-Screen Utama -->
 <div class="nsa-portal-wrapper">
     
-    <!-- PANEL ATAS: LAYAR UTAMA LOCKSCREEN -->
+<!-- PANEL ATAS: LAYAR UTAMA LOCKSCREEN -->
     <div class="nsa-left-panel">
-        <i class="fas fa-cloud nsa-animated-cloud cloud-top-left"></i>
-        <i class="fas fa-cloud nsa-animated-cloud cloud-top-right"></i>
-
-        <div class="archive-svg-icon-box">
-            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle class="glow-ring-pulse" cx="50" cy="50" r="40" fill="white" fill-opacity="0.15" />
-                <circle cx="50" cy="50" r="32" fill="white" fill-opacity="0.2" />
-                <path class="sparkle-twinkle-1" d="M22 26L24 21L29 19L24 17L22 12L20 17L15 19L20 21L22 26Z" fill="#FDE047" />
-                <path class="sparkle-twinkle-2" d="M78 30L79.5 26L83.5 24.5L79.5 23L78 19L76.5 23L72.5 24.5L76.5 26L78 30Z" fill="#FDE047" />
-                <g class="floating-doc-2">
-                    <rect x="34" y="20" width="36" height="46" rx="6" fill="#A7F3D0" />
-                    <!-- Diubah ke Emerald 700 (#047857) -->
-                    <rect x="40" y="26" width="20" height="3" rx="1.5" fill="#047857" opacity="0.5" />
-                    <rect x="40" y="32" width="14" height="3" rx="1.5" fill="#047857" opacity="0.3" />
-                </g>
-                <g class="floating-doc-1">
-                    <rect x="26" y="26" width="38" height="48" rx="6" fill="#6EE7B7" />
-                    <rect x="32" y="32" width="22" height="3.5" rx="1.5" fill="#047857" opacity="0.6" />
-                    <rect x="32" y="39" width="16" height="3.5" rx="1.5" fill="#047857" opacity="0.4" />
-                </g>
-                <g class="folder-front-bounce">
-                    <path d="M18 38C18 34.134 21.134 31 25 31H38.5858C39.6466 31 40.664 31.4214 41.4142 32.1716L46.5858 37.3431C47.336 38.0933 48.3534 38.5147 49.4142 38.5147H75C78.866 38.5147 82 41.6487 82 45.5147V68C82 72.9706 77.9706 77 73 77H27C22.0294 77 18 72.9706 18 68V38Z" fill="#ffffff" />
-                    <!-- Baris pertama & kedua folder diubah ke Emerald 700 (#047857) -->
-                    <rect x="28" y="48" width="30" height="4.5" rx="2.25" fill="#047857" />
-                    <rect x="28" y="57" width="20" height="4.5" rx="2.25" fill="#047857" opacity="0.8" />
-                    <circle cx="70" cy="63" r="4.5" fill="#047857" />
-                    <path d="M68 63L69.5 64.5L72.5 61.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-            </svg>
-        </div>
-
-        <i class="fas fa-cloud nsa-animated-cloud cloud-bottom-left"></i>
-        <i class="fas fa-cloud nsa-animated-cloud cloud-bottom-right"></i>
+        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper1.webp');" aria-hidden="true"></div>
+        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper2.webp');" aria-hidden="true"></div>
+        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper3.webp');" aria-hidden="true"></div>
+        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper4.webp');" aria-hidden="true"></div>
+        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper5.webp');" aria-hidden="true"></div>
+		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper6.webp');" aria-hidden="true"></div>
+		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper7.webp');" aria-hidden="true"></div>
+		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper8.webp');" aria-hidden="true"></div>
     </div>
 
+    <!-- OVERLAY GRADASI PUTIH TERDEPAN (DESKTOP SAJA) -->
+    <div class="nsa-seam-fade-desktop" aria-hidden="true"></div>
+	
     <!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
     <div class="nsa-right-panel" id="nsaRightPanel">
         
@@ -7764,6 +7842,20 @@ document.addEventListener("DOMContentLoaded", function() {
   } else {
     pasangObserver();
   }
+})();
+</script>
+
+<script>
+(function syncNsaWallpaperSlides() {
+    const PER_PHOTO_SEC = 3;
+    const slides = document.querySelectorAll('.nsa-left-panel .nsa-wallpaper-slide');
+    if (!slides.length) return;
+
+    const totalSec = slides.length * PER_PHOTO_SEC;
+    slides.forEach((slide, idx) => {
+        slide.style.setProperty('--nsa-slide-duration', `${totalSec}s`);
+        slide.style.setProperty('--nsa-slide-delay', `${-(idx * PER_PHOTO_SEC)}s`);
+    });
 })();
 </script>
 
