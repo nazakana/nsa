@@ -20,42 +20,54 @@
 .nsa-seam-fade-desktop {
     display: none;
 }
-/* ============================================================
-   PATCH UNIVERSAL GPU STABLE (REVISI RINGAN)
-   ============================================================ */
-[id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
-[class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
-[class*="backdrop"], [class*="overlay"],
-dialog, .fixed.inset-0 {
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-}
+  /* ============================================================
+     PATCH UNIVERSAL GPU STABLE (MODAL SMOOTH + GLASS NAV ALIVE)
+     ============================================================ */
 
-@media (max-width: 1024px) {
-  [id*="modal"] [class*="backdrop-blur"],
-  [id*="popup"] [class*="backdrop-blur"],
-  [class*="backdrop-blur"]:not(aside *):not(aside) {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+  /* 1. Akselerasi GPU untuk Seluruh Elemen Modal, Popup & Overlay */
+  [id*="modal"], [id*="popup"], [id*="dialog"], [id*="drawer"],
+  [class*="modal"], [class*="popup"], [class*="dialog"], [class*="drawer"],
+  [class*="backdrop"], [class*="overlay"],
+  dialog, .fixed.inset-0 {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    will-change: transform, opacity;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-perspective: 1000;
+    perspective: 1000;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
-}
 
-aside [class*="backdrop-blur"],
-aside .backdrop-blur-xl {
-  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
-  backdrop-filter: blur(16px) saturate(150%) !important;
-  isolation: isolate;
-}
+  /* 2. Matikan Blur HANYA pada Modal/Popup di Mobile agar Bebas Flicker */
+  @media (max-width: 1024px) {
+    [id*="modal"] [class*="backdrop-blur"],
+    [id*="popup"] [class*="backdrop-blur"],
+    [class*="backdrop-blur"]:not(aside *):not(aside) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
 
-#menuSidebarOverlay.hidden {
-  display: none !important;
-  -webkit-transform: none !important;
-  transform: none !important;
-  will-change: auto !important;
-}
+  /* 3. KHUSUS FLOATING LIQUID GLASS BOTTOM NAV (iOS GLASS PRESERVED) */
+  aside [class*="backdrop-blur"],
+  aside .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+    isolation: isolate;
+  }
+
+  /* 4. PERBAIKAN OVERLAY SIDEBAR: Kunci Agar Tidak Kebuka Sendiri saat Load */
+  #menuSidebarOverlay.hidden {
+    display: none !important;
+    -webkit-transform: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
 </style>
-
-
 <style>
 /* ========================================================================= */
 /* LOCK TOTAL LAYAR FULLSCREEN                                               */
@@ -226,6 +238,18 @@ body {
     transform: translateY(0);
 }
 
+/* Override khusus mobile: solid putih, tanpa blur & tanpa shadow dalam berlapis */
+@media (max-width: 767px) {
+    .nsa-right-panel,
+    .nsa-right-panel.unlocked {
+        background: #ffffff !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border-top: 1px solid #e2e8f0 !important;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12) !important;
+    }
+}
+
 /* ========================================================================= */
 /* KOMPONEN SWIPE HANDLE BAR & HINT TEXT                                    */
 /* ========================================================================= */
@@ -347,9 +371,15 @@ body {
 
 .nsa-slider-track {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     width: 100%;
     height: 100%;
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    margin: 0;
+    padding: 0;
+    touch-action: pan-y pinch-zoom;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
 
@@ -357,6 +387,8 @@ body {
 .nsa-slide-card {
     position: relative;
     flex: 0 0 100%;
+    min-width: 100%;
+    max-width: 100%;
     width: 100%;
     height: 100%;
     border: none;
@@ -373,11 +405,15 @@ body {
     box-sizing: border-box;
     cursor: pointer;
     overflow: hidden;
+    touch-action: pan-x manipulation;
+    user-select: none;
+    -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Hindari scale di .nsa-slide-card agar hit-test & transisi track tetap stabil */
 .nsa-slide-card:active {
-    transform: scale(0.985);
+    opacity: 0.96;
 }
 
 .nsa-card-bg {
@@ -388,11 +424,16 @@ body {
     background-size: cover;
     background-position: center;
     z-index: 0;
-    transition: transform 0.4s ease;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.35s ease;
+    will-change: transform;
 }
 
-.nsa-slide-card:hover .nsa-card-bg {
-    transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+    .nsa-slide-card:hover .nsa-card-bg {
+        transform: translate3d(0, 0, 0) scale(1.04);
+    }
 }
 
 .nsa-card-overlay {
@@ -2398,7 +2439,126 @@ body {
     border-bottom-right-radius: 0 !important;
   }
 }
+
+/* ============================================================
+   FIX RESPONSIVITAS SWIPE BOTTOM SHEET & SLIDER KARTU (#nsaRightPanel)
+   - Posisi terbuka tetap translate3d(0, 0, 0) di tinggi 67dvh (tidak over ke atas)
+   - Tanpa !important di .unlocked agar drag tutup 2 arah tetap nempel jari
+   - Swipe horizontal & klik di .nsa-slide-card tidak tertimpa tombol generik
+   ============================================================ */
+@media (max-width: 767px) {
+  /* 1. Respons buka-tutup instan & akselerasi GPU murni */
+  .nsa-right-panel {
+    transform: translate3d(0, calc(100% - 175px), 0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .nsa-right-panel.unlocked {
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Saat JS menggeser panel, matikan transisi agar langsung ikut jari */
+  .nsa-right-panel.is-dragging,
+  .nsa-right-panel.dragging {
+    transition: none !important;
+  }
+
+  /* 2. Perbesar hitbox handle bar & pastikan tap pertama tidak tertelan */
+  .swipe-handle-bar {
+    position: relative;
+    padding: 10px 0 8px !important;
+    min-height: 46px;
+    pointer-events: auto !important;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
+    z-index: 30;
+  }
+
+  .swipe-handle-bar :is(.drag-pill, .swipe-hint-group, .swipe-text-hint) {
+    pointer-events: none;
+  }
+
+  /* 3. Ringankan blur pada elemen kecil di mobile agar first paint tidak delay */
+  .nsa-card-icon,
+  .nsa-nav-circle,
+  .nsa-nav-pill {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .nsa-nav-circle,
+  .nsa-nav-pill {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  .nsa-card-icon {
+    background: rgba(4, 120, 87, 0.65) !important;
+  }
+
+  /* 4. Hilangkan delay klik pada tombol/link umum, kecuali kartu slider */
+  .nsa-right-panel :is(button, a):not(.nsa-slide-card) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* 5. Satu aturan tunggal untuk swipe horizontal & klik langsung di kartu */
+#nsaSliderViewport,
+.nsa-slider-viewport {
+  touch-action: pan-x !important;
+  position: relative;
+  z-index: 10;
+}
+
+#nsaSliderTrack,
+.nsa-slider-track {
+  touch-action: pan-x !important;
+}
+
+.nsa-right-panel .nsa-slide-card,
+.nsa-slide-card {
+  position: relative;
+  z-index: 11;
+  touch-action: pan-x manipulation !important;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* Anak dekorasi di dalam kartu tidak boleh menelan sentuhan/klik */
+.nsa-slide-card :is(.nsa-card-bg, .nsa-card-overlay, .nsa-card-icon, .nsa-card-content, i) {
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  #nsaRightPanel,
+  .nsa-right-panel {
+    transform: translate3d(0, calc(100% - 175px), 0) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform !important;
+  }
+
+  #nsaRightPanel.unlocked,
+  .nsa-right-panel.unlocked {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  #nsaRightPanel.is-dragging,
+  #nsaRightPanel.dragging,
+  .nsa-right-panel.is-dragging,
+  .nsa-right-panel.dragging {
+    transition: none !important;
+  }
+}
+
 </style>
+
+
+
 </head>
 <body>
 
@@ -2439,13 +2599,17 @@ body {
 <!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
     <div class="nsa-right-panel" id="nsaRightPanel">
         
-        <!-- HANDLE BAR & INDIKATOR SWIPE UP -->
-        <div class="swipe-handle-bar" onclick="toggleUnlockMenu()">
-            <div class="drag-pill"></div>
-            <div class="swipe-hint-group">
-                <span class="swipe-text-hint">SWIPE UP</span>
-            </div>
-        </div>
+<!-- TOMBOL TRIGGER LANGSUNG BUKA / TUTUP PANEL -->
+<div class="nsa-panel-toggle-wrap" style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 0 6px; flex-shrink:0; position:relative; z-index:40;">
+    <button type="button"
+            id="nsaBtnPanelToggle"
+            aria-expanded="false"
+            aria-controls="nsaRightPanel"
+            style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:140px; min-height:42px; padding:6px 18px; border:0; border-radius:999px; background:rgba(4,120,87,0.10); color:#047857; font-family:inherit; font-size:11px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; position:relative; z-index:41;">
+        <span style="width:36px; height:4px; border-radius:99px; background:rgba(4,120,87,0.35); pointer-events:none;"></span>
+        <span id="nsaBtnPanelToggleText" style="pointer-events:none;">BUKA MENU</span>
+    </button>
+</div>
 
 
         <!-- TEKS WELCOME -->
@@ -6618,67 +6782,324 @@ function scrollMenuSlider(direction) {
 
 
 <script>
-let startY = 0;
-let currentY = 0;
-let isDragging = false;
+(() => {
+    const MOBILE_MAX = 767;
+    let startX = 0;
+    let startY = 0;
+    let currentY = 0;
+    let startOffset = 0;
+    let currentOffset = 0;
+    let lockedOffset = 0;
+    let isDragging = false;
+    let axis = null; // 'x' | 'y' | null
+    let suppressNextClick = false;
+    let settleTimer = null;
 
-// Fungsi helper untuk update class di panel kanan & panel kiri
-function updatePanelState(isUnlocked) {
-    const rightPanel = document.getElementById('nsaRightPanel');
-    const leftPanel = document.querySelector('.nsa-left-panel');
-    
-    if (rightPanel) {
-        rightPanel.classList.toggle('unlocked', isUnlocked);
+    function isMobile() {
+        return window.innerWidth <= MOBILE_MAX;
     }
-    if (leftPanel) {
-        leftPanel.classList.toggle('shift-up', isUnlocked);
+
+    function getPanels() {
+        const rightPanel = document.getElementById('nsaRightPanel');
+        const leftPanel = document.querySelector('.nsa-left-panel');
+        return { rightPanel, leftPanel };
     }
-}
 
-// 1. Toggle Buka/Tutup lewat Klik pada Bar
-function toggleUnlockMenu() {
-    const rightPanel = document.getElementById('nsaRightPanel');
-    if (rightPanel) {
-        const willUnlock = !rightPanel.classList.contains('unlocked');
-        updatePanelState(willUnlock);
+    function getLockedOffset(rightPanel) {
+        const h = rightPanel.getBoundingClientRect().height || rightPanel.offsetHeight || 0;
+        return Math.max(0, h - 175);
     }
-}
 
-// 2. Deteksi Gesture Swipe Up & Swipe Down
-document.addEventListener('DOMContentLoaded', () => {
-    const rightPanel = document.getElementById('nsaRightPanel');
-    if (!rightPanel) return;
+    function clearDragStyles(rightPanel) {
+        if (!rightPanel) return;
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+        rightPanel.classList.remove('is-dragging', 'dragging');
+        rightPanel.style.removeProperty('transform');
+        rightPanel.style.removeProperty('transition');
+    }
 
-    rightPanel.addEventListener('touchstart', (e) => {
-        startY = e.touches[0].clientY;
-        currentY = startY;
-        isDragging = true;
-    }, { passive: true });
-
-    rightPanel.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        currentY = e.touches[0].clientY;
-    }, { passive: true });
-
-    rightPanel.addEventListener('touchend', () => {
-        if (!isDragging) return;
-        const diffY = startY - currentY;
-
-        // Swipe Up (minimal 40px) -> Buka Menu & geser folder naik
-        if (diffY > 40 && !rightPanel.classList.contains('unlocked')) {
-            updatePanelState(true);
-        } 
-        // Swipe Down (minimal 40px) -> Tutup & kembalikan folder
-        else if (diffY < -40 && rightPanel.classList.contains('unlocked')) {
-            const scrollContainer = rightPanel.querySelector('.nsa-menu-scroll-container');
-            if (!scrollContainer || scrollContainer.scrollTop <= 5) {
-                updatePanelState(false);
-            }
+    function updatePanelState(isUnlocked) {
+        const { rightPanel, leftPanel } = getPanels();
+        if (rightPanel) {
+            clearDragStyles(rightPanel);
+            rightPanel.classList.toggle('unlocked', isUnlocked);
         }
-        
-        isDragging = false;
+        if (leftPanel) {
+            leftPanel.classList.toggle('shift-up', isUnlocked);
+        }
+    }
+
+    function toggleUnlockMenu() {
+        if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+        }
+        const { rightPanel } = getPanels();
+        if (!rightPanel) return;
+        updatePanelState(!rightPanel.classList.contains('unlocked'));
+    }
+
+    window.updatePanelState = updatePanelState;
+    window.toggleUnlockMenu = toggleUnlockMenu;
+
+    function bindSwipePanel() {
+        const { rightPanel } = getPanels();
+        if (!rightPanel || rightPanel.dataset.nsaSwipeBound === '1') return;
+        rightPanel.dataset.nsaSwipeBound = '1';
+
+        const handle = rightPanel.querySelector('.swipe-handle-bar');
+        if (handle && handle.dataset.nsaClickBound !== '1') {
+            handle.dataset.nsaClickBound = '1';
+            // Tangkap klik di fase capture untuk mencegah klik ganda setelah swipe vertikal
+            handle.addEventListener('click', (e) => {
+                if (suppressNextClick) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    suppressNextClick = false;
+                }
+            }, true);
+        }
+
+        rightPanel.addEventListener('touchstart', (e) => {
+            if (!isMobile() || !e.touches || e.touches.length !== 1) return;
+
+            const target = e.target;
+            const inHandle = Boolean(target.closest?.('.swipe-handle-bar'));
+            const inSlider = Boolean(target.closest?.('#nsaSliderViewport'));
+            const inInteractive = Boolean(target.closest?.('button:not(.swipe-handle-bar), a'));
+
+            if (inInteractive && !inHandle) return;
+            if (inSlider && !inHandle && !rightPanel.classList.contains('unlocked')) return;
+
+            window.clearTimeout(settleTimer);
+            lockedOffset = getLockedOffset(rightPanel);
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            currentY = startY;
+            startOffset = rightPanel.classList.contains('unlocked') ? 0 : lockedOffset;
+            currentOffset = startOffset;
+            isDragging = true;
+            axis = null;
+            suppressNextClick = false;
+        }, { passive: true });
+
+        rightPanel.addEventListener('touchmove', (e) => {
+            if (!isDragging || !isMobile() || !e.touches || e.touches.length !== 1) return;
+
+            const touch = e.touches[0];
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+            currentY = touch.clientY;
+
+            if (!axis) {
+                if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+                axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+                if (axis === 'y') {
+                    rightPanel.classList.add('is-dragging');
+                    rightPanel.style.setProperty('transition', 'none', 'important');
+                }
+            }
+
+            if (axis !== 'y') return;
+
+            currentOffset = Math.min(lockedOffset, Math.max(0, startOffset + dy));
+            rightPanel.style.setProperty('transform', `translate3d(0, ${currentOffset}px, 0)`, 'important');
+        }, { passive: true });
+
+        function finishTouch() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const diffY = startY - currentY;
+            const scrollContainer = rightPanel.querySelector('.nsa-menu-scroll-container');
+            const atTopScroll = !scrollContainer || scrollContainer.scrollTop <= 5;
+
+            if (axis === 'y' && Math.abs(diffY) > 10) {
+                suppressNextClick = true;
+                window.setTimeout(() => { suppressNextClick = false; }, 260);
+
+                const threshold = Math.max(36, lockedOffset * 0.22);
+                const currentlyUnlocked = rightPanel.classList.contains('unlocked');
+                let nextUnlocked = currentlyUnlocked;
+
+                if (!currentlyUnlocked && (diffY > 36 || currentOffset < lockedOffset - threshold)) {
+                    nextUnlocked = true;
+                } else if (currentlyUnlocked && atTopScroll && (diffY < -36 || currentOffset > threshold)) {
+                    nextUnlocked = false;
+                }
+
+                rightPanel.classList.remove('is-dragging');
+                rightPanel.style.setProperty('transition', 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                rightPanel.classList.toggle('unlocked', nextUnlocked);
+                document.querySelector('.nsa-left-panel')?.classList.toggle('shift-up', nextUnlocked);
+                rightPanel.style.setProperty(
+                    'transform',
+                    nextUnlocked ? 'translate3d(0, 0, 0)' : `translate3d(0, ${lockedOffset}px, 0)`,
+                    'important'
+                );
+
+                settleTimer = window.setTimeout(() => {
+                    if (!isDragging) clearDragStyles(rightPanel);
+                }, 290);
+            } else {
+                clearDragStyles(rightPanel);
+            }
+
+            axis = null;
+        }
+
+        rightPanel.addEventListener('touchend', finishTouch, { passive: true });
+        rightPanel.addEventListener('touchcancel', () => {
+            isDragging = false;
+            axis = null;
+            suppressNextClick = false;
+            clearDragStyles(rightPanel);
+        }, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindSwipePanel, { once: true });
+    } else {
+        bindSwipePanel();
+    }
+})();
+</script>
+
+<script>
+  (() => {
+    const panel = document.getElementById('nsaRightPanel');
+    const handle = panel?.querySelector('.swipe-handle-bar');
+    if (!panel || !handle) return;
+
+    const MOBILE_MAX = 767;
+    let startY = 0;
+    let startOffset = 0;
+    let currentOffset = 0;
+    let lockedOffset = 0;
+    let dragging = false;
+    let moved = false;
+    let activePointerId = null;
+
+    const isMobile = () => window.innerWidth <= MOBILE_MAX;
+
+    const getLockedOffset = () => {
+      const h = panel.getBoundingClientRect().height || 0;
+      return Math.max(0, h - 175);
+    };
+
+    const setDragTransition = (enabled) => {
+      if (enabled) {
+        panel.style.setProperty('transition', 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+      } else {
+        panel.style.setProperty('transition', 'none', 'important');
+      }
+    };
+
+    const applyOffset = (y) => {
+      panel.style.setProperty('transform', `translate3d(0, ${y}px, 0)`, 'important');
+    };
+
+    const clearInlineDrag = () => {
+      dragging = false;
+      moved = false;
+      activePointerId = null;
+      panel.classList.remove('is-dragging');
+      panel.style.removeProperty('transform');
+      panel.style.removeProperty('transition');
+    };
+
+    const beginDrag = (clientY, target) => {
+      if (!isMobile()) return;
+
+      const inSlider = target?.closest?.('#nsaSliderViewport');
+      const inHandle = target?.closest?.('.swipe-handle-bar');
+      // Saat tertutup: fokus ke handle / luar slider. Saat terbuka: izinkan drag dari handle atau bagian atas panel.
+      if (inSlider && !inHandle) return;
+
+      lockedOffset = getLockedOffset();
+      startY = clientY;
+      startOffset = panel.classList.contains('unlocked') ? 0 : lockedOffset;
+      currentOffset = startOffset;
+      dragging = true;
+      moved = false;
+
+      panel.classList.add('is-dragging');
+      setDragTransition(false);
+    };
+
+    const moveDrag = (clientY) => {
+      if (!dragging || !isMobile()) return;
+
+      const dy = clientY - startY;
+      if (Math.abs(dy) > 5) moved = true;
+      if (!moved) return;
+
+      // Clamp [0, lockedOffset]: dua arah (0 = unlocked, lockedOffset = locked)
+      currentOffset = Math.min(lockedOffset, Math.max(0, startOffset + dy));
+      applyOffset(currentOffset);
+    };
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+
+      if (!moved) {
+        clearInlineDrag();
+        return;
+      }
+
+      const threshold = lockedOffset * 0.32;
+      const shouldUnlock = startOffset === 0
+        ? currentOffset < threshold
+        : currentOffset < lockedOffset - threshold;
+
+      panel.classList.remove('is-dragging');
+      setDragTransition(true);
+      panel.classList.toggle('unlocked', shouldUnlock);
+      applyOffset(shouldUnlock ? 0 : lockedOffset);
+
+      window.setTimeout(clearInlineDrag, 310);
+    };
+
+    // Pointer Events (lebih konsisten untuk drag dua arah di Chrome/Edge/Android WebView)
+    panel.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button:not(.swipe-handle-bar), a')) return;
+      activePointerId = e.pointerId;
+      if (e.target.closest('.swipe-handle-bar')) {
+        handle.setPointerCapture?.(e.pointerId);
+      }
+      beginDrag(e.clientY, e.target);
     });
-});
+
+    panel.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      moveDrag(e.clientY);
+    });
+
+    const onPointerFinish = (e) => {
+      if (e.pointerId !== activePointerId) return;
+      if (handle.hasPointerCapture?.(e.pointerId)) {
+        handle.releasePointerCapture(e.pointerId);
+      }
+      endDrag();
+    };
+
+    panel.addEventListener('pointerup', onPointerFinish);
+    panel.addEventListener('pointercancel', onPointerFinish);
+
+    // Sinkronkan klik toggleUnlockMenu() agar tidak tertahan inline transform
+    const origToggle = window.toggleUnlockMenu;
+    if (typeof origToggle === 'function' && !origToggle._nsaWrapped) {
+      const wrapped = function (...args) {
+        clearInlineDrag();
+        return origToggle.apply(this, args);
+      };
+      wrapped._nsaWrapped = true;
+      window.toggleUnlockMenu = wrapped;
+    }
+  })();
 </script>
 
 <script>
@@ -8617,16 +9038,24 @@ document.addEventListener("DOMContentLoaded", function() {
 
     let currentIndex = 0;
     let startX = 0;
+    let startY = 0;
     let currentDeltaX = 0;
     let isDragging = false;
-    let suppressClick = false;
+    let gestureAxis = null; // 'x' | 'y' | null
+    let blockNextClick = false;
+    let resetClickTimer = null;
 
     function getViewportWidth() {
-      return viewport.clientWidth || 1;
+      return viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
     }
 
     function applyTrackPosition(offsetPx = 0, animate = true) {
-      track.classList.toggle('is-dragging', !animate);
+      if (animate) {
+        track.classList.remove('is-dragging');
+        void track.offsetWidth; // pastikan transisi aktif saat snap/geser tombol
+      } else {
+        track.classList.add('is-dragging');
+      }
       const basePx = -currentIndex * getViewportWidth();
       track.style.transform = `translate3d(${basePx + offsetPx}px, 0, 0)`;
     }
@@ -8649,36 +9078,45 @@ document.addEventListener("DOMContentLoaded", function() {
       goToSlide(currentIndex + arah, true);
     };
 
-    // Cegah link/button terbuka tidak sengaja setelah swipe jauh
+    // Blokir klik HANYA jika memang terjadi swipe horizontal yang jelas (> 14px)
     cards.forEach((card) => {
       card.addEventListener('click', (e) => {
-        if (suppressClick) {
+        if (blockNextClick) {
           e.preventDefault();
-          e.stopPropagation();
-          suppressClick = false;
+          e.stopImmediatePropagation();
+          blockNextClick = false;
+          clearTimeout(resetClickTimer);
         }
       }, true);
     });
 
-    // Swipe / drag jari realtime (menggeser kartu bersama jari)
     viewport.addEventListener('touchstart', (e) => {
       if (!e.touches || e.touches.length !== 1) return;
       startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
       currentDeltaX = 0;
+      gestureAxis = null;
       isDragging = true;
-      suppressClick = false;
-      track.classList.add('is-dragging');
+      clearTimeout(resetClickTimer);
     }, { passive: true });
 
     viewport.addEventListener('touchmove', (e) => {
       if (!isDragging || !e.touches || e.touches.length !== 1) return;
-      currentDeltaX = e.touches[0].clientX - startX;
 
-      if (Math.abs(currentDeltaX) > 8) {
-        suppressClick = true;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (!gestureAxis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        gestureAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+        if (gestureAxis === 'x') {
+          track.classList.add('is-dragging');
+        }
       }
 
-      // Sedikit resistensi di ujung pertama/terakhir agar terasa natural ala iOS
+      if (gestureAxis !== 'x') return;
+
+      currentDeltaX = dx;
       let resistedDelta = currentDeltaX;
       if ((currentIndex === 0 && currentDeltaX > 0) || (currentIndex === total - 1 && currentDeltaX < 0)) {
         resistedDelta = currentDeltaX * 0.35;
@@ -8690,33 +9128,39 @@ document.addEventListener("DOMContentLoaded", function() {
     function finishTouch() {
       if (!isDragging) return;
       isDragging = false;
-      track.classList.remove('is-dragging');
 
-      const threshold = Math.min(64, getViewportWidth() * 0.18);
-      if (currentDeltaX < -threshold && currentIndex < total - 1) {
-        goToSlide(currentIndex + 1, true);
-      } else if (currentDeltaX > threshold && currentIndex > 0) {
-        goToSlide(currentIndex - 1, true);
-      } else {
-        // Loop halus kalau di-swipe melewati ujung dengan jarak cukup jauh
-        if (currentDeltaX < -threshold * 1.4 && currentIndex === total - 1) {
-          goToSlide(0, true);
-        } else if (currentDeltaX > threshold * 1.4 && currentIndex === 0) {
-          goToSlide(total - 1, true);
-        } else {
-          applyTrackPosition(0, true);
-        }
+      const didHorizontalSwipe = gestureAxis === 'x' && Math.abs(currentDeltaX) > 14;
+      const deltaX = gestureAxis === 'x' ? currentDeltaX : 0;
+      gestureAxis = null;
+      currentDeltaX = 0;
+
+      if (didHorizontalSwipe) {
+        blockNextClick = true;
+        resetClickTimer = setTimeout(() => {
+          blockNextClick = false;
+        }, 280);
       }
 
-      setTimeout(() => {
-        suppressClick = false;
-      }, 60);
+      const threshold = Math.min(56, getViewportWidth() * 0.16);
+      if (deltaX < -threshold && currentIndex < total - 1) {
+        goToSlide(currentIndex + 1, true);
+      } else if (deltaX > threshold && currentIndex > 0) {
+        goToSlide(currentIndex - 1, true);
+      } else if (deltaX < -threshold * 1.35 && currentIndex === total - 1) {
+        goToSlide(0, true);
+      } else if (deltaX > threshold * 1.35 && currentIndex === 0) {
+        goToSlide(total - 1, true);
+      } else {
+        applyTrackPosition(0, true);
+      }
     }
 
     viewport.addEventListener('touchend', finishTouch, { passive: true });
-    viewport.addEventListener('touchcancel', finishTouch, { passive: true });
+    viewport.addEventListener('touchcancel', () => {
+      blockNextClick = false;
+      finishTouch();
+    }, { passive: true });
 
-    // Jaga posisi tetap presisi saat orientasi HP / ukuran jendela berubah
     window.addEventListener('resize', () => {
       applyTrackPosition(0, false);
     }, { passive: true });
@@ -8796,5 +9240,31 @@ wrapper.style.setProperty('--nsa-fit-width', `${Math.round(idealWidth)}px`);
 })();
 </script>
 
+
+
+<script>
+document.addEventListener('click', function (e) {
+  const target = e.target instanceof Element ? e.target : null;
+  const btn = target ? target.closest('#nsaBtnPanelToggle') : null;
+  if (!btn) return;
+
+  const panel = document.getElementById('nsaRightPanel');
+  if (!panel) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const next = !panel.classList.contains('unlocked');
+  panel.classList.remove('is-dragging', 'dragging');
+  panel.style.removeProperty('transform');
+  panel.style.removeProperty('transition');
+  panel.classList.toggle('unlocked', next);
+
+  document.querySelector('.nsa-left-panel')?.classList.toggle('shift-up', next);
+  btn.setAttribute('aria-expanded', String(next));
+  const label = document.getElementById('nsaBtnPanelToggleText');
+  if (label) label.textContent = next ? 'TUTUP MENU' : 'BUKA MENU';
+}, true);
+</script>
 </body>
 </html>
