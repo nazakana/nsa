@@ -269,7 +269,8 @@ body {
 /* Style Text Welcome iOS Style */
 .welcome-header-group {
     width: 100%;
-    margin-bottom: 10px;
+    max-width: 440px;
+    margin: 0 auto 10px;
     flex-shrink: 0;
     text-align: left;
     display: flex;
@@ -2305,6 +2306,98 @@ body {
     height: 100% !important;
     transform: none !important;
 }
+
+@media (min-width: 768px) {
+  .nsa-right-panel {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    margin-left: 0 !important;
+    border-left: none !important;
+  }
+}
+@media (min-width: 900px), ((min-width: 768px) and (min-height: 600px)) {
+  #nsaRightPanel,
+  .nsa-right-panel {
+    width: auto !important;
+    max-width: none !important;
+    flex: 1 1 0 !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-left: none !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    padding-bottom: 40px !important;
+  }
+}
+
+
+
+@media (min-width: 768px) {
+  .nsa-slider-viewport {
+    margin-bottom: 18px;
+  }
+
+  .nsa-glass-nav {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  [aria-label="Pintasan Cepat"] {
+    background: linear-gradient(
+      180deg,
+      rgba(4, 120, 87, 0.14) 0%,
+      rgba(4, 120, 87, 0.08) 100%
+    ) !important;
+    border: 1px solid rgba(4, 120, 87, 0.26) !important;
+    box-shadow:
+      0 8px 20px rgba(4, 120, 87, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  }
+}
+
+#nsaRightPanel,
+.nsa-right-panel {
+  box-sizing: border-box !important;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Jika di desktop mau lebih lega lagi */
+@media (min-width: 768px) {
+  #nsaRightPanel,
+  .nsa-right-panel {
+    padding-bottom: 40px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #nsaRightPanel,
+  .nsa-right-panel {
+    padding-left: calc(28px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(28px + env(safe-area-inset-right, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+
+  #nsaRightPanel .welcome-header-group,
+  #nsaRightPanel .nsa-menu-scroll-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #nsaRightPanel,
+  .nsa-right-panel,
+  #nsaRightPanel.is-open,
+  #nsaRightPanel.unlocked,
+  .nsa-right-panel.is-open,
+  .nsa-right-panel.unlocked {
+    border-top-left-radius: 28px !important;
+    border-top-right-radius: 28px !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2343,20 +2436,20 @@ body {
 	
 	
 	
-    <!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
+<!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
     <div class="nsa-right-panel" id="nsaRightPanel">
         
         <!-- HANDLE BAR & INDIKATOR SWIPE UP -->
         <div class="swipe-handle-bar" onclick="toggleUnlockMenu()">
             <div class="drag-pill"></div>
             <div class="swipe-hint-group">
-                
                 <span class="swipe-text-hint">SWIPE UP</span>
             </div>
         </div>
 
+
         <!-- TEKS WELCOME -->
-        <div class="welcome-header-group">
+        <div class="welcome-header-group" style="width: 100%; max-width: 440px; padding: 0 20px; margin: 0 auto 10px; box-sizing: border-box;">
             <div>
                 <h1 class="welcome-text-black">Welcome to</h1>
                 <h1 class="welcome-text-green">NSA</h1>
@@ -2364,191 +2457,174 @@ body {
             <img src="https://lh3.googleusercontent.com/d/1YzO1wQlp14cnaME86W-WD-TaNLEsLi85" alt="NSA Logo" class="welcome-logo-img">
         </div>
 
-<!-- SCROLLABLE / SLIDER WRAPPER UNTUK MENU NSA -->
-<!-- SLIDER 3:2 + GLASS NAV + 4 QUICK VOID BUTTONS -->
-<!-- Ubah baris .nsa-menu-scroll-container menjadi ini: -->
-<div class="nsa-menu-scroll-container" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; margin: 0 auto; box-sizing: border-box;">
+        <!-- SCROLLABLE / SLIDER WRAPPER UNTUK MENU NSA -->
+        <div class="nsa-menu-scroll-container" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px; margin: 0 auto; box-sizing: border-box;">
 
-  <!-- Ubah baris .nsa-slider-wrapper menjadi ini: -->
-  <div class="nsa-slider-wrapper" style="width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 12px; box-sizing: border-box;">
+            <div class="nsa-slider-wrapper" style="width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 12px; box-sizing: border-box;">
 
-    <!-- VIEWPORT KARTU RASIO 3:2 -->
-    <div class="nsa-slider-viewport" id="nsaSliderViewport">
-      <div class="nsa-slider-track" id="nsaSliderTrack">
+                <!-- VIEWPORT KARTU RASIO 3:2 -->
+                <div class="nsa-slider-viewport" id="nsaSliderViewport">
+                    <div class="nsa-slider-track" id="nsaSliderTrack">
 
-<!-- CARD 1: HITUNG KASIR -->
-        <a href="https://nazakana.github.io/Hitung-Kasir-Nurjaya/index.html"
-           class="nsa-slide-card"
-           data-title="HITUNG KASIR"
-           aria-label="Hitung Kasir">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card1.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-cash-register"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">HITUNG KASIR</span>
-            <span class="nsa-card-desc">Transaksi &amp; Tutup Kasir</span>
-          </div>
-        </a>
+                        <!-- CARD 1: PRESENSI -->
+                        <button type="button"
+                                onclick="bukaModalPilihKaryawan()"
+                                class="nsa-slide-card"
+                                data-title="PRESENSI">
+                            <div class="nsa-card-bg" style="--bg-img: url('assets/card2.webp');"></div>
+                            <div class="nsa-card-overlay"></div>
+                            <div class="nsa-card-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="nsa-card-content">
+                                <span class="nsa-card-title">PRESENSI</span>
+                                <span class="nsa-card-desc">Pencatatan Kehadiran</span>
+                            </div>
+                        </button>
 
-        <!-- CARD 2: PRESENSI -->
-        <button type="button"
-                onclick="bukaModalPilihKaryawan()"
-                class="nsa-slide-card"
-                data-title="PRESENSI">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card2.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-user-check"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">PRESENSI</span>
-            <span class="nsa-card-desc">Pencatatan Kehadiran</span>
-          </div>
-        </button>
+                        <!-- CARD 2: NURJAYA ABADI -->
+                        <button type="button"
+                                onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')"
+                                class="nsa-slide-card"
+                                data-title="NURJAYA ABADI">
+                            <div class="nsa-card-bg" style="--bg-img: url('assets/card3.webp');"></div>
+                            <div class="nsa-card-overlay"></div>
+                            <div class="nsa-card-icon">
+                                <i class="fas fa-print"></i>
+                            </div>
+                            <div class="nsa-card-content">
+                                <span class="nsa-card-title">NURJAYA ABADI</span>
+                                <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
+                            </div>
+                        </button>
 
-        <!-- CARD 3: NURJAYA ABADI -->
-        <button type="button"
-                onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')"
-                class="nsa-slide-card"
-                data-title="NURJAYA ABADI">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card3.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-print"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">NURJAYA ABADI</span>
-            <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
-          </div>
-        </button>
+                        <!-- CARD 3: APOTEK NURJAYA -->
+                        <button type="button"
+                                onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')"
+                                class="nsa-slide-card"
+                                data-title="APOTEK NURJAYA">
+                            <div class="nsa-card-bg" style="--bg-img: url('assets/card4.webp');"></div>
+                            <div class="nsa-card-overlay"></div>
+                            <div class="nsa-card-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="nsa-card-content">
+                                <span class="nsa-card-title">APOTEK NURJAYA</span>
+                                <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
+                            </div>
+                        </button>
 
-        <!-- CARD 4: APOTEK NURJAYA -->
-        <button type="button"
-                onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')"
-                class="nsa-slide-card"
-                data-title="APOTEK NURJAYA">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card4.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-flask"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">APOTEK NURJAYA</span>
-            <span class="nsa-card-desc">Data &amp; Arsip Digital</span>
-          </div>
-        </button>
+                        <!-- CARD 4: HITUNG KASIR -->
+                        <a href="https://nazakana.github.io/Hitung-Kasir-Nurjaya/index.html"
+                           class="nsa-slide-card"
+                           data-title="HITUNG KASIR"
+                           aria-label="Hitung Kasir">
+                            <div class="nsa-card-bg" style="--bg-img: url('assets/card1.webp');"></div>
+                            <div class="nsa-card-overlay"></div>
+                            <div class="nsa-card-icon">
+                                <i class="fas fa-cash-register"></i>
+                            </div>
+                            <div class="nsa-card-content">
+                                <span class="nsa-card-title">HITUNG KASIR</span>
+                                <span class="nsa-card-desc">Transaksi &amp; Tutup Kasir</span>
+                            </div>
+                        </a>
 
-        <!-- CARD 5: NURJAYA SHOP -->
-        <button type="button"
-                onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'"
-                class="nsa-slide-card"
-                data-title="NURJAYA SHOP">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card5.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-shopping-cart"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">NURJAYA SHOP</span>
-            <span class="nsa-card-desc">Belanja Online</span>
-          </div>
-        </button>
+                        <!-- CARD 5: NURJAYA SHOP -->
+                        <button type="button"
+                                onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'"
+                                class="nsa-slide-card"
+                                data-title="NURJAYA SHOP">
+                            <div class="nsa-card-bg" style="--bg-img: url('assets/card5.webp');"></div>
+                            <div class="nsa-card-overlay"></div>
+                            <div class="nsa-card-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="nsa-card-content">
+                                <span class="nsa-card-title">NURJAYA SHOP</span>
+                                <span class="nsa-card-desc">Belanja Online</span>
+                            </div>
+                        </button>
 
-        <!-- CARD 6: AKSES CEPAT -->
-        <button type="button"
-                onclick="bukaModalAksesCepat()"
-                class="nsa-slide-card"
-                data-title="AKSES CEPAT">
-          <div class="nsa-card-bg" style="--bg-img: url('assets/card6.webp');"></div>
-          <div class="nsa-card-overlay"></div>
-          <div class="nsa-card-icon">
-            <i class="fas fa-bolt"></i>
-          </div>
-          <div class="nsa-card-content">
-            <span class="nsa-card-title">AKSES CEPAT</span>
-            <span class="nsa-card-desc">Fitur pilihan efisien</span>
-          </div>
-        </button>
 
-      </div>
+
+                    </div>
+                </div>
+
+                <!-- NAVIGASI ALA iOS GLASS (LINGKARAN - KAPSUL - LINGKARAN) -->
+                <div class="nsa-glass-nav">
+                    <button type="button"
+                            class="nsa-nav-circle"
+                            id="nsaBtnPrev"
+                            onclick="geserSlideNSA(-1)"
+                            aria-label="Sebelumnya">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <div class="nsa-nav-pill">
+                        <span class="nsa-nav-label" id="nsaNavLabel">HITUNG KASIR</span>
+                        <span class="nsa-nav-counter" id="nsaNavCounter">1/6</span>
+                    </div>
+
+                    <button type="button"
+                            class="nsa-nav-circle"
+                            id="nsaBtnNext"
+                            onclick="geserSlideNSA(1)"
+                            aria-label="Selanjutnya">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- 4 TOMBOL DOCK iOS (LEBAR SERAGAM DENGAN CARD & NAV) -->
+                <div role="group" aria-label="Pintasan Cepat" style="width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; padding: 12px 10px; border-radius: 28px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 8px 20px rgba(15,23,42,0.12); align-items: center;">
+
+                    <button type="button"
+                            onclick="bukaModalBelanjaBarang()"
+                            title="Asisten Belanja"
+                            aria-label="Asisten Belanja"
+                            style="display:flex; flex-direction:column; align-items:center; gap:6px; background:transparent; border:0; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent;">
+                        <span style="width:52px; height:52px; border-radius:15px; background:#047857; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:21px; box-shadow:0 4px 10px rgba(4,120,87,0.3);">
+                            <i class="fas fa-shopping-basket" style="color:#ffffff;"></i>
+                        </span>
+                        <span style="font-size:11px; font-weight:700; line-height:1.1; color:#064e3b; white-space:nowrap;">Belanja</span>
+                    </button>
+
+                    <a href="https://nazakana.github.io/Katalog-Nurjaya/index.html"
+                       title="Katalog Barang"
+                       aria-label="Katalog Barang"
+                       style="display:flex; flex-direction:column; align-items:center; gap:6px; background:transparent; border:0; padding:0; margin:0; text-decoration:none; -webkit-tap-highlight-color:transparent;">
+                        <span style="width:52px; height:52px; border-radius:15px; background:#047857; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:21px; box-shadow:0 4px 10px rgba(4,120,87,0.3);">
+                            <i class="fas fa-boxes-stacked" style="color:#ffffff;"></i>
+                        </span>
+                        <span style="font-size:11px; font-weight:700; line-height:1.1; color:#064e3b; white-space:nowrap;">Katalog</span>
+                    </a>
+
+                    <button type="button"
+                            onclick="kirimQRISWhatsApp()"
+                            title="Kirim Nurjaya QRIS"
+                            aria-label="Kirim Nurjaya QRIS"
+                            style="display:flex; flex-direction:column; align-items:center; gap:6px; background:transparent; border:0; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent;">
+                        <span style="width:52px; height:52px; border-radius:15px; background:#047857; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:21px; box-shadow:0 4px 10px rgba(4,120,87,0.3);">
+                            <i class="fas fa-qrcode" style="color:#ffffff;"></i>
+                        </span>
+                        <span style="font-size:11px; font-weight:700; line-height:1.1; color:#064e3b; white-space:nowrap;">QRIS</span>
+                    </button>
+
+                    <a href="https://nazakana.github.io/Hitung-Kasir-Nurjaya/index.html"
+                       title="Hitung Kasir"
+                       aria-label="Hitung Kasir"
+                       style="display:flex; flex-direction:column; align-items:center; gap:6px; background:transparent; border:0; padding:0; margin:0; text-decoration:none; -webkit-tap-highlight-color:transparent;">
+                        <span style="width:52px; height:52px; border-radius:15px; background:#047857; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:21px; box-shadow:0 4px 10px rgba(4,120,87,0.3);">
+                            <i class="fas fa-cash-register" style="color:#ffffff;"></i>
+                        </span>
+                        <span style="font-size:11px; font-weight:700; line-height:1.1; color:#064e3b; white-space:nowrap;">Kasir</span>
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
     </div>
-
-    <!-- NAVIGASI ALA iOS GLASS (LINGKARAN - KAPSUL - LINGKARAN) -->
-    <div class="nsa-glass-nav">
-      <button type="button"
-              class="nsa-nav-circle"
-              id="nsaBtnPrev"
-              onclick="geserSlideNSA(-1)"
-              aria-label="Sebelumnya">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-
-      <div class="nsa-nav-pill">
-        <span class="nsa-nav-label" id="nsaNavLabel">HITUNG KASIR</span>
-        <span class="nsa-nav-counter" id="nsaNavCounter">1/6</span>
-      </div>
-
-      <button type="button"
-              class="nsa-nav-circle"
-              id="nsaBtnNext"
-              onclick="geserSlideNSA(1)"
-              aria-label="Selanjutnya">
-        <i class="fas fa-chevron-right"></i>
-      </button>
-    </div>
-
-    <!-- 4 TOMBOL VOID KE SAMPING (SHAPE ICON iOS / SQUIRCLE) -->
-    <div class="nsa-void-row" role="group" aria-label="Pintasan Cepat">
-      <button type="button"
-              class="nsa-void-btn"
-              onclick="pilihUnitNSA('fotokopi', 'fotokopi-nurjaya.html')"
-              title="Nurjaya Abadi"
-              aria-label="Nurjaya Abadi">
-        <span class="nsa-void-shape">
-          <i class="fas fa-print"></i>
-        </span>
-        <span class="nsa-void-text">Arsip</span>
-      </button>
-
-      <button type="button"
-              class="nsa-void-btn"
-              onclick="pilihUnitNSA('apotek', 'apotek-nurjaya.html')"
-              title="Apotek Nurjaya"
-              aria-label="Apotek Nurjaya">
-        <span class="nsa-void-shape">
-          <i class="fas fa-flask"></i>
-        </span>
-        <span class="nsa-void-text">Apotek</span>
-      </button>
-
-      <button type="button"
-              class="nsa-void-btn"
-              onclick="window.location.href='https://nurjaya-abadi.github.io/Nurjaya-Shop/'"
-              title="Nurjaya Shop"
-              aria-label="Nurjaya Shop">
-        <span class="nsa-void-shape">
-          <i class="fas fa-shopping-cart"></i>
-        </span>
-        <span class="nsa-void-text">Shop</span>
-      </button>
-
-      <button type="button"
-              class="nsa-void-btn"
-              onclick="bukaModalAksesCepat()"
-              title="Akses Cepat"
-              aria-label="Akses Cepat">
-        <span class="nsa-void-shape">
-          <i class="fas fa-bolt"></i>
-        </span>
-        <span class="nsa-void-text">Cepat</span>
-      </button>
-    </div>
-
-  </div>
-</div>
-	</div>
 </div>
 
 
@@ -8683,71 +8759,40 @@ wrapper.style.setProperty('--nsa-fit-width', `${Math.round(idealWidth)}px`);
   
 </script>
 
-<script id="nsa-maintenance-patch">
-(() => {
-  if (document.getElementById('nsa-maint-overlay')) return;
 
-  const lockScroll = () => {
-    document.documentElement.style.setProperty('overflow', 'hidden', 'important');
-    if (document.body) document.body.style.setProperty('overflow', 'hidden', 'important');
-  };
-  lockScroll();
+<script>
+(function () {
+  const splitQuery = window.matchMedia('(min-width: 900px), (min-width: 768px) and (min-height: 600px)');
 
-  const overlay = document.createElement('div');
-  overlay.id = 'nsa-maint-overlay';
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('role', 'dialog');
-  overlay.style.cssText = [
-    'position:fixed',
-    'inset:0',
-    'width:100dvw',
-    'height:100dvh',
-    'z-index:2147483647',
-    'display:flex',
-    'align-items:center',
-    'justify-content:center',
-    'padding:20px',
-    'background:rgba(15,23,42,.92)',
-    'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
-    'user-select:none',
-    'touch-action:none'
-  ].join(';');
+  function syncNsaPanelRadius() {
+    const panel = document.getElementById('nsaRightPanel');
+    if (!panel) return;
 
-  overlay.innerHTML = `
-    <div style="background:#fff;color:#0f172a;max-width:400px;width:100%;padding:28px 24px;border-radius:18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)">
-      <div style="font-size:40px;line-height:1;margin-bottom:12px">🛠️</div>
-      <h2 style="margin:0 0 8px;font-size:20px;font-weight:700">Halaman Sedang Dalam Perbaikan</h2>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#475569">Pemeliharaan sistem sedang berlangsung. Halaman ini dikunci sementara dan belum bisa diakses.</p>
-    </div>
-  `;
+    // Bersihkan sisa inline radius lama agar tidak nyangkut saat rotate
+    panel.style.removeProperty('border-top-left-radius');
+    panel.style.removeProperty('border-bottom-left-radius');
 
-  const mount = () => {
-    if (!document.body) return;
-    if (!document.getElementById('nsa-maint-overlay')) {
-      document.body.appendChild(overlay);
-    }
-    lockScroll();
-  };
+    panel.dataset.nsaSplit = splitQuery.matches ? '1' : '0';
+  }
 
-  mount();
-  document.addEventListener('DOMContentLoaded', mount, { once: true });
+  function scheduleSync() {
+    requestAnimationFrame(() => requestAnimationFrame(syncNsaPanelRadius));
+  }
 
-  ['keydown', 'keyup', 'keypress', 'wheel', 'contextmenu'].forEach((evt) => {
-    window.addEventListener(evt, (e) => {
-      if (evt !== 'keydown' || e.key === 'Escape' || e.key === 'F12') {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, { capture: true, passive: false });
-  });
+  if (typeof splitQuery.addEventListener === 'function') {
+    splitQuery.addEventListener('change', scheduleSync);
+  } else if (typeof splitQuery.addListener === 'function') {
+    splitQuery.addListener(scheduleSync);
+  }
 
-  const guard = new MutationObserver(() => {
-    if (!document.getElementById('nsa-maint-overlay')) mount();
-  });
-  const startGuard = () => {
-    if (document.body) guard.observe(document.body, { childList: true, subtree: false });
-  };
-  document.body ? startGuard() : document.addEventListener('DOMContentLoaded', startGuard, { once: true });
+  window.addEventListener('resize', scheduleSync, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(scheduleSync, 150), { passive: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncNsaPanelRadius);
+  } else {
+    syncNsaPanelRadius();
+  }
 })();
 </script>
 
