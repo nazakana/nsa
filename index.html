@@ -493,78 +493,6 @@ body {
     color: rgba(255, 255, 255, 0.9);
 }
 
-/* ===== NAVIGASI iOS GLASS ===== */
-.nsa-glass-nav {
-    flex: 0 0 auto;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    position: relative;
-    z-index: 5;
-    box-sizing: border-box;
-}
-
-.nsa-nav-circle {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid rgba(4, 120, 87, 0.16);
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    color: #065f46;
-    font-size: 0.84rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.nsa-nav-pill {
-    flex: 1 1 auto;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(4, 120, 87, 0.16);
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-}
-
-.nsa-nav-label {
-    font-size: 0.74rem;
-    font-weight: 800;
-    color: #064e3b;
-    letter-spacing: 0.4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.nsa-nav-counter {
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #047857;
-    background: rgba(4, 120, 87, 0.12);
-    padding: 2px 7px;
-    border-radius: 999px;
-    flex-shrink: 0;
-}
 
 /* ===== 4 TOMBOL VOID KE SAMPING (SHAPE ICON iOS / SQUIRCLE) ===== */
 .nsa-void-row {
@@ -737,29 +665,6 @@ body {
         font-size: clamp(0.68rem, 1.2dvh, 0.76rem) !important;
     }
 
-    .nsa-glass-nav {
-        flex-shrink: 0 !important;
-        gap: 7px !important;
-    }
-
-    .nsa-nav-circle,
-    .nsa-nav-pill {
-        height: clamp(30px, 4.2dvh, 36px) !important;
-    }
-
-    .nsa-nav-circle {
-        flex: 0 0 clamp(30px, 4.2dvh, 36px) !important;
-        width: clamp(30px, 4.2dvh, 36px) !important;
-        font-size: 0.78rem !important;
-    }
-
-    .nsa-nav-label {
-        font-size: 0.7rem !important;
-    }
-
-    .nsa-nav-counter {
-        font-size: 0.65rem !important;
-    }
 
     .nsa-void-row {
         flex-shrink: 0 !important;
@@ -2280,22 +2185,7 @@ body {
         font-size: clamp(0.68rem, 1.25dvh, 0.76rem) !important;
     }
 
-    /* Navbar iOS glass terkunci tidak terdorong keluar */
-    .nsa-glass-nav {
-        flex: 0 0 auto !important;
-        flex-shrink: 0 !important;
-        gap: 7px !important;
-    }
 
-    .nsa-nav-circle,
-    .nsa-nav-pill {
-        height: clamp(32px, 4.6dvh, 38px) !important;
-    }
-
-    .nsa-nav-circle {
-        flex: 0 0 clamp(32px, 4.6dvh, 38px) !important;
-        width: clamp(32px, 4.6dvh, 38px) !important;
-    }
 
     /* 4 tombol void terkunci aman di atas batas bawah layar */
     .nsa-void-row {
@@ -2376,10 +2266,6 @@ body {
 @media (min-width: 768px) {
   .nsa-slider-viewport {
     margin-bottom: 18px;
-  }
-
-  .nsa-glass-nav {
-    margin-top: 0;
   }
 }
 
@@ -2557,8 +2443,504 @@ body {
 
 </style>
 
+<style id="nsa-liquid-glass-override">
+  /* Reset wrapper supaya tidak ada halo gelap menempel di panel putih */
+  .nsa-glass-nav.nsa-glass-nav {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: clamp(8px, 1.1vw, 12px) !important;
+    width: 100% !important;
+    padding: 2px 0 !important;
+    position: relative !important;
+    z-index: 20 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
 
+  .nsa-glass-nav.nsa-glass-nav::before,
+  .nsa-glass-nav.nsa-glass-nav::after {
+    content: none !important;
+    display: none !important;
+  }
 
+  /* Tombol & kapsul Dark Emerald 700 Liquid Glass (auto-fit) */
+  .nsa-glass-nav .nsa-nav-circle,
+  .nsa-glass-nav .nsa-nav-pill {
+    --nsa-nav-h: clamp(42px, 5.2vh, 54px);
+    position: relative !important;
+    overflow: hidden !important;
+    height: var(--nsa-nav-h) !important;
+    min-height: var(--nsa-nav-h) !important;
+    max-height: var(--nsa-nav-h) !important;
+    box-sizing: border-box !important;
+    background: linear-gradient(
+      160deg,
+      rgba(4, 120, 87, 0.92) 0%,
+      rgba(6, 95, 70, 0.88) 55%,
+      rgba(6, 78, 59, 0.95) 100%
+    ) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1px solid rgba(167, 243, 208, 0.28) !important;
+    border-top-color: rgba(255, 255, 255, 0.52) !important;
+    border-bottom-color: rgba(2, 44, 34, 0.55) !important;
+    box-shadow:
+      0 8px 18px -6px rgba(6, 78, 59, 0.34),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42),
+      inset 0 -3px 6px rgba(2, 44, 34, 0.45),
+      inset 0 0 12px rgba(16, 185, 129, 0.16) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+  }
+
+  /* Kilau kaca di bagian atas */
+  .nsa-glass-nav .nsa-nav-circle::before,
+  .nsa-glass-nav .nsa-nav-pill::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 1px !important;
+    left: 7% !important;
+    right: 7% !important;
+    height: 46% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(167, 243, 208, 0.1) 68%,
+      rgba(255, 255, 255, 0) 100%
+    ) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-circle {
+    flex: 0 0 var(--nsa-nav-h) !important;
+    width: var(--nsa-nav-h) !important;
+    min-width: var(--nsa-nav-h) !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+    font-size: clamp(0.9rem, 1.2vw, 1.05rem) !important;
+    cursor: pointer !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-circle i {
+    position: relative !important;
+    z-index: 2 !important;
+    text-shadow: 0 1px 2px rgba(2, 44, 34, 0.45) !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-circle:hover {
+    transform: translateY(-2px) scale(1.03) !important;
+    box-shadow:
+      0 12px 22px -6px rgba(6, 78, 59, 0.42),
+      inset 0 2px 2px rgba(255, 255, 255, 0.52),
+      inset 0 -3px 7px rgba(2, 44, 34, 0.45) !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-circle:active {
+    transform: scale(0.94) !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-pill {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 clamp(14px, 1.8vw, 20px) !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-label,
+  .nsa-glass-nav .nsa-nav-counter {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-label {
+    font-size: clamp(0.78rem, 1.05vw, 0.9rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-shadow: 0 1px 2px rgba(2, 44, 34, 0.45) !important;
+  }
+
+  .nsa-glass-nav .nsa-nav-counter {
+    font-size: clamp(0.7rem, 0.9vw, 0.78rem) !important;
+    font-weight: 800 !important;
+    color: #ecfdf5 !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    flex-shrink: 0 !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+  }
+</style>
+
+<style id="nsa-dock-emerald-override">
+  /* Kapsul dock dengan tint emerald-700 glass yang auto-fit */
+  div[role="group"][aria-label="Pintasan Cepat"] {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: clamp(6px, 0.9vw, 10px) !important;
+    margin-top: clamp(4px, 0.7vh, 8px) !important;
+    padding: clamp(8px, 1.2vh, 12px) clamp(8px, 1vw, 12px) clamp(10px, 1.4vh, 14px) !important;
+    border-radius: clamp(24px, 2.8vw, 35px) !important;
+    position: relative !important;
+    overflow: visible !important;
+    background: linear-gradient(
+      160deg,
+      rgba(4, 120, 87, 0.22) 0%,
+      rgba(6, 95, 70, 0.14) 55%,
+      rgba(4, 120, 87, 0.26) 100%
+    ) !important;
+    backdrop-filter: blur(20px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
+    border: 1px solid rgba(4, 120, 87, 0.24) !important;
+    border-top-color: rgba(255, 255, 255, 0.72) !important;
+    box-shadow:
+      0 10px 22px -8px rgba(6, 78, 59, 0.22),
+      inset 0 1px 1px rgba(255, 255, 255, 0.65),
+      inset 0 -2px 6px rgba(4, 120, 87, 0.14) !important;
+    align-items: center !important;
+  }
+
+  /* Kilau tipis di bibir atas dock */
+  div[role="group"][aria-label="Pintasan Cepat"]::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 10% !important;
+    right: 10% !important;
+    height: 36% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ) !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+
+  /* Item tombol & link di dalam dock */
+  div[role="group"][aria-label="Pintasan Cepat"] > button,
+  div[role="group"][aria-label="Pintasan Cepat"] > a {
+    position: relative !important;
+    z-index: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-decoration: none !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  div[role="group"][aria-label="Pintasan Cepat"] > button:active,
+  div[role="group"][aria-label="Pintasan Cepat"] > a:active {
+    transform: scale(0.93) !important;
+  }
+
+  /* Kotak ikon emerald-700 dengan specular rim halus */
+  div[role="group"][aria-label="Pintasan Cepat"] > button > span:first-child,
+  div[role="group"][aria-label="Pintasan Cepat"] > a > span:first-child {
+    --nsa-dock-icon: clamp(42px, 5.4vh, 52px);
+    position: relative !important;
+    overflow: hidden !important;
+    width: var(--nsa-dock-icon) !important;
+    height: var(--nsa-dock-icon) !important;
+    font-size: clamp(17px, 2.2vh, 21px) !important;
+    border-radius: clamp(13px, 1.6vw, 16px) !important;
+    background: linear-gradient(
+      160deg,
+      rgba(5, 150, 105, 0.96) 0%,
+      rgba(4, 120, 87, 0.98) 60%,
+      rgba(6, 78, 59, 1) 100%
+    ) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(167, 243, 208, 0.34) !important;
+    border-top-color: rgba(255, 255, 255, 0.52) !important;
+    box-shadow:
+      0 6px 14px -4px rgba(6, 78, 59, 0.38),
+      inset 0 1px 1px rgba(255, 255, 255, 0.38),
+      inset 0 -2px 5px rgba(2, 44, 34, 0.45) !important;
+  }
+
+  div[role="group"][aria-label="Pintasan Cepat"] > button > span:first-child::before,
+  div[role="group"][aria-label="Pintasan Cepat"] > a > span:first-child::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 1px !important;
+    left: 10% !important;
+    right: 10% !important;
+    height: 44% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ) !important;
+    pointer-events: none !important;
+  }
+
+  /* Label teks di bawah ikon */
+  div[role="group"][aria-label="Pintasan Cepat"] > button > span:last-child,
+  div[role="group"][aria-label="Pintasan Cepat"] > a > span:last-child {
+    color: #064e3b !important;
+    font-size: clamp(10px, 1.2vh, 11px) !important;
+    line-height: 1.15 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em !important;
+  }
+</style>
+
+<style id="nsa-preview-desktop-override">
+  @media (min-width: 768px), (orientation: landscape) and (min-width: 700px) {
+    #modal-preview-karyawan {
+      overflow: hidden !important;
+    }
+
+    #modal-preview-karyawan > div {
+      width: 100% !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      flex-direction: row !important;
+    }
+
+    /* Kolom kiri: foto + overlay nama, unit, tanggal, tombol */
+    #modal-preview-karyawan > div > div:first-child {
+      width: 42% !important;
+      min-width: 320px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      flex-shrink: 0 !important;
+    }
+
+    #modal-preview-karyawan > div > div:first-child .hidden,
+    #modal-preview-karyawan > div > div:first-child [class*="lg:flex"] {
+      display: flex !important;
+    }
+
+    /* Kolom kanan: buang margin overlap mobile, jadikan wadah kartu */
+    #modal-preview-karyawan > div > div:last-child {
+      margin-top: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border-radius: 0 !important;
+      background-color: #f1f5f9 !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+    }
+
+    /* Sembunyikan blok info mobile di dalam kolom kanan */
+    #modal-preview-karyawan > div > div:last-child > div:first-child {
+      display: none !important;
+    }
+
+    /* Kotak kartu presensi penuh & rata tengah */
+    #modal-preview-karyawan > div > div:last-child > div:last-child {
+      height: 100% !important;
+      min-height: 0 !important;
+      justify-content: center !important;
+      align-items: center !important;
+      overflow: auto !important;
+    }
+  }
+</style>
+
+<style id="nsa-preview-nav-pin-fix">
+  /* Pastikan modal sendiri tidak membuat konteks transform baru yang menggeser fixed */
+  #modal-preview-karyawan:not(.hidden) {
+    transform: none !important;
+    contain: none !important;
+    overscroll-behavior: contain;
+  }
+
+  /* Tombol Kembali (kiri atas) */
+  #modal-preview-karyawan:not(.hidden) button[onclick*="tutupPreviewKaryawan(true)"],
+  #modal-preview-karyawan:not(.hidden) [id*="btn-kembali-preview"],
+  .nsa-pin-kembali-preview {
+    position: fixed !important;
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: translate3d(0, 0, 0) !important;
+    will-change: transform;
+    z-index: 2147483640 !important;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  /* Tombol X (kanan atas) */
+  #modal-preview-karyawan:not(.hidden) button[onclick*="tutupPreviewKaryawan(false)"],
+  #modal-preview-karyawan:not(.hidden) button[onclick="tutupPreviewKaryawan()"],
+  #modal-preview-karyawan:not(.hidden) [id*="btn-tutup-preview"],
+  #modal-preview-karyawan:not(.hidden) [id*="btn-close-preview"],
+  .nsa-pin-tutup-preview {
+    position: fixed !important;
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: translate3d(0, 0, 0) !important;
+    will-change: transform;
+    z-index: 2147483640 !important;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+</style>
+
+<style id="nsa-preview-dynamic-card-fix">
+  #prev-slot-kartu-presensi,
+  #prev-slot-kartu-presensi > div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+</style>
+
+<style id="nsa-preview-liquid-glass-ui">
+  #modal-preview-karyawan {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.24), transparent 42%),
+      radial-gradient(circle at 82% 88%, rgba(236, 72, 153, 0.14), transparent 45%),
+      rgba(2, 6, 23, 0.86);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+  }
+
+  .nsa-lg-pill {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(4, 120, 87, 0.94), rgba(6, 95, 70, 0.88));
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 8px 20px -6px rgba(4, 120, 87, 0.55);
+    color: #ffffff;
+  }
+
+  .nsa-lg-nav-btn {
+    background: rgba(15, 23, 42, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  }
+
+  .nsa-lg-panel-right {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(241, 245, 249, 0.82));
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    backdrop-filter: blur(22px) saturate(155%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  .nsa-lg-card-slot {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 14px 32px -14px rgba(15, 23, 42, 0.22);
+  }
+
+  .nsa-lg-cta {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #047857 0%, #059669 55%, #065f46 100%);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 14px 28px -8px rgba(4, 120, 87, 0.62);
+  }
+
+  @media (min-width: 768px), (orientation: landscape) and (min-width: 700px) {
+    #modal-preview-karyawan {
+      overflow: hidden !important;
+    }
+    #modal-preview-karyawan > .nsa-preview-shell {
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      flex-direction: row !important;
+    }
+    #modal-preview-karyawan .nsa-preview-photo-col {
+      width: 42% !important;
+      min-width: 320px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+    }
+    #modal-preview-karyawan .nsa-preview-desktop-overlay {
+      display: flex !important;
+    }
+    #modal-preview-karyawan .nsa-preview-right-col {
+      margin-top: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+    }
+    #modal-preview-karyawan .nsa-preview-mobile-info {
+      display: none !important;
+    }
+  }
+</style>
+
+<style id="nsa-preview-desktop-card-scroll-fix">
+  #prev-slot-kartu-presensi {
+    display: block !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    max-height: 100% !important;
+    height: 100% !important;
+    padding: 16px !important;
+    text-align: center;
+  }
+
+  #prev-slot-kartu-presensi > div {
+    display: inline-block !important;
+    margin: 0 auto !important;
+    text-align: left;
+    overflow: hidden !important;
+  }
+
+  @media (min-width: 768px), (orientation: landscape) and (min-width: 700px) {
+    #modal-preview-karyawan .nsa-preview-right-col > div:last-child {
+      overflow: hidden !important;
+      min-height: 0 !important;
+    }
+
+    #prev-slot-kartu-presensi {
+      padding: 20px !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -5441,71 +5823,108 @@ function uploadKartuApotekKeDrive() {
 
 
 
-<!-- MODAL ALAT BANTU BELANJA (MATERIAL UI ROUNDY CHIP) -->
-<div id="modalBelanjaBarang" class="nsa-modal-overlay">
-    <div class="nsa-modal-card nsa-modal-large" style="border-radius: 32px; overflow: hidden; border: none; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
-        
-        <!-- HEADER MODAL -->
-        <div class="nsa-modal-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 20px 24px; margin: 0; border: none;">
-            <div class="nsa-modal-title-group">
-                <div class="nsa-modal-icon" style="background: rgba(255,255,255,0.2); color: #fff; box-shadow: none; border-radius: 16px;">
-                    <i class="fas fa-shopping-basket"></i>
+<style id="nsa-belanja-fullscreen-style">
+  #modalBelanjaBarang.nsa-belanja-fullscreen {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    z-index: 32000 !important;
+    background: rgba(2, 6, 23, 0.92) !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+  }
+
+  #modalBelanjaBarang.nsa-belanja-fullscreen.active {
+    display: flex !important;
+    flex-direction: column !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+  }
+
+  #modalBelanjaBarang .nsa-modal-card,
+  #bodyListBelanja {
+    max-height: none !important;
+  }
+</style>
+
+<!-- ASISTEN BELANJA (FULL LAYAR) -->
+<div id="modalBelanjaBarang" class="nsa-modal-overlay nsa-belanja-fullscreen">
+    <div class="w-full h-full flex flex-col overflow-hidden bg-slate-100/95">
+
+        <!-- HEADER FULL LAYAR -->
+        <div class="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 text-white border-b border-emerald-400/25 shadow-md" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border border-white/25" style="background: rgba(255,255,255,0.2);">
+                    <i class="fas fa-shopping-basket text-white text-base"></i>
                 </div>
-                <div>
-                    <h3 class="nsa-modal-title" style="color: #ffffff; font-size: 16px; font-weight: 900; letter-spacing: 0.5px;">ASISTEN BELANJA</h3>
-                    <p class="nsa-modal-subtitle" id="txtTanggalBelanja" style="color: #a7f3d0; font-size: 10px; font-weight: 700; margin-top: 2px;"></p>
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-black tracking-wider uppercase text-white leading-tight truncate">ASISTEN BELANJA</h3>
+                    <p id="txtTanggalBelanja" class="text-[10px] sm:text-xs font-bold text-emerald-100 truncate mt-0.5"></p>
                 </div>
             </div>
-            <button class="nsa-modal-close" onclick="tutupModalBelanjaBarang()" style="background: rgba(255,255,255,0.2); color: #fff; border-radius: 12px; width: 36px; height: 36px; font-size: 18px;">&times;</button>
+            <button type="button" onclick="tutupModalBelanjaBarang()" aria-label="Tutup Asisten Belanja" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 text-white text-lg border border-white/25 active:scale-95 transition-all" style="background: rgba(255,255,255,0.2);">
+                &times;
+            </button>
         </div>
 
         <!-- PROGRESS BAR BELANJA -->
-        <div style="background: #064e3b; padding: 14px 24px; color: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">
-                <span style="color: #6ee7b7; display: flex; align-items: center; gap: 6px; tracking-wide">
-                    <i class="fas fa-tasks"></i> Progress Belanjaan
-                </span>
-                <span id="txtProgressBelanjaCount" style="background: #047857; padding: 3px 12px; border-radius: 50px; border: 1px solid #059669; font-size: 10px;">0 / 0</span>
-            </div>
-            <div style="width: 100%; background: #022c22; height: 10px; border-radius: 50px; overflow: hidden; padding: 2px;">
-                <div id="barProgressBelanja" style="background: linear-gradient(90deg, #34d399, #10b981); height: 100%; width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 50px;"></div>
+        <div class="shrink-0 px-4 sm:px-6 py-3 text-white" style="background: #064e3b;">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex justify-between items-center text-[11px] font-extrabold uppercase tracking-wide mb-2">
+                    <span class="text-emerald-300 flex items-center gap-1.5">
+                        <i class="fas fa-tasks"></i> Progress Belanjaan
+                    </span>
+                    <span id="txtProgressBelanjaCount" class="px-3 py-0.5 rounded-full text-[10px] border border-emerald-500" style="background: #047857;">0 / 0</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden p-0.5" style="background: #022c22;">
+                    <div id="barProgressBelanja" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #34d399, #10b981);"></div>
+                </div>
             </div>
         </div>
 
-        <!-- FILTER TAB & RESET (REVISI CENTERED & FULL WIDTH) -->
-        <div style="background: #f8fafc; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
-            
-            <!-- WRAPPER TAB FILTER (CENTERED & RATA TENGAH) -->
-            <div style="display: flex; gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 16px; width: 100%; justify-content: center;">
-                <button onclick="filterStatusBelanja('all')" id="tabFilter-all" class="tab-filter-btn" style="flex: 1; padding: 7px 0; border-radius: 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; border: none; cursor: pointer; background: #fff; color: #047857; box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center;">Semua</button>
-                <button onclick="filterStatusBelanja('pending')" id="tabFilter-pending" class="tab-filter-btn" style="flex: 1; padding: 7px 0; border-radius: 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; border: none; cursor: pointer; background: transparent; color: #64748b; text-align: center;">Sisa</button>
-                <button onclick="filterStatusBelanja('done')" id="tabFilter-done" class="tab-filter-btn" style="flex: 1; padding: 7px 0; border-radius: 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; border: none; cursor: pointer; background: transparent; color: #64748b; text-align: center;">Ada</button>
-                <button onclick="filterStatusBelanja('empty')" id="tabFilter-empty" class="tab-filter-btn" style="flex: 1; padding: 7px 0; border-radius: 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; border: none; cursor: pointer; background: transparent; color: #64748b; text-align: center;">Kosong</button>
-            </div>
+        <!-- FILTER TAB & RESET -->
+        <div class="shrink-0 bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3">
+            <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                <div class="flex gap-1 bg-slate-200 p-1 rounded-2xl w-full sm:flex-1">
+                    <button type="button" onclick="filterStatusBelanja('all')" id="tabFilter-all" class="tab-filter-btn flex-1 py-2 rounded-xl text-[10px] sm:text-xs font-extrabold uppercase border-0 cursor-pointer bg-white text-[#047857] shadow-sm text-center">Semua</button>
+                    <button type="button" onclick="filterStatusBelanja('pending')" id="tabFilter-pending" class="tab-filter-btn flex-1 py-2 rounded-xl text-[10px] sm:text-xs font-extrabold uppercase border-0 cursor-pointer bg-transparent text-slate-500 text-center">Sisa</button>
+                    <button type="button" onclick="filterStatusBelanja('done')" id="tabFilter-done" class="tab-filter-btn flex-1 py-2 rounded-xl text-[10px] sm:text-xs font-extrabold uppercase border-0 cursor-pointer bg-transparent text-slate-500 text-center">Ada</button>
+                    <button type="button" onclick="filterStatusBelanja('empty')" id="tabFilter-empty" class="tab-filter-btn flex-1 py-2 rounded-xl text-[10px] sm:text-xs font-extrabold uppercase border-0 cursor-pointer bg-transparent text-slate-500 text-center">Kosong</button>
+                </div>
 
-            <!-- TOMBOL RESET (CENTERED DI BAWAH TAB) -->
-            <button onclick="resetStatusBelanjaan()" style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #64748b; background: #fff; border: 1px solid #cbd5e1; padding: 5px 16px; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-                <i class="fas fa-undo-alt" style="font-size: 8px;"></i> Reset Status
-            </button>
+                <button type="button" onclick="resetStatusBelanjaan()" class="shrink-0 text-[10px] font-extrabold uppercase text-slate-600 bg-white border border-slate-300 px-4 py-2 rounded-full cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95 transition-all">
+                    <i class="fas fa-undo-alt text-[9px]"></i> Reset Status
+                </button>
+            </div>
         </div>
 
         <!-- LIST ITEMS CONTAINER -->
-        <div id="bodyListBelanja" class="nsa-app-list-container" style="background: #f1f5f9; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 55vh; overflow-y: auto;">
+        <div id="bodyListBelanja" class="nsa-app-list-container flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 bg-slate-100 flex flex-col gap-3">
             <!-- Dynamic Material Chip Content via JS -->
         </div>
 
-        <!-- FOOTER / AKSI SELESAI (REVISI CENTERED & FULL WIDTH) -->
-        <div style="background: #ffffff; border-top: 1px solid #e2e8f0; padding: 14px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
-            <div style="font-size: 10px; color: #64748b; font-weight: 700; text-align: center;">
-                Tandai barang <strong style="color: #059669;">TERSEDIA</strong> atau <strong style="color: #e11d48;">KOSONG</strong>
+        <!-- FOOTER / AKSI SELESAI -->
+        <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-6 py-3.5 pb-[max(14px,env(safe-area-inset-bottom))]">
+            <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-[11px] text-slate-500 font-bold text-center sm:text-left">
+                    Tandai barang <strong class="text-emerald-600">TERSEDIA</strong> atau <strong class="text-rose-600">KOSONG</strong>
+                </div>
+
+                <button type="button"
+                        onclick="kirimRingkasanBelanjaWA()"
+                        class="w-full sm:w-auto sm:min-w-[260px] text-white font-extrabold px-6 py-3 rounded-full text-xs uppercase tracking-wide border-0 cursor-pointer flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all"
+                        style="background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);">
+                    <i class="fab fa-whatsapp text-base"></i>
+                    <span>Kirim Ringkasan WA</span>
+                </button>
             </div>
-            
-            <button type="button" 
-                    onclick="kirimRingkasanBelanjaWA()"
-                    style="width: 100%; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; font-weight: 800; padding: 12px 20px; border-radius: 50px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);">
-                <i class="fab fa-whatsapp" style="font-size: 15px;"></i>
-                <span>Kirim Ringkasan WA</span>
-            </button>
         </div>
 
     </div>
@@ -7334,66 +7753,188 @@ function setExpandIsland(expand) {
             </button>
         </div>
 
-<!-- Body Grid Profil (Scrollable - Netral & Urut Abjad) -->
-        <div class="p-5 sm:p-6 overflow-y-auto bg-slate-50/70">
+<!-- Body Grid Profil (Scrollable - iOS Liquid Glass, Urut Abjad) -->
+        <div class="p-5 sm:p-6 overflow-y-auto bg-gradient-to-br from-emerald-50/80 via-white/60 to-teal-50/80 backdrop-blur-xl">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 
                 <!-- 1. Dadan Nurfaizal -->
-                <button type="button" onclick="pilihKaryawanPresensi('Dadan', 'fotokopi')" class="group flex flex-col items-center justify-start p-4 bg-white rounded-[26px] border border-slate-200/80 hover:border-emerald-700 hover:bg-emerald-50/40 shadow-xs hover:shadow-lg transition-all duration-200 active:scale-95">
-                    <div class="relative w-24 h-24 shrink-0 mb-3">
-                        <img src="https://lh3.googleusercontent.com/d/10JYBt6RxavR18JSpR_vNhO4SAG25gxjL" alt="Dadan Nurfaizal" class="w-full h-full rounded-full object-cover border-4 border-slate-100 group-hover:border-emerald-700 shadow-md transition-all duration-300 group-hover:scale-105">
-                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                <button type="button" onclick="bukaPreviewKaryawan('Dadan')" class="group relative overflow-hidden flex flex-col items-center justify-start p-4 rounded-[28px] bg-gradient-to-b from-white/75 via-white/45 to-emerald-50/35 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 border-b-emerald-900/10 shadow-[0_10px_28px_-8px_rgba(6,78,59,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-3px_8px_rgba(4,120,87,0.08)] hover:from-white/90 hover:to-emerald-100/50 hover:border-emerald-500/40 hover:shadow-[0_16px_34px_-10px_rgba(4,120,87,0.28),inset_0_2px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 ease-out active:scale-95">
+                    <!-- Kilau Kaca Atas -->
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/80 via-white/20 to-transparent"></span>
+                    <div class="relative z-10 w-24 h-24 shrink-0 mb-3">
+                        <img src="https://lh3.googleusercontent.com/d/10JYBt6RxavR18JSpR_vNhO4SAG25gxjL" alt="Dadan Nurfaizal" class="w-full h-full rounded-full object-cover ring-4 ring-white/80 group-hover:ring-emerald-600/80 shadow-[0_8px_20px_-4px_rgba(6,78,59,0.25)] transition-all duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-800 text-white text-[10px] flex items-center justify-center ring-2 ring-white/90 shadow-[0_4px_10px_rgba(4,120,87,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)]">
                             <i class="fa-solid fa-check"></i>
                         </span>
                     </div>
-                    <span class="text-xs sm:text-[13px] font-black text-slate-800 group-hover:text-emerald-700 text-center leading-snug">Dadan Nurfaizal</span>
+                    <span class="relative z-10 text-xs sm:text-[13px] font-black text-emerald-950 group-hover:text-emerald-700 text-center leading-snug drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">Dadan Nurfaizal</span>
                 </button>
 
                 <!-- 2. Dea Nove Asyari -->
-                <button type="button" onclick="pilihKaryawanPresensi('Dea', 'apotek')" class="group flex flex-col items-center justify-start p-4 bg-white rounded-[26px] border border-slate-200/80 hover:border-emerald-700 hover:bg-emerald-50/40 shadow-xs hover:shadow-lg transition-all duration-200 active:scale-95">
-                    <div class="relative w-24 h-24 shrink-0 mb-3">
-                        <img src="https://drive.google.com/thumbnail?id=1Qpy4p5kR8td6VDoaixvuagHD7c5eH1zB&sz=w500" alt="Dea Nove Asyari" class="w-full h-full rounded-full object-cover border-4 border-slate-100 group-hover:border-emerald-700 shadow-md transition-all duration-300 group-hover:scale-105">
-                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                <button type="button" onclick="bukaPreviewKaryawan('Dea')" class="group relative overflow-hidden flex flex-col items-center justify-start p-4 rounded-[28px] bg-gradient-to-b from-white/75 via-white/45 to-emerald-50/35 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 border-b-emerald-900/10 shadow-[0_10px_28px_-8px_rgba(6,78,59,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-3px_8px_rgba(4,120,87,0.08)] hover:from-white/90 hover:to-emerald-100/50 hover:border-emerald-500/40 hover:shadow-[0_16px_34px_-10px_rgba(4,120,87,0.28),inset_0_2px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 ease-out active:scale-95">
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/80 via-white/20 to-transparent"></span>
+                    <div class="relative z-10 w-24 h-24 shrink-0 mb-3">
+                        <img src="https://drive.google.com/thumbnail?id=1Qpy4p5kR8td6VDoaixvuagHD7c5eH1zB&sz=w500" alt="Dea Nove Asyari" class="w-full h-full rounded-full object-cover ring-4 ring-white/80 group-hover:ring-emerald-600/80 shadow-[0_8px_20px_-4px_rgba(6,78,59,0.25)] transition-all duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-800 text-white text-[10px] flex items-center justify-center ring-2 ring-white/90 shadow-[0_4px_10px_rgba(4,120,87,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)]">
                             <i class="fa-solid fa-check"></i>
                         </span>
                     </div>
-                    <span class="text-xs sm:text-[13px] font-black text-slate-800 group-hover:text-emerald-700 text-center leading-snug">Dea Nove Asyari</span>
+                    <span class="relative z-10 text-xs sm:text-[13px] font-black text-emerald-950 group-hover:text-emerald-700 text-center leading-snug drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">Dea Nove Asyari</span>
                 </button>
 
                 <!-- 3. Eka Ainun Nisa -->
-                <button type="button" onclick="pilihKaryawanPresensi('Eka', 'apotek')" class="group flex flex-col items-center justify-start p-4 bg-white rounded-[26px] border border-slate-200/80 hover:border-emerald-700 hover:bg-emerald-50/40 shadow-xs hover:shadow-lg transition-all duration-200 active:scale-95">
-                    <div class="relative w-24 h-24 shrink-0 mb-3">
-                        <img src="https://drive.google.com/thumbnail?id=1lBYJ-Bjldb26KTlwHFQf-uvvJdhoehVZ&sz=w500" alt="Eka Ainun Nisa" class="w-full h-full rounded-full object-cover border-4 border-slate-100 group-hover:border-emerald-700 shadow-md transition-all duration-300 group-hover:scale-105">
-                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                <button type="button" onclick="bukaPreviewKaryawan('Eka')" class="group relative overflow-hidden flex flex-col items-center justify-start p-4 rounded-[28px] bg-gradient-to-b from-white/75 via-white/45 to-emerald-50/35 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 border-b-emerald-900/10 shadow-[0_10px_28px_-8px_rgba(6,78,59,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-3px_8px_rgba(4,120,87,0.08)] hover:from-white/90 hover:to-emerald-100/50 hover:border-emerald-500/40 hover:shadow-[0_16px_34px_-10px_rgba(4,120,87,0.28),inset_0_2px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 ease-out active:scale-95">
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/80 via-white/20 to-transparent"></span>
+                    <div class="relative z-10 w-24 h-24 shrink-0 mb-3">
+                        <img src="https://drive.google.com/thumbnail?id=1lBYJ-Bjldb26KTlwHFQf-uvvJdhoehVZ&sz=w500" alt="Eka Ainun Nisa" class="w-full h-full rounded-full object-cover ring-4 ring-white/80 group-hover:ring-emerald-600/80 shadow-[0_8px_20px_-4px_rgba(6,78,59,0.25)] transition-all duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-800 text-white text-[10px] flex items-center justify-center ring-2 ring-white/90 shadow-[0_4px_10px_rgba(4,120,87,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)]">
                             <i class="fa-solid fa-check"></i>
                         </span>
                     </div>
-                    <span class="text-xs sm:text-[13px] font-black text-slate-800 group-hover:text-emerald-700 text-center leading-snug">Eka Ainun Nisa</span>
+                    <span class="relative z-10 text-xs sm:text-[13px] font-black text-emerald-950 group-hover:text-emerald-700 text-center leading-snug drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">Eka Ainun Nisa</span>
                 </button>
 
                 <!-- 4. Fadilla Nailul Wafa -->
-                <button type="button" onclick="pilihKaryawanPresensi('Fadilla', 'apotek')" class="group flex flex-col items-center justify-start p-4 bg-white rounded-[26px] border border-slate-200/80 hover:border-emerald-700 hover:bg-emerald-50/40 shadow-xs hover:shadow-lg transition-all duration-200 active:scale-95">
-                    <div class="relative w-24 h-24 shrink-0 mb-3">
-                        <img src="https://drive.google.com/thumbnail?id=1rC9SykL6zs6jtXw58ea4DfKyPIuhHAuG" alt="Fadilla Nailul Wafa" class="w-full h-full rounded-full object-cover border-4 border-slate-100 group-hover:border-emerald-700 shadow-md transition-all duration-300 group-hover:scale-105">
-                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                <button type="button" onclick="bukaPreviewKaryawan('Fadilla')" class="group relative overflow-hidden flex flex-col items-center justify-start p-4 rounded-[28px] bg-gradient-to-b from-white/75 via-white/45 to-emerald-50/35 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 border-b-emerald-900/10 shadow-[0_10px_28px_-8px_rgba(6,78,59,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-3px_8px_rgba(4,120,87,0.08)] hover:from-white/90 hover:to-emerald-100/50 hover:border-emerald-500/40 hover:shadow-[0_16px_34px_-10px_rgba(4,120,87,0.28),inset_0_2px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 ease-out active:scale-95">
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/80 via-white/20 to-transparent"></span>
+                    <div class="relative z-10 w-24 h-24 shrink-0 mb-3">
+                        <img src="https://drive.google.com/thumbnail?id=1rC9SykL6zs6jtXw58ea4DfKyPIuhHAuG" alt="Fadilla Nailul Wafa" class="w-full h-full rounded-full object-cover ring-4 ring-white/80 group-hover:ring-emerald-600/80 shadow-[0_8px_20px_-4px_rgba(6,78,59,0.25)] transition-all duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-800 text-white text-[10px] flex items-center justify-center ring-2 ring-white/90 shadow-[0_4px_10px_rgba(4,120,87,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)]">
                             <i class="fa-solid fa-check"></i>
                         </span>
                     </div>
-                    <span class="text-xs sm:text-[13px] font-black text-slate-800 group-hover:text-emerald-700 text-center leading-snug">Fadilla Nailul Wafa</span>
+                    <span class="relative z-10 text-xs sm:text-[13px] font-black text-emerald-950 group-hover:text-emerald-700 text-center leading-snug drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">Fadilla Nailul Wafa</span>
                 </button>
 
                 <!-- 5. Syamsi Nurhakim -->
-                <button type="button" onclick="pilihKaryawanPresensi('Syamsi', 'fotokopi')" class="group flex flex-col items-center justify-start p-4 bg-white rounded-[26px] border border-slate-200/80 hover:border-emerald-700 hover:bg-emerald-50/40 shadow-xs hover:shadow-lg transition-all duration-200 active:scale-95">
-                    <div class="relative w-24 h-24 shrink-0 mb-3">
-                        <img src="https://lh3.googleusercontent.com/d/1-qkxQvcMoriRgQvVnSBQM-ZrNZCVyPDZ" alt="Syamsi Nurhakim" class="w-full h-full rounded-full object-cover border-4 border-slate-100 group-hover:border-emerald-700 shadow-md transition-all duration-300 group-hover:scale-105">
-                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                <button type="button" onclick="bukaPreviewKaryawan('Syamsi')" class="group relative overflow-hidden flex flex-col items-center justify-start p-4 rounded-[28px] bg-gradient-to-b from-white/75 via-white/45 to-emerald-50/35 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 border-b-emerald-900/10 shadow-[0_10px_28px_-8px_rgba(6,78,59,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-3px_8px_rgba(4,120,87,0.08)] hover:from-white/90 hover:to-emerald-100/50 hover:border-emerald-500/40 hover:shadow-[0_16px_34px_-10px_rgba(4,120,87,0.28),inset_0_2px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 ease-out active:scale-95">
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/80 via-white/20 to-transparent"></span>
+                    <div class="relative z-10 w-24 h-24 shrink-0 mb-3">
+                        <img src="https://lh3.googleusercontent.com/d/1-qkxQvcMoriRgQvVnSBQM-ZrNZCVyPDZ" alt="Syamsi Nurhakim" class="w-full h-full rounded-full object-cover ring-4 ring-white/80 group-hover:ring-emerald-600/80 shadow-[0_8px_20px_-4px_rgba(6,78,59,0.25)] transition-all duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-800 text-white text-[10px] flex items-center justify-center ring-2 ring-white/90 shadow-[0_4px_10px_rgba(4,120,87,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)]">
                             <i class="fa-solid fa-check"></i>
                         </span>
                     </div>
-                    <span class="text-xs sm:text-[13px] font-black text-slate-800 group-hover:text-emerald-700 text-center leading-snug">Syamsi Nurhakim</span>
+                    <span class="relative z-10 text-xs sm:text-[13px] font-black text-emerald-950 group-hover:text-emerald-700 text-center leading-snug drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">Syamsi Nurhakim</span>
                 </button>
 
             </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<!-- MODAL PREVIEW PROFIL KARYAWAN (LIQUID GLASS IOS - MOBILE STACK & DESKTOP/LANDSCAPE SPLIT) -->
+<div id="modal-preview-karyawan" class="fixed inset-0 z-[31000] hidden opacity-0 pointer-events-none transition-all duration-300 overflow-y-auto">
+
+    <!-- Tombol Kembali & Tutup Melayang (Kiri & Kanan Atas) -->
+    <div class="fixed top-4 inset-x-4 z-50 flex items-center justify-between pointer-events-none">
+        <button type="button" onclick="tutupPreviewKaryawan(true)" class="nsa-lg-nav-btn pointer-events-auto flex items-center gap-2 px-4 py-2 rounded-full hover:bg-slate-900/65 text-white text-xs font-bold active:scale-95 transition-all">
+            <i class="fa-solid fa-chevron-left text-white"></i>
+            <span>Kembali</span>
+        </button>
+        <button type="button" onclick="tutupPreviewKaryawan(false)" class="nsa-lg-nav-btn pointer-events-auto w-9 h-9 rounded-full hover:bg-rose-600/85 text-white flex items-center justify-center active:scale-95 transition-all" aria-label="Tutup">
+            <i class="fa-solid fa-xmark text-white"></i>
+        </button>
+    </div>
+
+    <!-- Layout Utama -->
+    <div class="nsa-preview-shell w-full min-h-full flex flex-col">
+
+        <!-- BAGIAN 1: FOTO PROFIL (+ OVERLAY LIQUID GLASS DESKTOP/LANDSCAPE) -->
+        <div class="nsa-preview-photo-col relative w-full h-[42vh] min-h-[300px] shrink-0 overflow-hidden bg-emerald-950">
+            <img id="prev-foto-karyawan" src="" alt="Foto Karyawan" class="w-full h-full object-cover object-top transition-transform duration-700">
+
+            <div class="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent pointer-events-none"></div>
+
+            <!-- INFO OVERLAY DESKTOP & TABLET LANDSCAPE -->
+            <div class="nsa-preview-desktop-overlay hidden flex-col absolute inset-x-0 bottom-0 p-7 xl:p-8 z-10 text-white">
+                <span id="prev-unit-chip-desktop" class="nsa-lg-pill w-fit inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-wide mb-3">
+                    <i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : -</span>
+                </span>
+
+                <h2 id="prev-nama-desktop" class="text-3xl xl:text-4xl font-black tracking-tight text-white drop-shadow-md leading-tight mb-4">
+                    Nama Karyawan
+                </h2>
+
+                <!-- 2 Pill Tanggal Awal & Gajian (Desktop - Emerald 700 Liquid Glass) -->
+                <div class="flex flex-wrap items-center gap-2.5 mb-5">
+                    <div class="nsa-lg-pill flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold text-white">
+                        <i class="fa-regular fa-calendar-check text-white text-sm"></i>
+                        <span>Tanggal Awal: <strong id="prev-tgl-awal-desktop" class="text-white font-black">-</strong></span>
+                    </div>
+                    <div class="nsa-lg-pill flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold text-white">
+                        <i class="fa-regular fa-calendar-days text-white text-sm"></i>
+                        <span>Tanggal Gajian: <strong id="prev-tgl-gajian-desktop" class="text-white font-black">-</strong></span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="lanjutKeFormPresensi()" class="nsa-lg-cta w-full py-3.5 rounded-2xl text-white font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+                    <i class="fa-solid fa-pen-to-square text-white"></i>
+                    <span>Isi Presensi</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN 2: MOBILE INFO LIQUID GLASS + VIEWPORT KARTU PRESENSI -->
+        <div class="nsa-preview-right-col relative z-20 -mt-8 flex-1 rounded-t-[32px] shadow-[0_-14px_34px_rgba(2,6,23,0.28)] flex flex-col nsa-lg-panel-right">
+
+            <!-- INFO KARYAWAN MOBILE -->
+            <div class="nsa-preview-mobile-info px-5 pt-6 pb-5 flex flex-col items-center text-center border-b border-white/70">
+                <div class="w-10 h-1 rounded-full bg-slate-300/90 mb-4"></div>
+
+                <h2 id="prev-nama-mobile" class="text-2xl font-black text-slate-900 tracking-tight leading-tight mb-2">
+                    Nama Karyawan
+                </h2>
+
+                <span id="prev-unit-chip-mobile" class="nsa-lg-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold mb-4">
+                    <i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : -</span>
+                </span>
+
+                <!-- 2 Pill Tanggal Awal & Gajian (Mobile - Emerald 700 Liquid Glass) -->
+                <div class="grid grid-cols-2 gap-2.5 w-full mb-4">
+                    <div class="nsa-lg-pill flex flex-col items-center justify-center py-2.5 px-3 rounded-2xl">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                            <i class="fa-regular fa-calendar-check text-white text-xs"></i>
+                            <span>Tanggal Awal</span>
+                        </span>
+                        <span id="prev-tgl-awal-mobile" class="text-lg font-black text-white leading-tight mt-0.5">-</span>
+                    </div>
+                    <div class="nsa-lg-pill flex flex-col items-center justify-center py-2.5 px-3 rounded-2xl">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                            <i class="fa-regular fa-calendar-days text-white text-xs"></i>
+                            <span>Tanggal Gajian</span>
+                        </span>
+                        <span id="prev-tgl-gajian-mobile" class="text-lg font-black text-white leading-tight mt-0.5">-</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="lanjutKeFormPresensi()" class="nsa-lg-cta w-full py-3.5 rounded-2xl text-white font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.97] transition-all">
+                    <i class="fa-solid fa-pen-to-square text-white"></i>
+                    <span>Isi Presensi</span>
+                </button>
+            </div>
+
+            <!-- KOTAK PENAMPIL KARTU PRESENSI -->
+            <div class="flex-1 p-4 md:p-6 flex flex-col items-center justify-start md:justify-center overflow-auto min-h-[50vh] md:min-h-0">
+                <div class="w-full flex items-center justify-between mb-2.5 px-1">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <i class="fa-solid fa-id-card text-[#047857]"></i> Preview Kartu Presensi
+                    </span>
+                    <span id="prev-badge-unit-card" class="nsa-lg-pill text-[10px] font-bold px-3 py-0.5 rounded-full">
+                        Fotokopi
+                    </span>
+                </div>
+
+                <div id="prev-slot-kartu-presensi" class="nsa-lg-card-slot w-full flex-1 flex items-start md:items-center justify-center overflow-auto rounded-[24px] p-2">
+                    <!-- Diisi otomatis oleh JavaScript -->
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
@@ -9251,6 +9792,484 @@ document.addEventListener('click', function (e) {
   const label = document.getElementById('nsaBtnPanelToggleText');
   if (label) label.textContent = next ? 'TUTUP MENU' : 'BUKA MENU';
 }, true);
+</script>
+
+
+<script>
+(function() {
+    // 1. Endpoint API Google Apps Script (sesuai kode asli)
+    const API_FOTOKOPI = "https://script.google.com/macros/s/AKfycbwyzHl2sdJAaskZR-OZNcAmcjSq4WebF8wfQk7u7He5ceMLcwyIRNPgwo1n-ZFxQyc-_A/exec";
+    const API_APOTEK   = "https://script.google.com/macros/s/AKfycby55pIwKb9kHh9ba2xmKD_scX7jzIj43ll5rpcGU5_AjpTwMnD42EN4140WZxhf0duL/exec";
+
+    // 2. Data paten karyawan
+    const DATA_PREVIEW_KARYAWAN = {
+        'Dadan': {
+            namaLengkap: 'Dadan Nurfaizal',
+            unitKey: 'fotokopi',
+            unitLabel: 'Nurjaya Abadi',
+            foto: 'https://lh3.googleusercontent.com/d/10JYBt6RxavR18JSpR_vNhO4SAG25gxjL',
+            tglAwal: 30,
+            tglGajian: 29
+        },
+        'Dea': {
+            namaLengkap: 'Dea Nove Asyari',
+            unitKey: 'apotek',
+            unitLabel: 'Apotek Nurjaya',
+            foto: 'https://drive.google.com/thumbnail?id=1Qpy4p5kR8td6VDoaixvuagHD7c5eH1zB&sz=w500',
+            tglAwal: 17,
+            tglGajian: 16
+        },
+        'Eka': {
+            namaLengkap: 'Eka Ainun Nisa',
+            unitKey: 'apotek',
+            unitLabel: 'Apotek Nurjaya',
+            foto: 'https://drive.google.com/thumbnail?id=1lBYJ-Bjldb26KTlwHFQf-uvvJdhoehVZ&sz=w500',
+            tglAwal: 3,
+            tglGajian: 2
+        },
+        'Fadilla': {
+            namaLengkap: 'Fadilla Nailul Wafa',
+            unitKey: 'apotek',
+            unitLabel: 'Apotek Nurjaya',
+            foto: 'https://drive.google.com/thumbnail?id=1rC9SykL6zs6jtXw58ea4DfKyPIuhHAuG',
+            tglAwal: 21,
+            tglGajian: 20
+        },
+        'Syamsi': {
+            namaLengkap: 'Syamsi Nurhakim',
+            unitKey: 'fotokopi',
+            unitLabel: 'Nurjaya Abadi',
+            foto: 'https://lh3.googleusercontent.com/d/1-qkxQvcMoriRgQvVnSBQM-ZrNZCVyPDZ',
+            tglAwal: 6,
+            tglGajian: 5
+        }
+    };
+
+    let karyawanAktifPreview = null;
+    let tokenFetchAktif = 0;
+
+    // Helper Tanggal & Format
+    function getTanggalReferensi(unitKey) {
+        const elFtk = document.getElementById('presensi-tanggal');
+        const elApt = document.getElementById('presensi-tanggal-apotek');
+        const val = (unitKey === 'apotek' ? elApt?.value : elFtk?.value) || elFtk?.value || elApt?.value;
+        if (val) return val;
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function singkatanHariIndoLocal(strTanggal) {
+        if (!strTanggal) return "-";
+        const d = new Date(strTanggal);
+        if (isNaN(d.getTime())) return strTanggal;
+        const hari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+        return `${String(d.getDate()).padStart(2, '0')}/${hari[d.getDay()]}`;
+    }
+
+    function formatSingkatTanggalApotekLocal(strTanggalFull) {
+        if (!strTanggalFull) return "-";
+        const hariArr = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+        if (strTanggalFull.includes("-")) {
+            const p = strTanggalFull.split("-");
+            if (p.length === 3) {
+                const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+                if (!isNaN(dt.getTime())) {
+                    return `${hariArr[dt.getDay()]}, ${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                }
+            }
+        }
+        return strTanggalFull;
+    }
+
+    function parseJamKeMenitLocal(strJam) {
+        if (!strJam || strJam === "-") return 0;
+        const p = String(strJam).replace(',', '.').split(":");
+        return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+
+    function formatMenitKeTeksJamLocal(totalMenit) {
+        return `${Math.floor(totalMenit / 60)} jam ${totalMenit % 60} menit`;
+    }
+
+    // Helper Skala & Baris Kosong
+function terapkanSkalaClone(clone, slot) {
+    const slotWidth = Math.max((slot.clientWidth || 320) - 40, 260);
+    const slotHeight = slot.clientHeight || 0;
+
+    clone.style.height = 'auto';
+    clone.style.minHeight = '756px';
+    clone.style.maxHeight = 'none';
+    clone.style.overflow = 'visible';
+    clone.style.transform = 'none';
+
+    const scaler = document.createElement('div');
+    scaler.style.overflow = 'hidden';
+    scaler.style.flexShrink = '0';
+
+    const scaleByWidth = slotWidth / 756;
+    const scale = Math.min(1, scaleByWidth);
+
+    scaler.style.width = `${756 * scale}px`;
+    clone.style.transform = `scale(${scale})`;
+    clone.style.transformOrigin = 'top left';
+    scaler.appendChild(clone);
+    slot.innerHTML = '';
+    slot.appendChild(scaler);
+
+    requestAnimationFrame(() => {
+        const tinggiAsli = Math.max(clone.scrollHeight || 756, 756);
+        const tinggiScaled = Math.ceil(tinggiAsli * scale);
+        scaler.style.height = `${tinggiScaled}px`;
+
+        // Jika di desktop tinggi total masih sedikit melebihi slot, kembalikan scroll ke paling atas
+        slot.scrollTop = 0;
+        slot.scrollLeft = 0;
+        if (slotHeight > 0 && tinggiScaled < slotHeight - 40) {
+            scaler.style.marginTop = `${Math.max(0, Math.floor((slotHeight - 40 - tinggiScaled) / 2))}px`;
+        } else {
+            scaler.style.marginTop = '0px';
+        }
+    });
+}
+
+    function isiBarisKosong(tbody, jumlahKolom, borderClass) {
+        while (tbody.children.length < 15) {
+            const cells = Array.from({ length: jumlahKolom }, (_, i) =>
+                i === 0
+                    ? `<td class="${borderClass}">&nbsp;</td>`
+                    : `<td class="${i < jumlahKolom - 1 ? borderClass : ''}"></td>`
+            ).join('');
+            tbody.insertAdjacentHTML('beforeend', `<tr class="h-[18px]">${cells}</tr>`);
+        }
+    }
+
+    // Render Isi Kartu Fotokopi ke Clone
+    function isiCloneFotokopi(clone, data, result) {
+        const setText = (sel, val) => { const el = clone.querySelector(sel); if (el) el.textContent = val; };
+        setText('[id="modal-nama-karyawan"]', data.namaLengkap);
+
+        const tbodyKiri = clone.querySelector('[id="tabel-kiri-body"]');
+        const tbodyKanan = clone.querySelector('[id="tabel-kanan-body"]');
+        if (!tbodyKiri || !tbodyKanan) return;
+
+        if (result?.status !== "success" || !Array.isArray(result.records) || result.records.length === 0) {
+            tbodyKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
+            tbodyKanan.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
+            setText('[id="modal-periode-kerja"]', '--');
+            setText('[id="modal-total-hari-kerja"]', '0');
+            return;
+        }
+
+        const last = result.records[result.records.length - 1];
+        const periodeAktif = result.periode || last?.nama_periode || result.records[0]?.nama_periode;
+        const rows = result.records.filter(r => (r.nama_periode || r.namaperiode || r.periode) === periodeAktif);
+
+        setText('[id="modal-periode-kerja"]', periodeAktif || '--');
+        setText('[id="modal-total-hari-kerja"]', String(rows.length));
+
+        tbodyKiri.innerHTML = '';
+        tbodyKanan.innerHTML = '';
+
+        let cJ2 = 0, cJ1 = 0, cLibur = 0, cAbsen = 0, totalPot = 0, totalTam = 0;
+
+        rows.forEach((row, idx) => {
+            const hariKe = idx + 1;
+            const hadir = String(row.kehadiran || '').toUpperCase();
+            const jadwal = String(row.jenis_jadwal_kerja || row.jenisjadwalkerja || '');
+            const ketJadwal = row.keterangan_jadwal || row.keteranganjadwal || '';
+            const alasanAbsen = row.alasan_tidak_hadir || row.alasantidakhadir || '';
+
+            if (hadir === 'YA') {
+                if (jadwal === '2') cJ2++;
+                else if (jadwal === '1') cJ1++;
+            } else if (alasanAbsen.toUpperCase().includes('LIBUR')) {
+                cLibur++;
+            } else {
+                cAbsen++;
+            }
+
+            totalPot += parseJamKeMenitLocal(row.potonganjam || row.potongan_jam);
+            totalTam += parseJamKeMenitLocal(row.tambahanjam || row.tambahan_jam);
+
+            const simbol = hadir === 'YA' ? '✔' : '✘';
+            const clsSimbol = hadir === 'YA' ? 'text-emerald-700' : 'text-rose-600';
+            const teksJadwal = hadir === 'YA' ? (jadwal === '1' ? '1 Karyawan' : '2 Karyawan') : '-';
+            const ket = hadir === 'YA' ? (ketJadwal || '-') : (alasanAbsen || '-');
+
+            const tr = `
+                <tr class="h-[18px] bg-white text-[9px]">
+                    <td class="border-r border-slate-500 py-0.5 text-center font-mono font-normal text-slate-500">${hariKe}</td>
+                    <td class="border-r border-slate-500 py-0.5 text-center font-semibold">${singkatanHariIndoLocal(row.tanggal)}</td>
+                    <td class="border-r border-slate-500 py-0.5 ${clsSimbol} text-center font-black">${simbol}</td>
+                    <td class="border-r border-slate-500 py-0.5 text-center uppercase tracking-tighter text-[8px]">${teksJadwal}</td>
+                    <td class="px-1 py-0.5 text-left uppercase text-[8px] truncate max-w-[90px]" title="${ket}">${ket}</td>
+                </tr>
+            `;
+            if (hariKe <= 15) tbodyKiri.insertAdjacentHTML('beforeend', tr);
+            else tbodyKanan.insertAdjacentHTML('beforeend', tr);
+        });
+
+        isiBarisKosong(tbodyKiri, 5, 'border-r border-slate-200');
+        isiBarisKosong(tbodyKanan, 5, 'border-r border-slate-200');
+
+        setText('[id="rekap-jadwal-2"]', `${cJ2} hari`);
+        setText('[id="rekap-jadwal-1"]', `${cJ1} hari`);
+        setText('[id="rekap-libur"]', `${cLibur} hari`);
+        setText('[id="rekap-absen"]', `${cAbsen} hari`);
+        setText('[id="modal-total-potongan"]', formatMenitKeTeksJamLocal(totalPot));
+        setText('[id="modal-total-tambahan"]', formatMenitKeTeksJamLocal(totalTam));
+    }
+
+    // Render Isi Kartu Apotek ke Clone
+    function isiCloneApotek(clone, data, result) {
+        const setText = (sel, val) => { const el = clone.querySelector(sel); if (el) el.textContent = val; };
+        setText('[id="modal-nama-karyawan-apotek"]', data.namaLengkap);
+
+        const tbodyKiri = clone.querySelector('[id="tabel-kiri-body-apotek"]');
+        const tbodyKanan = clone.querySelector('[id="tabel-kanan-body-apotek"]');
+        if (!tbodyKiri || !tbodyKanan) return;
+
+        if (result?.status !== "success" || !Array.isArray(result.data) || result.data.length === 0) {
+            tbodyKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
+            tbodyKanan.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
+            setText('[id="modal-periode-kerja-apotek"]', '--');
+            setText('[id="modal-total-hari-kerja-apotek"]', '0');
+            return;
+        }
+
+        const last = result.data[result.data.length - 1];
+        const periodeAktif = last?.periode || result.data[0]?.periode;
+        const rows = result.data.filter(r => r.periode === periodeAktif);
+
+        setText('[id="modal-periode-kerja-apotek"]', periodeAktif || '--');
+        setText('[id="modal-total-hari-kerja-apotek"]', String(rows.length));
+
+        tbodyKiri.innerHTML = '';
+        tbodyKanan.innerHTML = '';
+
+        let s1 = 0, s2 = 0, lembur = 0, khusus = 0, libur = 0, absen = 0, defMenit = 0, ganMenit = 0;
+
+        rows.forEach((row, idx) => {
+            const hariKe = idx + 1;
+            const presensi = String(row.presensi || '').trim();
+            const jamKhusus = String(row.jam_khusus || '').trim();
+            const defStr = String(row.defisit_jam || '00:00').trim();
+            const ganStr = String(row.penggantian_jam || '00:00').trim();
+
+            const teksPresensi = (presensi === 'Khusus' && jamKhusus) ? jamKhusus : presensi;
+
+            if (presensi.includes('Shift 1')) s1++;
+            else if (presensi.includes('Shift 2')) s2++;
+            else if (presensi.includes('Lembur')) lembur++;
+            else if (presensi.includes('Khusus')) khusus++;
+            else if (presensi.includes('Libur')) libur++;
+            else absen++;
+
+            defMenit += parseJamKeMenitLocal(defStr);
+            ganMenit += parseJamKeMenitLocal(ganStr);
+
+            const tr = `
+                <tr class="h-[18px] bg-white text-[8.5px]">
+                    <td class="border-r border-pink-900 py-0.5 text-center font-mono font-normal text-slate-500">${hariKe}</td>
+                    <td class="border-r border-pink-900 py-0.5 text-center font-semibold">${formatSingkatTanggalApotekLocal(row.tanggal)}</td>
+                    <td class="border-r border-pink-900 py-0.5 text-center uppercase tracking-tighter text-[8px] font-black">${teksPresensi}</td>
+                    <td class="border-r border-pink-900 py-0.5 text-center text-amber-700">${defStr !== '00:00' ? defStr : '-'}</td>
+                    <td class="py-0.5 text-center text-emerald-700">${ganStr !== '00:00' ? ganStr : '-'}</td>
+                </tr>
+            `;
+            if (hariKe <= 15) tbodyKiri.insertAdjacentHTML('beforeend', tr);
+            else tbodyKanan.insertAdjacentHTML('beforeend', tr);
+        });
+
+        isiBarisKosong(tbodyKiri, 5, 'border-r border-pink-200');
+        isiBarisKosong(tbodyKanan, 5, 'border-r border-pink-200');
+
+        setText('[id="rekap-shift1-apotek"]', `${s1} hari`);
+        setText('[id="rekap-shift2-apotek"]', `${s2} hari`);
+        setText('[id="rekap-lembur-apotek"]', `${lembur} hari`);
+        setText('[id="rekap-khusus-apotek"]', `${khusus} hari`);
+        setText('[id="rekap-totalkERJA-apotek"]', `${s1 + s2 + lembur + khusus} hari`);
+        setText('[id="rekap-libur-apotek"]', `${libur} hari`);
+        setText('[id="rekap-absen-apotek"]', `${absen} hari`);
+        setText('[id="rekap-total-defisit-apotek"]', formatMenitKeTeksJamLocal(defMenit));
+        setText('[id="rekap-total-ganti-apotek"]', formatMenitKeTeksJamLocal(ganMenit));
+
+        const elInd = clone.querySelector('[id="status-indikator-defisit-apotek"]');
+        if (elInd) {
+            if (defMenit <= ganMenit) {
+                elInd.className = "w-full py-1 px-2 rounded-xl text-center font-black text-[9px] bg-emerald-100 text-emerald-900 border border-emerald-300";
+                elInd.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Defisit Jam Telah Tergantikan`;
+            } else {
+                elInd.className = "w-full py-1 px-2 rounded-xl text-center font-black text-[9px] bg-amber-100 text-amber-900 border border-amber-300";
+                elInd.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Defisit Jam tersisa: ${formatMenitKeTeksJamLocal(defMenit - ganMenit)}`;
+            }
+        }
+    }
+
+    // 3. Render & Fetch Data ke Slot Preview (tanpa merusak ID asli)
+    async function renderPreviewKartuPresensi(data) {
+        const slot = document.getElementById('prev-slot-kartu-presensi');
+        if (!slot) return;
+
+        const sourceId = data.unitKey === 'apotek' ? 'area-cetak-pdf-apotek' : 'area-cetak-pdf';
+        const sourceCard = document.getElementById(sourceId);
+        if (!sourceCard) {
+            slot.innerHTML = `<div class="p-6 text-center text-xs font-bold text-rose-600">Template kartu (${sourceId}) tidak ditemukan di halaman.</div>`;
+            return;
+        }
+
+        const token = ++tokenFetchAktif;
+        const clone = sourceCard.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.transform = 'none';
+
+        // Tampilkan status memuat sementara di clone
+        const initKiri = clone.querySelector(data.unitKey === 'apotek' ? '[id="tabel-kiri-body-apotek"]' : '[id="tabel-kiri-body"]');
+        const initKanan = clone.querySelector(data.unitKey === 'apotek' ? '[id="tabel-kanan-body-apotek"]' : '[id="tabel-kanan-body"]');
+        if (initKiri) initKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-400 italic text-[10px]">Memuat data...</td></tr>`;
+        if (initKanan) initKanan.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-400 italic text-[10px]">Memuat data...</td></tr>`;
+
+        terapkanSkalaClone(clone, slot);
+
+        const tgl = getTanggalReferensi(data.unitKey);
+        const url = data.unitKey === 'apotek'
+            ? `${API_APOTEK}?sheetName=${encodeURIComponent(data.key)}&tanggal=${encodeURIComponent(tgl)}`
+            : `${API_FOTOKOPI}?karyawan=${encodeURIComponent(data.key)}&action=getMetaData&tanggal=${encodeURIComponent(tgl)}`;
+
+        try {
+            const res = await fetch(url);
+            const result = await res.json();
+            if (token !== tokenFetchAktif) return;
+
+            if (data.unitKey === 'apotek') isiCloneApotek(clone, data, result);
+            else isiCloneFotokopi(clone, data, result);
+
+            // Hapus semua ID di dalam clone agar tidak bentrok dengan kartu asli
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            terapkanSkalaClone(clone, slot);
+        } catch (err) {
+            if (token !== tokenFetchAktif) return;
+            if (initKiri) initKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-rose-600 text-[10px]">Gagal memuat data API</td></tr>`;
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            terapkanSkalaClone(clone, slot);
+        }
+    }
+
+// 4. Buka Modal Preview
+    window.bukaPreviewKaryawan = function(namaPanggilan) {
+        const data = DATA_PREVIEW_KARYAWAN[namaPanggilan];
+        if (!data) return;
+        karyawanAktifPreview = { key: namaPanggilan, ...data };
+
+        if (typeof window.tutupModalPilihKaryawan === 'function') {
+            window.tutupModalPilihKaryawan();
+        }
+
+        const elFoto = document.getElementById('prev-foto-karyawan');
+        elFoto.src = data.foto;
+        elFoto.alt = data.namaLengkap;
+
+        document.getElementById('prev-nama-mobile').textContent = data.namaLengkap;
+        document.getElementById('prev-nama-desktop').textContent = data.namaLengkap;
+        document.getElementById('prev-unit-chip-mobile').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
+        document.getElementById('prev-unit-chip-desktop').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
+        document.getElementById('prev-tgl-awal-mobile').textContent = data.tglAwal;
+        document.getElementById('prev-tgl-gajian-mobile').textContent = data.tglGajian;
+        document.getElementById('prev-tgl-awal-desktop').textContent = data.tglAwal;
+        document.getElementById('prev-tgl-gajian-desktop').textContent = data.tglGajian;
+
+        const badge = document.getElementById('prev-badge-unit-card');
+        if (data.unitKey === 'apotek') {
+            badge.textContent = 'Apotek Nurjaya';
+            badge.className = 'text-[10px] font-bold px-3 py-0.5 rounded-full text-white border border-white/30 bg-pink-600/85 shadow-sm';
+        } else {
+            badge.textContent = 'Nurjaya Abadi';
+            badge.className = 'nsa-lg-pill text-[10px] font-bold px-3 py-0.5 rounded-full';
+        }
+
+        const modal = document.getElementById('modal-preview-karyawan');
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            renderPreviewKartuPresensi(karyawanAktifPreview);
+        });
+    };
+
+    // 5. Tombol "Isi Presensi" -> Lanjut ke modal isian presensi asli
+    window.lanjutKeFormPresensi = function() {
+        if (!karyawanAktifPreview) return;
+        const { key, unitKey } = karyawanAktifPreview;
+        window.tutupPreviewKaryawan(false);
+        if (typeof window.pilihKaryawanPresensi === 'function') {
+            window.pilihKaryawanPresensi(key, unitKey);
+        }
+    };
+
+    // 6. Tutup Modal Preview
+    window.tutupPreviewKaryawan = function(kembaliKeList = false) {
+        tokenFetchAktif++;
+        const modal = document.getElementById('modal-preview-karyawan');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            if (kembaliKeList && typeof window.bukaModalPilihKaryawan === 'function') {
+                window.bukaModalPilihKaryawan();
+            }
+        }, 250);
+    };
+
+    // Auto-resize skala kartu jika ukuran layar berubah
+    window.addEventListener('resize', () => {
+        const modal = document.getElementById('modal-preview-karyawan');
+        if (karyawanAktifPreview && modal && !modal.classList.contains('hidden')) {
+            renderPreviewKartuPresensi(karyawanAktifPreview);
+        }
+    });
+})();
+</script>
+
+<script id="nsa-preview-nav-hoist">
+(function() {
+  const modal = document.getElementById('modal-preview-karyawan');
+  if (!modal) return;
+
+  function kaitkanTombol() {
+    const btnKembali = modal.querySelector('button[onclick*="tutupPreviewKaryawan(true)"], [id*="btn-kembali-preview"]');
+    const btnTutup = modal.querySelector('button[onclick*="tutupPreviewKaryawan(false)"], button[onclick="tutupPreviewKaryawan()"], [id*="btn-tutup-preview"], [id*="btn-close-preview"]');
+
+    if (btnKembali && btnKembali.parentElement !== document.body) {
+      btnKembali.dataset.nsaOrigParent = '1';
+      btnKembali._nsaOrigParent = btnKembali.parentElement;
+      btnKembali._nsaNextSibling = btnKembali.nextSibling;
+      btnKembali.classList.add('nsa-pin-kembali-preview');
+      document.body.appendChild(btnKembali);
+    }
+
+    if (btnTutup && btnTutup.parentElement !== document.body) {
+      btnTutup.dataset.nsaOrigParent = '1';
+      btnTutup._nsaOrigParent = btnTutup.parentElement;
+      btnTutup._nsaNextSibling = btnTutup.nextSibling;
+      btnTutup.classList.add('nsa-pin-tutup-preview');
+      document.body.appendChild(btnTutup);
+    }
+  }
+
+  function lepasTombol() {
+    document.querySelectorAll('.nsa-pin-kembali-preview, .nsa-pin-tutup-preview').forEach(btn => {
+      if (btn._nsaOrigParent) {
+        btn._nsaOrigParent.insertBefore(btn, btn._nsaNextSibling || null);
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => {
+    const terbuka = !modal.classList.contains('hidden') && !modal.classList.contains('opacity-0');
+    if (terbuka) kaitkanTombol();
+    else lepasTombol();
+  });
+
+  obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 </body>
 </html>
