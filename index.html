@@ -147,15 +147,18 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     opacity: 0;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     transform-origin: center center;
     pointer-events: none;
     z-index: 0;
-    transition: opacity 0.65s ease-in-out, transform 3.6s linear;
+    transition: opacity 0.85s ease-in-out, transform 3.8s linear;
 }
 
-.nsa-wallpaper-slide {
-    transition: opacity 0.9s ease-in-out, transform 3.8s linear;
+.nsa-wallpaper-slide.is-prev {
+    opacity: 0;
+    z-index: 1;
+    transform: translate3d(0, 0, 0) scale(1.04);
+    transition: opacity 0.85s ease-in-out, transform 0.85s ease-out;
 }
 
 .nsa-wallpaper-slide.is-active {
@@ -164,13 +167,8 @@ body {
     will-change: opacity, transform;
 }
 
-.nsa-wallpaper-slide.is-prev {
-    opacity: 0;
-    z-index: 1;
-}
-
-.nsa-wallpaper-slide.is-zooming {
-    transform: scale(1.06);
+.nsa-wallpaper-slide.is-active.is-zooming {
+    transform: translate3d(0, 0, 0) scale(1.06);
 }
 
 
@@ -238,17 +236,25 @@ body {
     transform: translateY(0);
 }
 
-/* Override khusus mobile: solid putih, tanpa blur & tanpa shadow dalam berlapis */
+/* Override khusus mobile: solid putih, default terbuka tanpa ubah class HTML */
 @media (max-width: 767px) {
-    .nsa-right-panel,
-    .nsa-right-panel.unlocked {
+    #nsaRightPanel.nsa-right-panel,
+    #nsaRightPanel.nsa-right-panel:not(.locked),
+    #nsaRightPanel.nsa-right-panel.unlocked {
         background: #ffffff !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
         border-top: 1px solid #e2e8f0 !important;
         box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12) !important;
+        transform: translate3d(0, 0, 0) !important;
+        translate: none !important;
+        transition: none !important;
     }
-}
+
+    #nsaRightPanel.nsa-right-panel.locked {
+        transform: translate3d(0, calc(100% - 175px), 0) !important;
+    }
+	}
 
 /* ========================================================================= */
 /* KOMPONEN SWIPE HANDLE BAR & HINT TEXT                                    */
@@ -745,86 +751,7 @@ body {
 }
 
 
-/* ========================================================================= */
-/* ANIMATED SVG ARCHIVE ICON                                                */
-/* ========================================================================= */
-.archive-svg-icon-box {
-    position: relative;
-    width: 210px;
-    height: 210px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-    will-change: transform;
-}
 
-.archive-svg-icon-box .icon-wrapper-inner {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: iconContainerBounce 4s ease-in-out infinite;
-}
-
-.archive-svg-icon-box svg {
-    width: 190px;
-    height: 190px;
-    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.25));
-}
-
-/* EFEK SWIPE UP: Bergeser jauh naik ke area atas */
-.glow-ring-pulse {
-    animation: pulseGlow 2.5s ease-in-out infinite alternate;
-    transform-origin: center;
-}
-.floating-doc-1 {
-    animation: docFloatInteraktif1 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    transform-origin: center;
-}
-.floating-doc-2 {
-    animation: docFloatInteraktif2 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.4s;
-    transform-origin: center;
-}
-.sparkle-twinkle-1 {
-    animation: sparkleTwinkle 1.8s ease-in-out infinite alternate;
-    transform-origin: center;
-}
-.sparkle-twinkle-2 {
-    animation: sparkleTwinkle 2.2s ease-in-out infinite alternate 0.6s;
-    transform-origin: center;
-}
-.folder-front-bounce {
-    animation: folderBounce 3.5s ease-in-out infinite;
-    transform-origin: center;
-}
-
-@keyframes iconContainerBounce {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(1.5deg); }
-}
-@keyframes pulseGlow {
-    0% { r: 36px; opacity: 0.2; }
-    100% { r: 44px; opacity: 0.45; }
-}
-@keyframes docFloatInteraktif1 {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-10px) rotate(-3deg); }
-}
-@keyframes docFloatInteraktif2 {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-14px) rotate(4deg); }
-}
-@keyframes sparkleTwinkle {
-    0% { transform: scale(0.6) rotate(0deg); opacity: 0.3; }
-    100% { transform: scale(1.2) rotate(45deg); opacity: 1; }
-}
-@keyframes folderBounce {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.02); }
-}
 
 /* Header & Navigasi */
 .welcome-header {
@@ -2444,7 +2371,7 @@ body {
 </style>
 
 <style id="nsa-liquid-glass-override">
-  /* Reset wrapper supaya tidak ada halo gelap menempel di panel putih */
+  /* Flat Emerald 700 (kilau kaca & blur dimatikan agar ringan) */
   .nsa-glass-nav.nsa-glass-nav {
     flex: 0 0 auto !important;
     flex-shrink: 0 !important;
@@ -2462,12 +2389,13 @@ body {
   }
 
   .nsa-glass-nav.nsa-glass-nav::before,
-  .nsa-glass-nav.nsa-glass-nav::after {
+  .nsa-glass-nav.nsa-glass-nav::after,
+  .nsa-glass-nav .nsa-nav-circle::before,
+  .nsa-glass-nav .nsa-nav-pill::before {
     content: none !important;
     display: none !important;
   }
 
-  /* Tombol & kapsul Dark Emerald 700 Liquid Glass (auto-fit) */
   .nsa-glass-nav .nsa-nav-circle,
   .nsa-glass-nav .nsa-nav-pill {
     --nsa-nav-h: clamp(42px, 5.2vh, 54px);
@@ -2477,43 +2405,12 @@ body {
     min-height: var(--nsa-nav-h) !important;
     max-height: var(--nsa-nav-h) !important;
     box-sizing: border-box !important;
-    background: linear-gradient(
-      160deg,
-      rgba(4, 120, 87, 0.92) 0%,
-      rgba(6, 95, 70, 0.88) 55%,
-      rgba(6, 78, 59, 0.95) 100%
-    ) !important;
-    backdrop-filter: blur(22px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-    border: 1px solid rgba(167, 243, 208, 0.28) !important;
-    border-top-color: rgba(255, 255, 255, 0.52) !important;
-    border-bottom-color: rgba(2, 44, 34, 0.55) !important;
-    box-shadow:
-      0 8px 18px -6px rgba(6, 78, 59, 0.34),
-      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42),
-      inset 0 -3px 6px rgba(2, 44, 34, 0.45),
-      inset 0 0 12px rgba(16, 185, 129, 0.16) !important;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
-  }
-
-  /* Kilau kaca di bagian atas */
-  .nsa-glass-nav .nsa-nav-circle::before,
-  .nsa-glass-nav .nsa-nav-pill::before {
-    content: "" !important;
-    position: absolute !important;
-    top: 1px !important;
-    left: 7% !important;
-    right: 7% !important;
-    height: 46% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(167, 243, 208, 0.1) 68%,
-      rgba(255, 255, 255, 0) 100%
-    ) !important;
-    pointer-events: none !important;
-    z-index: 1 !important;
+    background: #047857 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #065f46 !important;
+    box-shadow: none !important;
+    transition: transform 0.16s ease, background-color 0.16s ease !important;
   }
 
   .nsa-glass-nav .nsa-nav-circle {
@@ -2532,19 +2429,18 @@ body {
   .nsa-glass-nav .nsa-nav-circle i {
     position: relative !important;
     z-index: 2 !important;
-    text-shadow: 0 1px 2px rgba(2, 44, 34, 0.45) !important;
+    text-shadow: none !important;
   }
 
   .nsa-glass-nav .nsa-nav-circle:hover {
-    transform: translateY(-2px) scale(1.03) !important;
-    box-shadow:
-      0 12px 22px -6px rgba(6, 78, 59, 0.42),
-      inset 0 2px 2px rgba(255, 255, 255, 0.52),
-      inset 0 -3px 7px rgba(2, 44, 34, 0.45) !important;
+    background: #065f46 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: none !important;
   }
 
   .nsa-glass-nav .nsa-nav-circle:active {
-    transform: scale(0.94) !important;
+    background: #064e3b !important;
+    transform: scale(0.96) !important;
   }
 
   .nsa-glass-nav .nsa-nav-pill {
@@ -2572,24 +2468,24 @@ body {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    text-shadow: 0 1px 2px rgba(2, 44, 34, 0.45) !important;
+    text-shadow: none !important;
   }
 
   .nsa-glass-nav .nsa-nav-counter {
     font-size: clamp(0.7rem, 0.9vw, 0.78rem) !important;
     font-weight: 800 !important;
     color: #ecfdf5 !important;
-    background: rgba(255, 255, 255, 0.16) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: #065f46 !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
     padding: 4px 10px !important;
     border-radius: 999px !important;
     flex-shrink: 0 !important;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+    box-shadow: none !important;
   }
 </style>
 
 <style id="nsa-dock-emerald-override">
-  /* Kapsul dock dengan tint emerald-700 glass yang auto-fit */
+  /* Kapsul dock flat emerald (kilau kaca & blur dimatikan) */
   div[role="group"][aria-label="Pintasan Cepat"] {
     width: 100% !important;
     box-sizing: border-box !important;
@@ -2600,40 +2496,21 @@ body {
     padding: clamp(8px, 1.2vh, 12px) clamp(8px, 1vw, 12px) clamp(10px, 1.4vh, 14px) !important;
     border-radius: clamp(24px, 2.8vw, 35px) !important;
     position: relative !important;
-    overflow: visible !important;
-    background: linear-gradient(
-      160deg,
-      rgba(4, 120, 87, 0.22) 0%,
-      rgba(6, 95, 70, 0.14) 55%,
-      rgba(4, 120, 87, 0.26) 100%
-    ) !important;
-    backdrop-filter: blur(20px) saturate(175%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-    border: 1px solid rgba(4, 120, 87, 0.24) !important;
-    border-top-color: rgba(255, 255, 255, 0.72) !important;
-    box-shadow:
-      0 10px 22px -8px rgba(6, 78, 59, 0.22),
-      inset 0 1px 1px rgba(255, 255, 255, 0.65),
-      inset 0 -2px 6px rgba(4, 120, 87, 0.14) !important;
+    overflow: hidden !important;
+    background: rgba(4, 120, 87, 0.1) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(4, 120, 87, 0.18) !important;
+    box-shadow: none !important;
     align-items: center !important;
   }
 
-  /* Kilau tipis di bibir atas dock */
-  div[role="group"][aria-label="Pintasan Cepat"]::before {
-    content: "" !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 10% !important;
-    right: 10% !important;
-    height: 36% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0) 100%
-    ) !important;
-    pointer-events: none !important;
-    z-index: 0 !important;
+  div[role="group"][aria-label="Pintasan Cepat"]::before,
+  div[role="group"][aria-label="Pintasan Cepat"]::after,
+  div[role="group"][aria-label="Pintasan Cepat"] > button > span:first-child::before,
+  div[role="group"][aria-label="Pintasan Cepat"] > a > span:first-child::before {
+    content: none !important;
+    display: none !important;
   }
 
   /* Item tombol & link di dalam dock */
@@ -2651,15 +2528,15 @@ body {
     padding: 0 !important;
     margin: 0 !important;
     text-decoration: none !important;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: transform 0.14s ease !important;
   }
 
   div[role="group"][aria-label="Pintasan Cepat"] > button:active,
   div[role="group"][aria-label="Pintasan Cepat"] > a:active {
-    transform: scale(0.93) !important;
+    transform: scale(0.95) !important;
   }
 
-  /* Kotak ikon emerald-700 dengan specular rim halus */
+  /* Kotak ikon emerald-700 solid tanpa kilau */
   div[role="group"][aria-label="Pintasan Cepat"] > button > span:first-child,
   div[role="group"][aria-label="Pintasan Cepat"] > a > span:first-child {
     --nsa-dock-icon: clamp(42px, 5.4vh, 52px);
@@ -2669,36 +2546,10 @@ body {
     height: var(--nsa-dock-icon) !important;
     font-size: clamp(17px, 2.2vh, 21px) !important;
     border-radius: clamp(13px, 1.6vw, 16px) !important;
-    background: linear-gradient(
-      160deg,
-      rgba(5, 150, 105, 0.96) 0%,
-      rgba(4, 120, 87, 0.98) 60%,
-      rgba(6, 78, 59, 1) 100%
-    ) !important;
+    background: #047857 !important;
     color: #ffffff !important;
-    border: 1px solid rgba(167, 243, 208, 0.34) !important;
-    border-top-color: rgba(255, 255, 255, 0.52) !important;
-    box-shadow:
-      0 6px 14px -4px rgba(6, 78, 59, 0.38),
-      inset 0 1px 1px rgba(255, 255, 255, 0.38),
-      inset 0 -2px 5px rgba(2, 44, 34, 0.45) !important;
-  }
-
-  div[role="group"][aria-label="Pintasan Cepat"] > button > span:first-child::before,
-  div[role="group"][aria-label="Pintasan Cepat"] > a > span:first-child::before {
-    content: "" !important;
-    position: absolute !important;
-    top: 1px !important;
-    left: 10% !important;
-    right: 10% !important;
-    height: 44% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.32) 0%,
-      rgba(255, 255, 255, 0) 100%
-    ) !important;
-    pointer-events: none !important;
+    border: 1px solid #065f46 !important;
+    box-shadow: none !important;
   }
 
   /* Label teks di bawah ikon */
@@ -2822,12 +2673,7 @@ body {
 
 <style id="nsa-preview-liquid-glass-ui">
   #modal-preview-karyawan {
-    background:
-      radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.24), transparent 42%),
-      radial-gradient(circle at 82% 88%, rgba(236, 72, 153, 0.14), transparent 45%),
-      rgba(2, 6, 23, 0.86);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-    backdrop-filter: blur(28px) saturate(165%);
+    background: #ffffff;
   }
 
   .nsa-lg-pill {
@@ -2854,21 +2700,14 @@ body {
   }
 
   .nsa-lg-panel-right {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(241, 245, 249, 0.82));
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-    backdrop-filter: blur(22px) saturate(155%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    background: #ffffff;
+    box-shadow: none;
   }
 
   .nsa-lg-card-slot {
-    background: rgba(255, 255, 255, 0.72);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      0 14px 32px -14px rgba(15, 23, 42, 0.22);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: none;
   }
 
   .nsa-lg-cta {
@@ -2910,6 +2749,12 @@ body {
       display: none !important;
     }
   }
+  
+  #modal-preview-karyawan .nsa-preview-shell {
+  transition-property: transform, opacity !important;
+  transition-duration: 300ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
 </style>
 
 <style id="nsa-preview-desktop-card-scroll-fix">
@@ -2941,20 +2786,216 @@ body {
     }
   }
 </style>
+
+<script id="nsa-shell-slide-up-patch">
+(() => {
+  function playShellSlideUp() {
+    const modal = document.getElementById('modal-preview-karyawan');
+    const shell = modal && modal.querySelector('.nsa-preview-shell');
+    if (!shell || typeof shell.animate !== 'function') return null;
+
+    if (shell._nsaAnim) {
+      try { shell._nsaAnim.cancel(); } catch (_) {}
+    }
+
+    const anim = shell.animate(
+      [
+        { transform: 'translate3d(0, 100%, 0)', opacity: 0.25 },
+        { transform: 'translate3d(0, -1.5%, 0)', opacity: 1, offset: 0.75 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+      ],
+      {
+        duration: 420,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'none'
+      }
+    );
+
+    shell._nsaAnim = anim;
+    return anim;
+  }
+
+  window.nsaPlayModalSlideUp = playShellSlideUp;
+
+  const modal = document.getElementById('modal-preview-karyawan');
+  if (!modal) return;
+
+  let lastHidden = modal.classList.contains('hidden');
+  new MutationObserver(() => {
+    const nowHidden = modal.classList.contains('hidden');
+    if (lastHidden && !nowHidden) {
+      requestAnimationFrame(() => requestAnimationFrame(playShellSlideUp));
+    }
+    lastHidden = nowHidden;
+  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[onclick*="PreviewKaryawan"], [onclick*="previewKaryawan"], [data-preview-karyawan]')) {
+      [40, 140].forEach((ms) => setTimeout(() => {
+        const shell = modal.querySelector('.nsa-preview-shell');
+        if (!modal.classList.contains('hidden') && shell && !shell.getAnimations().length) {
+          playShellSlideUp();
+        }
+      }, ms));
+    }
+  }, true);
+})();
+</script>
+<style id="patch-modal-pilih-karyawan-lite">
+  /* 1. Matikan blur berat di overlay & body modal */
+  #modal-pilih-karyawan {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(15, 23, 42, 0.72) !important;
+    transition-property: opacity !important;
+    transition-duration: 0.18s !important;
+    transition-timing-function: ease-out !important;
+  }
+
+  #modal-pilih-karyawan > div {
+    transition-property: transform, opacity !important;
+    transition-duration: 0.2s !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform;
+  }
+
+  #modal-pilih-karyawan .overflow-y-auto {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #f0fdf4 !important;
+  }
+
+  /* 2. Ringankan 5 kartu profil (tanpa blur-2xl, kilau kaca, & shadow inset berlapis) */
+  #modal-pilih-karyawan button[onclick^="bukaPreviewKaryawan"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    border: 1px solid #d1fae5 !important;
+    box-shadow: 0 2px 8px rgba(6, 78, 59, 0.08) !important;
+    transition-property: transform, border-color !important;
+    transition-duration: 0.15s !important;
+  }
+
+  /* Sembunyikan lapisan kilau kaca atas */
+  #modal-pilih-karyawan button[onclick^="bukaPreviewKaryawan"] > span[aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* Ringankan foto & teks */
+  #modal-pilih-karyawan img {
+    box-shadow: none !important;
+    transition-property: transform !important;
+    transition-duration: 0.15s !important;
+  }
+
+  #modal-pilih-karyawan button[onclick^="bukaPreviewKaryawan"] > span:last-child {
+    filter: none !important;
+    text-shadow: none !important;
+  }
+
+  /* 3. Hentikan transition berat di badge centang */
+  #modal-pilih-karyawan button[onclick^="bukaPreviewKaryawan"] .rounded-full.bg-gradient-to-b {
+    background: #047857 !important;
+    box-shadow: none !important;
+  }
+</style>
+
+<style id="patch-modal-preview-karyawan-lite">
+  /* Wrapper luar: hindari transition-all & backdrop-filter berlapis */
+  #modal-preview-karyawan {
+    transition-property: opacity !important;
+    transition-duration: 0.16s !important;
+    transition-timing-function: ease-out !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    contain: layout style;
+  }
+
+  /* Shell slide-up + fade: ringan & stabil */
+  #modal-preview-karyawan .nsa-preview-shell {
+    transition-property: transform, opacity !important;
+    transition-duration: 0.22s !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform, opacity;
+  }
+
+  /* Kurangi beban glass & shadow di dalam modal saat transisi */
+  #modal-preview-karyawan .nsa-lg-panel-right,
+  #modal-preview-karyawan .nsa-lg-pill,
+  #modal-preview-karyawan .nsa-lg-cta,
+  #modal-preview-karyawan .nsa-lg-nav-btn,
+  #modal-preview-karyawan .nsa-lg-card-slot {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  #modal-preview-karyawan .nsa-preview-right-col {
+    box-shadow: 0 -8px 20px rgba(2, 6, 23, 0.18) !important;
+  }
+
+  #modal-preview-karyawan .nsa-lg-nav-btn,
+  #modal-preview-karyawan .nsa-lg-cta {
+    transition-property: transform, opacity, background-color !important;
+    transition-duration: 0.14s !important;
+  }
+
+  /* Cegah foto memicu decode/zoom berat saat baru muncul */
+  #prev-foto-karyawan {
+    transition-duration: 0.25s !important;
+  }
+</style>
+
+<style id="patch-dynamic-island-stok-lite">
+  /* Matikan blur & shadow berlapis pada Dynamic Island agar tidak repaint berat */
+  #dynamic-island-stok.ios-liquid-glass-emerald,
+  #dynamic-island-stok .ios-notif-icon-box,
+  #dynamic-island-stok .ios-glass-scrollbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 8px 20px rgba(6, 78, 59, 0.24) !important;
+    contain: layout style;
+  }
+
+  #dynamic-island-stok.ios-liquid-glass-emerald {
+    background: rgba(4, 120, 87, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    will-change: transform;
+  }
+
+  #dynamic-island-stok .ios-notif-icon-box {
+    background: rgba(6, 78, 59, 0.92) !important;
+    box-shadow: none !important;
+  }
+
+  /* Hindari drop-shadow & transition-all di elemen anak */
+  #dynamic-island-stok [class*="drop-shadow"],
+  #dynamic-island-stok [class*="shadow-"] {
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  #dynamic-island-stok button,
+  #dynamic-island-stok #island-collapsed-view {
+    transition-property: opacity, transform, background-color !important;
+    transition-duration: 0.16s !important;
+  }
+
+  #dynamic-island-stok #island-ticker-container {
+    transition-property: transform !important;
+    transition-duration: 0.3s !important;
+    will-change: transform;
+  }
+
+  #dynamic-island-stok .island-expand-wrapper {
+    will-change: grid-template-rows, opacity;
+  }
+</style>
+
+
 </head>
 <body>
 
-<!-- Hamburan Dekorasi Background -->
-<div class="nsa-bg-decorations">
-    <i class="fas fa-cloud decor-icon icon-pos-1"></i>
-    <i class="fas fa-database decor-icon icon-pos-2"></i>
-    <i class="fas fa-folder-open decor-icon icon-pos-3"></i>
-    <i class="fas fa-network-wired decor-icon icon-pos-4"></i>
-    <i class="fas fa-file-invoice decor-icon icon-pos-5"></i>
-    <i class="fas fa-capsules decor-icon icon-pos-6"></i>
-    <i class="fas fa-prescription-bottle-alt decor-icon icon-pos-7"></i>
-    <i class="fas fa-copy decor-icon icon-pos-8"></i>
-</div>
+
 
 <!-- Container Split-Screen Utama -->
 <div class="nsa-portal-wrapper">
@@ -2981,14 +3022,16 @@ body {
 <!-- PANEL BOTTOM SHEET (PUTIH) SWIPE UP TO UNLOCK -->
     <div class="nsa-right-panel" id="nsaRightPanel">
         
-<!-- TOMBOL TRIGGER LANGSUNG BUKA / TUTUP PANEL -->
-<div class="nsa-panel-toggle-wrap" style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 0 6px; flex-shrink:0; position:relative; z-index:40;">
+<!-- PEMBATAS TRANSPARAN (TOMBOL TRIGGER DI-HIDE, GAP DIPERKECIL) -->
+<div class="nsa-panel-toggle-wrap" aria-hidden="true" style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 0 4px; flex-shrink:0; position:relative; z-index:40; pointer-events:none;">
     <button type="button"
             id="nsaBtnPanelToggle"
+            tabindex="-1"
+            aria-hidden="true"
             aria-expanded="false"
             aria-controls="nsaRightPanel"
-            style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:140px; min-height:42px; padding:6px 18px; border:0; border-radius:999px; background:rgba(4,120,87,0.10); color:#047857; font-family:inherit; font-size:11px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; position:relative; z-index:41;">
-        <span style="width:36px; height:4px; border-radius:99px; background:rgba(4,120,87,0.35); pointer-events:none;"></span>
+            style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0; min-width:140px; min-height:20px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:transparent; font-family:inherit; font-size:11px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; cursor:default; opacity:0; visibility:hidden; pointer-events:none; -webkit-tap-highlight-color:transparent; position:relative; z-index:41;">
+        <span style="width:36px; height:4px; border-radius:99px; background:transparent; pointer-events:none;"></span>
         <span id="nsaBtnPanelToggleText" style="pointer-events:none;">BUKA MENU</span>
     </button>
 </div>
@@ -3122,7 +3165,7 @@ body {
                 </div>
 
                 <!-- 4 TOMBOL DOCK iOS (LEBAR SERAGAM DENGAN CARD & NAV) -->
-                <div role="group" aria-label="Pintasan Cepat" style="width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; padding: 12px 10px; border-radius: 28px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 8px 20px rgba(15,23,42,0.12); align-items: center;">
+                <div role="group" aria-label="Pintasan Cepat" style="width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; padding: 10px 8px; border-radius: 24px; background: transparent; border: 1px solid rgba(4, 120, 87, 0.16); box-shadow: none; align-items: center;">
 
                     <button type="button"
                             onclick="bukaModalBelanjaBarang()"
@@ -3167,6 +3210,9 @@ body {
                     </a>
 
                 </div>
+				
+				
+				
 
             </div>
         </div>
@@ -7829,7 +7875,7 @@ function setExpandIsland(expand) {
 
 
 <!-- MODAL PREVIEW PROFIL KARYAWAN (LIQUID GLASS IOS - MOBILE STACK & DESKTOP/LANDSCAPE SPLIT) -->
-<div id="modal-preview-karyawan" class="fixed inset-0 z-[31000] hidden opacity-0 pointer-events-none transition-all duration-300 overflow-y-auto">
+<div id="modal-preview-karyawan" class="fixed inset-0 z-[31000] hidden opacity-0 pointer-events-none transition-opacity duration-200 overflow-y-auto">
 
     <!-- Tombol Kembali & Tutup Melayang (Kiri & Kanan Atas) -->
     <div class="fixed top-4 inset-x-4 z-50 flex items-center justify-between pointer-events-none">
@@ -7842,9 +7888,10 @@ function setExpandIsland(expand) {
         </button>
     </div>
 
-    <!-- Layout Utama -->
-    <div class="nsa-preview-shell w-full min-h-full flex flex-col">
 
+    <!-- Layout Utama -->
+<!-- Layout Utama -->
+<div class="nsa-preview-shell w-full min-h-full flex flex-col transform translate-y-full opacity-0 transition-[transform,opacity] duration-300 ease-out">
         <!-- BAGIAN 1: FOTO PROFIL (+ OVERLAY LIQUID GLASS DESKTOP/LANDSCAPE) -->
         <div class="nsa-preview-photo-col relative w-full h-[42vh] min-h-[300px] shrink-0 overflow-hidden bg-emerald-950">
             <img id="prev-foto-karyawan" src="" alt="Foto Karyawan" class="w-full h-full object-cover object-top transition-transform duration-700">
@@ -7938,6 +7985,7 @@ function setExpandIsland(expand) {
         </div>
     </div>
 </div>
+
 
 
 
@@ -8302,7 +8350,7 @@ function setExpandIsland(expand) {
             </div>
 
             <!-- TICKER BERGULIR (OTOMATIS SEMBUNYI SAAT EXPAND) -->
-            <div id="island-collapsed-view" class="relative w-full h-[28px] overflow-hidden transition-all duration-300">
+            <div id="island-collapsed-view" class="relative w-full h-[28px] overflow-hidden transition-opacity duration-200">
                 <div id="island-ticker-container" class="absolute w-full transition-transform duration-500 ease-in-out top-0 left-0">
                     <span class="block text-white/80 italic text-xs leading-[28px] truncate">Memuat data barang...</span>
                 </div>
@@ -9795,6 +9843,9 @@ document.addEventListener('click', function (e) {
 </script>
 
 
+
+
+
 <script>
 (function() {
     // 1. Endpoint API Google Apps Script (sesuai kode asli)
@@ -10155,46 +10206,90 @@ function terapkanSkalaClone(clone, slot) {
         }
     }
 
-// 4. Buka Modal Preview
-    window.bukaPreviewKaryawan = function(namaPanggilan) {
-        const data = DATA_PREVIEW_KARYAWAN[namaPanggilan];
-        if (!data) return;
-        karyawanAktifPreview = { key: namaPanggilan, ...data };
 
-        if (typeof window.tutupModalPilihKaryawan === 'function') {
-            window.tutupModalPilihKaryawan();
-        }
+// 4. Buka Modal Preview (dengan animasi menyembul dari bawah)
+// 4. Buka Modal Preview (slide-up + fade singkat)
+window.bukaPreviewKaryawan = function(namaPanggilan) {
+    const data = DATA_PREVIEW_KARYAWAN[namaPanggilan];
+    if (!data) return;
+    karyawanAktifPreview = { key: namaPanggilan, ...data };
 
-        const elFoto = document.getElementById('prev-foto-karyawan');
-        elFoto.src = data.foto;
-        elFoto.alt = data.namaLengkap;
+    if (typeof window.tutupModalPilihKaryawan === 'function') {
+        window.tutupModalPilihKaryawan();
+    }
 
-        document.getElementById('prev-nama-mobile').textContent = data.namaLengkap;
-        document.getElementById('prev-nama-desktop').textContent = data.namaLengkap;
-        document.getElementById('prev-unit-chip-mobile').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
-        document.getElementById('prev-unit-chip-desktop').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
-        document.getElementById('prev-tgl-awal-mobile').textContent = data.tglAwal;
-        document.getElementById('prev-tgl-gajian-mobile').textContent = data.tglGajian;
-        document.getElementById('prev-tgl-awal-desktop').textContent = data.tglAwal;
-        document.getElementById('prev-tgl-gajian-desktop').textContent = data.tglGajian;
+    const elFoto = document.getElementById('prev-foto-karyawan');
+    elFoto.src = data.foto;
+    elFoto.alt = data.namaLengkap;
 
-        const badge = document.getElementById('prev-badge-unit-card');
-        if (data.unitKey === 'apotek') {
-            badge.textContent = 'Apotek Nurjaya';
-            badge.className = 'text-[10px] font-bold px-3 py-0.5 rounded-full text-white border border-white/30 bg-pink-600/85 shadow-sm';
-        } else {
-            badge.textContent = 'Nurjaya Abadi';
-            badge.className = 'nsa-lg-pill text-[10px] font-bold px-3 py-0.5 rounded-full';
-        }
+    document.getElementById('prev-nama-mobile').textContent = data.namaLengkap;
+    document.getElementById('prev-nama-desktop').textContent = data.namaLengkap;
+    document.getElementById('prev-unit-chip-mobile').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
+    document.getElementById('prev-unit-chip-desktop').innerHTML = `<i class="fa-solid fa-building text-white"></i> <span>Unit Bekerja : ${data.unitLabel}</span>`;
+    document.getElementById('prev-tgl-awal-mobile').textContent = data.tglAwal;
+    document.getElementById('prev-tgl-gajian-mobile').textContent = data.tglGajian;
+    document.getElementById('prev-tgl-awal-desktop').textContent = data.tglAwal;
+    document.getElementById('prev-tgl-gajian-desktop').textContent = data.tglGajian;
 
-        const modal = document.getElementById('modal-preview-karyawan');
-        modal.classList.remove('hidden');
+    const badge = document.getElementById('prev-badge-unit-card');
+    if (data.unitKey === 'apotek') {
+        badge.textContent = 'Apotek Nurjaya';
+        badge.className = 'text-[10px] font-bold px-3 py-0.5 rounded-full text-white border border-white/30 bg-pink-600/85 shadow-sm';
+    } else {
+        badge.textContent = 'Nurjaya Abadi';
+        badge.className = 'nsa-lg-pill text-[10px] font-bold px-3 py-0.5 rounded-full';
+    }
+
+    const modal = document.getElementById('modal-preview-karyawan');
+    const shell = modal.querySelector('.nsa-preview-shell');
+
+    modal.classList.remove('hidden');
+    if (shell) shell.classList.add('translate-y-full', 'opacity-0');
+
+    void modal.offsetWidth;
+
+    requestAnimationFrame(() => {
         requestAnimationFrame(() => {
             modal.classList.remove('opacity-0', 'pointer-events-none');
+            if (shell) shell.classList.remove('translate-y-full', 'opacity-0');
             renderPreviewKartuPresensi(karyawanAktifPreview);
         });
-    };
+    });
+};
 
+// 6. Tutup Modal Preview (slide-down + fade-out singkat)
+window.tutupPreviewKaryawan = function(kembaliKeList = false) {
+    tokenFetchAktif++;
+    const modal = document.getElementById('modal-preview-karyawan');
+    const shell = modal.querySelector('.nsa-preview-shell');
+
+    modal.classList.add('opacity-0', 'pointer-events-none');
+    if (shell) shell.classList.add('translate-y-full', 'opacity-0');
+
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        if (kembaliKeList && typeof window.bukaModalPilihKaryawan === 'function') {
+            window.bukaModalPilihKaryawan();
+        }
+    }, 300);
+};
+
+// 6. Tutup Modal Preview (dengan animasi turun kembali ke bawah)
+window.tutupPreviewKaryawan = function(kembaliKeList = false) {
+    tokenFetchAktif++;
+    const modal = document.getElementById('modal-preview-karyawan');
+    const shell = modal.querySelector('.nsa-preview-shell');
+
+    modal.classList.add('opacity-0', 'pointer-events-none');
+    if (shell) shell.classList.add('translate-y-full');
+
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        if (kembaliKeList && typeof window.bukaModalPilihKaryawan === 'function') {
+            window.bukaModalPilihKaryawan();
+        }
+    }, 300); // sesuaikan dengan duration-300
+};
     // 5. Tombol "Isi Presensi" -> Lanjut ke modal isian presensi asli
     window.lanjutKeFormPresensi = function() {
         if (!karyawanAktifPreview) return;
@@ -10203,19 +10298,6 @@ function terapkanSkalaClone(clone, slot) {
         if (typeof window.pilihKaryawanPresensi === 'function') {
             window.pilihKaryawanPresensi(key, unitKey);
         }
-    };
-
-    // 6. Tutup Modal Preview
-    window.tutupPreviewKaryawan = function(kembaliKeList = false) {
-        tokenFetchAktif++;
-        const modal = document.getElementById('modal-preview-karyawan');
-        modal.classList.add('opacity-0', 'pointer-events-none');
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            if (kembaliKeList && typeof window.bukaModalPilihKaryawan === 'function') {
-                window.bukaModalPilihKaryawan();
-            }
-        }, 250);
     };
 
     // Auto-resize skala kartu jika ukuran layar berubah
@@ -10271,5 +10353,79 @@ function terapkanSkalaClone(clone, slot) {
   obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+
+<script id="nsa-modal-slide-up-force-js">
+(() => {
+  const modal = document.getElementById('modal-preview-karyawan');
+  if (!modal) return;
+
+  function runSlideUp() {
+    clearTimeout(modal._nsaSlideTimer);
+    modal.classList.remove('hidden', 'opacity-0', 'pointer-events-none', 'nsa-force-slide-up');
+    void modal.offsetWidth;
+    modal.classList.add('nsa-force-slide-up');
+
+    modal._nsaSlideTimer = setTimeout(() => {
+      modal.classList.remove('nsa-force-slide-up');
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+    }, 420);
+  }
+
+  window.nsaSlideUpModal = runSlideUp;
+
+  // Hook fungsi pembuka jika ada
+  ['bukaPreviewKaryawan', 'openPreviewKaryawan', 'previewKaryawan'].forEach((fnName) => {
+    const fn = window[fnName];
+    if (typeof fn === 'function' && !fn._nsaSlideWrapped) {
+      const wrapped = function (...args) {
+        const out = fn.apply(this, args);
+        requestAnimationFrame(() => requestAnimationFrame(runSlideUp));
+        return out;
+      };
+      wrapped._nsaSlideWrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  // Fallback jika modal dibuka lewat event klik elemen yang memicu preview
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[onclick*="PreviewKaryawan"], [data-preview-karyawan]');
+    if (!trigger) return;
+    setTimeout(() => {
+      const cs = getComputedStyle(modal);
+      if (cs.display !== 'none' && !modal.classList.contains('nsa-force-slide-up')) {
+        runSlideUp();
+      }
+    }, 40);
+  }, true);
+})();
+</script>
+
+<script>
+(() => {
+  const modal = document.getElementById('modal-pilih-karyawan');
+  if (!modal) return;
+  modal.querySelectorAll('img').forEach((img) => {
+    img.decoding = 'async';
+    img.loading = 'eager';
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const modal = document.getElementById('modal-preview-karyawan');
+  if (!modal) return;
+
+  const foto = modal.querySelector('#prev-foto-karyawan');
+  if (foto) {
+    foto.decoding = 'async';
+  }
+})();
+</script>
+
+
+</body>
 </body>
 </html>
