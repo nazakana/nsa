@@ -742,6 +742,21 @@ html.dark-mode-active #greeting-icon-container {
     });
   })();
 </script>
+
+<style>
+@keyframes nsaFadeBlink {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50%      { opacity: 0.35; transform: translateY(-1px); }
+}
+.nsa-btn-blink {
+  animation: nsaFadeBlink 0.9s ease-in-out infinite;
+}
+.nsa-btn-blink:hover {
+  animation-play-state: paused;
+  opacity: 1;
+}
+</style>
+
 </head>
 
 
@@ -2333,7 +2348,19 @@ function closePdfModal() {
         </div>
     </div>
 
-    <h4 class="text-[11px] font-black text-emerald-900 uppercase tracking-widest mt-2 px-1">Rincian Hari Kerja:</h4>
+
+
+<!-- HEADER RINCIAN + TOMBOL TRIGGER RIWAYAT (TIDAK MENGGANGGU FORM) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-1">
+        <h4 class="text-[11px] font-black text-emerald-900 uppercase tracking-widest">Rincian Hari Kerja:</h4>
+        <button type="button"
+                id="btn-cek-riwayat-penggajian"
+                onclick="bukaModalRiwayatPenggajian()"
+                class="nsa-btn-blink inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 border border-amber-500/60 text-[10px] font-black uppercase tracking-wider shadow-sm cursor-pointer">
+            <i class="fa-solid fa-clock-rotate-left text-[11px]"></i>
+            <span>Cek Riwayat Penggajian</span>
+        </button>
+    </div>
 
     <!-- CARD 1: JADWAL 2 KARYAWAN -->
     <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3">
@@ -5498,29 +5525,7 @@ function pemicuTombolSinkronasi() {
 
 
 
-<!-- POPUP REMINDER IZIN NOTIFIKASI (MODAL TENGAH) -->
-<div id="popupReminder" class="fixed inset-0 z-[100] flex items-center justify-center px-6 hidden">
-    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
-    
-    <div class="relative bg-white w-full max-w-sm p-8 rounded-[32px] shadow-2xl text-center transform transition-all animate-pop-in">
-        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-3xl flex items-center justify-center mx-auto mb-6 rotate-12">
-            <i class="fas fa-bell fa-2xl animate-bounce"></i>
-        </div>
-        
-        <h2 class="text-xl font-extrabold text-gray-900 mb-2">Notifikasi Wajib Aktif!</h2>
-        <p class="text-sm text-gray-500 leading-relaxed mb-8">
-            Fitur <span class="font-bold text-green-700">Realtime NSA</span> memerlukan izin notifikasi untuk mendapatkan info operasional.<br>
-            Silakan klik tombol di bawah untuk mengaktifkan sistem pengingat.
-        </p>
 
-        <button onclick="eksekusiMintaIzinNotif(event)" 
-    class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl shadow-lg shadow-emerald-200 transition-all active:scale-95 flex items-center justify-center gap-2">
-    <i class="fas fa-check-circle"></i> Izinkan Sekarang
-</button>
-        
-        <p class="text-[10px] text-green-600/70 mt-4 uppercase tracking-widest font-bold">SISTEM PENGINGAT OTOMATIS NURJAYA ABADI</p>
-    </div>
-</div>
 
 <script>
 // GANTIKAN fungsi cekIzinNotifikasi lama dengan ini
@@ -9848,6 +9853,107 @@ function tampilkanStatusGantiPinFK(pesan, tipe) {
         msgStatus.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> ${pesan}`;
     }
 }
+
+const URL_RIWAYAT_PENGGAJIAN = "https://script.google.com/macros/s/AKfycbyaIs8XEx7yTbfn3tmg1uwInOmV3XJr4Y8kcifT2kWtvzJpI8xV98-_ExV6PXs2-1cS4Q/exec";
+let riwayatCacheRows = [];
+let riwayatSelectedRow = null;
+
+window.bukaModalRiwayatPenggajian = function() {
+    const selKaryawan = document.getElementById("gaji-pilih-karyawan");
+    const karyawan = selKaryawan ? selKaryawan.value : "";
+    if (!karyawan) {
+        alert("Pilih nama karyawan terlebih dahulu sebelum mengecek riwayat penggajian.");
+        return;
+    }
+
+    const modal = document.getElementById("modal-riwayat-penggajian");
+    const subtitle = document.getElementById("rw-subtitle-karyawan");
+    const selectPeriode = document.getElementById("rw-select-periode");
+    const statusMsg = document.getElementById("rw-status-msg");
+    const valNormal = document.getElementById("rw-val-normal");
+    const valLembur = document.getElementById("rw-val-lembur");
+
+    riwayatCacheRows = [];
+    riwayatSelectedRow = null;
+    if (subtitle) subtitle.innerText = `Karyawan: ${karyawan}`;
+    if (valNormal) valNormal.innerText = "Rp 0";
+    if (valLembur) valLembur.innerText = "Rp 0";
+    if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Memuat periode...</option>`;
+    if (statusMsg) {
+        statusMsg.className = "text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
+        statusMsg.innerText = "Mengambil data riwayat dari Google Sheets...";
+        statusMsg.classList.remove("hidden");
+    }
+
+    if (modal) {
+        modal.classList.remove("opacity-0", "pointer-events-none");
+        modal.querySelector(".transform")?.classList.remove("scale-95");
+        modal.querySelector(".transform")?.classList.add("scale-100");
+    }
+
+    fetch(`${URL_RIWAYAT_PENGGAJIAN}?action=list&employee=${encodeURIComponent(karyawan)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.ok || !Array.isArray(data.rows) || data.rows.length === 0) {
+                if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Tidak ada data periode</option>`;
+                if (statusMsg) statusMsg.innerText = data.error || "Belum ada riwayat periode untuk karyawan ini.";
+                return;
+            }
+
+            riwayatCacheRows = data.rows;
+            if (statusMsg) statusMsg.classList.add("hidden");
+
+            selectPeriode.innerHTML = `<option value="" disabled selected>-- Pilih Bulan / Periode --</option>`;
+            data.rows.forEach((row, idx) => {
+                selectPeriode.insertAdjacentHTML("beforeend", `<option value="${idx}">${row.periode}</option>`);
+            });
+
+            // Otomatis pilih periode terbaru (baris terakhir)
+            const lastIdx = data.rows.length - 1;
+            selectPeriode.value = String(lastIdx);
+            window.onRiwayatPeriodeChange(lastIdx);
+        })
+        .catch(err => {
+            console.error("Error fetch riwayat penggajian:", err);
+            if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Gagal memuat periode</option>`;
+            if (statusMsg) statusMsg.innerText = "Gagal terhubung ke Web App Riwayat Penggajian.";
+        });
+};
+
+window.tutupModalRiwayatPenggajian = function() {
+    const modal = document.getElementById("modal-riwayat-penggajian");
+    if (!modal) return;
+    modal.classList.add("opacity-0", "pointer-events-none");
+    modal.querySelector(".transform")?.classList.add("scale-95");
+    modal.querySelector(".transform")?.classList.remove("scale-100");
+};
+
+window.onRiwayatPeriodeChange = function(idx) {
+    const row = riwayatCacheRows[Number(idx)];
+    const valNormal = document.getElementById("rw-val-normal");
+    const valLembur = document.getElementById("rw-val-lembur");
+    if (!row) return;
+
+    riwayatSelectedRow = row;
+    if (valNormal) valNormal.innerText = "Rp " + Number(row.normal || 0).toLocaleString("id-ID");
+    if (valLembur) valLembur.innerText = "Rp " + Number(row.lembur || 0).toLocaleString("id-ID");
+};
+
+window.terapkanRiwayatKeFormOwner = function() {
+    if (!riwayatSelectedRow) return;
+    const inRate2 = document.getElementById("sg-in-rate-jadwal2");
+    const inRate1 = document.getElementById("sg-in-rate-jadwal1");
+
+    if (inRate2) {
+        inRate2.value = Number(riwayatSelectedRow.normal || 0).toLocaleString("id-ID");
+        inRate2.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (inRate1) {
+        inRate1.value = Number(riwayatSelectedRow.lembur || 0).toLocaleString("id-ID");
+        inRate1.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    window.tutupModalRiwayatPenggajian();
+};
 </script>
 
 
@@ -15865,5 +15971,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     </div>
 </div>
+
+<!-- MODAL CEK RIWAYAT PENGGAJIAN (MODE OWNER) -->
+<div id="modal-riwayat-penggajian" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="transform scale-95 transition-transform duration-200 w-full max-w-md bg-white rounded-2xl shadow-2xl border border-emerald-100 overflow-hidden">
+        <div class="px-5 py-4 bg-emerald-900 text-white flex items-center justify-between">
+            <div>
+                <h4 class="text-sm font-black uppercase tracking-wider">Riwayat Penggajian</h4>
+                <p id="rw-subtitle-karyawan" class="text-[11px] text-emerald-200 font-semibold">Pilih karyawan terlebih dahulu</p>
+            </div>
+            <button type="button" onclick="tutupModalRiwayatPenggajian()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-5 flex flex-col gap-4">
+            <div>
+                <label for="rw-select-periode" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">
+                    Pilih Periode Bulan:
+                </label>
+                <select id="rw-select-periode" onchange="onRiwayatPeriodeChange(this.value)" class="w-full bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs px-3 py-2.5 rounded-xl focus:border-emerald-600 focus:outline-none">
+                    <option value="" disabled selected>-- Memuat periode... --</option>
+                </select>
+            </div>
+
+            <div id="rw-status-msg" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200"></div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span class="block text-[10px] font-black text-emerald-700 uppercase">Shift Normal</span>
+                    <span id="rw-val-normal" class="block text-sm font-black text-slate-900 mt-1">Rp 0</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <span class="block text-[10px] font-black text-amber-800 uppercase">Shift Lembur</span>
+                    <span id="rw-val-lembur" class="block text-sm font-black text-slate-900 mt-1">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="tutupModalRiwayatPenggajian()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+                    Tutup
+                </button>
+                <button type="button" id="rw-btn-terapkan-rate" onclick="terapkanRiwayatKeFormOwner()" class="px-4 py-2 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer">
+                    Gunakan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 </body>
 </html>
