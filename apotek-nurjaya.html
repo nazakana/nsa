@@ -20,6 +20,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 	<!-- Library Panzoom JS via CDN -->
 	<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@3.4.5/dist/dom-to-image-more.min.js"></script>
 	
 <!-- Import Font Digital 7-Segment Realistis -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap">
@@ -717,6 +718,286 @@ html.dark-mode-active #greeting-icon-container {
     });
   })();
 </script>
+
+<style>
+  /* ================= STAGE AUTO-FIT (ANTI-KOLAPS MOBILE & DESKTOP) ================= */
+  .nk-preview-stage {
+    width: 100% !important;
+    min-height: 220px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+  }
+
+  .nk-scale-sizer {
+    position: relative !important;
+    flex-shrink: 0 !important;
+    min-width: 120px !important;
+    min-height: 160px !important;
+  }
+
+  .sheet-scale-wrap {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform-origin: top left !important;
+    will-change: transform;
+  }
+
+  /* ================= NOTA 10.75cm x 16.5cm (PATEN 10 BARIS) ================= */
+  .sheet-nota,
+  #sheet-nota-render.sheet-nota {
+    width: 10.75cm !important;
+    min-width: 10.75cm !important;
+    height: 16.5cm !important;
+    min-height: 16.5cm !important;
+    background: #ffffff;
+    color: #111827;
+    padding: 0.42cm 0.45cm;
+    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .nota-top-grid {
+    display: grid;
+    grid-template-columns: 4.55cm 1fr;
+    gap: 0.28cm;
+    align-items: stretch;
+  }
+
+  .nota-box-round {
+    border: 2.2px solid #111827;
+    border-radius: 16px;
+    padding: 0.22cm 0.28cm;
+    box-sizing: border-box;
+  }
+
+  .nota-kop-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .nota-kop-brand img {
+    height: 1.05cm;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .nota-kop-addr-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.12cm;
+    font-size: 6.4pt;
+    line-height: 1.18;
+    margin-top: 0.08cm;
+  }
+
+  .nota-kop-addr-row img.qr {
+    width: 0.95cm;
+    height: 0.95cm;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .nota-kop-apoteker {
+    font-size: 6.1pt;
+    line-height: 1.2;
+    text-align: center;
+    font-weight: 700;
+    margin-top: 0.06cm;
+  }
+
+  .nota-no-line {
+    font-size: 8.6pt;
+    font-weight: 700;
+    margin: 0.2cm 0 0.14cm 0.08cm;
+  }
+
+  .nota-table-frame {
+    border: 2.2px solid #111827;
+    border-radius: 18px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nota-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .nota-table th,
+  .nota-table td {
+    border-right: 1.2px solid #111827;
+    border-bottom: 1.2px solid #111827;
+    padding: 0.05cm 0.12cm;
+    font-size: 7.4pt;
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nota-table th:last-child,
+  .nota-table td:last-child {
+    border-right: none;
+  }
+
+  .nota-table th {
+    font-size: 7.3pt;
+    font-weight: 700;
+    line-height: 1.12;
+    text-align: center;
+    height: 0.92cm;
+    white-space: normal;
+  }
+
+  .nota-table tbody tr {
+    height: 0.64cm; /* 10 baris x 0.64cm = 6.4cm konsisten */
+  }
+
+  .nota-total-row td {
+    border-bottom: none;
+    font-weight: 800;
+    font-size: 8.4pt;
+    height: 0.72cm;
+  }
+
+  .nota-total-label-box {
+    display: inline-block;
+    border: 1.8px solid #111827;
+    padding: 0.04cm 0.35cm;
+    margin-right: 0.25cm;
+  }
+
+  .nota-bottom {
+    margin-top: 0.22cm;
+  }
+
+  .nota-warning-box {
+    border: 1.6px solid #111827;
+    font-size: 5.7pt;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    padding: 0.09cm 0.14cm;
+    width: 5.3cm;
+    margin-bottom: 0.22cm;
+  }
+
+  .nota-sign-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    font-size: 8.4pt;
+  }
+
+  .nota-sign-paren {
+    margin-top: 1.15cm;
+    font-size: 7.6pt;
+    letter-spacing: 0.4px;
+  }
+
+  /* ================= KUITANSI 17cm x 7.5cm ================= */
+  .sheet-kuitansi,
+  #sheet-kuitansi-render.sheet-kuitansi {
+    position: relative;
+    width: 17cm !important;
+    min-width: 17cm !important;
+    height: 7.5cm !important;
+    min-height: 7.5cm !important;
+    display: block !important;
+    background: #ffffff url('assets/kuitansi_background.webp') 0 0 / 100% 100% no-repeat;
+    color: #111827;
+    font-family: "Times New Roman", Georgia, serif;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .kui-abs {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .kui-line-single {
+    flex: 1;
+    border-bottom: 1.2px solid #111827;
+    padding: 0 0.12cm 0.03cm;
+    min-height: 0.52cm;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kui-terbilang-box {
+    flex: 1;
+    min-height: 1.05cm;
+    padding: 0.08cm 0.25cm;
+    font-size: 9.6pt;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.28;
+    border-top: 1px solid #9ca3af;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(226, 232, 240, 0.38) 0px,
+      rgba(226, 232, 240, 0.38) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    clip-path: polygon(2.5% 0%, 100% 0%, 97.5% 100%, 0% 100%);
+  }
+
+  .kui-rp-box {
+    min-width: 4.9cm;
+    padding: 0.14cm 0.32cm;
+    font-size: 12pt;
+    font-weight: 800;
+    border-top: 2.5px solid #2563a8;
+    border-bottom: 2.5px solid #2563a8;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(203, 213, 225, 0.55) 0px,
+      rgba(203, 213, 225, 0.55) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    clip-path: polygon(4% 0%, 100% 0%, 96% 100%, 0% 100%);
+  }
+
+  /* ================= PRINT PRESISI ================= */
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
+    #nk-print-area,
+    #nk-print-area * {
+      visibility: visible !important;
+    }
+    #nk-print-area {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    @page {
+      margin: 4mm;
+    }
+  }
+</style>
+
 </head>
 
 
@@ -1328,6 +1609,19 @@ document.addEventListener('keydown', function(e) {
                 Pengaturan<br>Lainnya
             </span>
         </button>
+		
+		<!-- 5. BUAT NOTA & KUITANSI -->
+<button type="button"
+        id="btn-buka-nota-kuitansi"
+        onclick="bukaModalNotaKuitansi();"
+        class="group flex flex-col items-center justify-center text-center p-2 sm:p-3 rounded-[20px] bg-white border border-slate-100 hover:border-pink-300 shadow-sm hover:shadow-md transition-all duration-200 active:scale-95">
+    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-pink-600 to-rose-500 text-white flex items-center justify-center text-base sm:text-lg shadow-md shadow-pink-500/25 group-hover:scale-110 transition-transform duration-200 mb-1.5">
+        <i class="fas fa-receipt"></i>
+    </div>
+    <span class="text-[9.5px] sm:text-xs font-black text-slate-700 group-hover:text-pink-600 tracking-tight leading-tight transition-colors">
+        Buat Nota<br>&amp; Kuitansi
+    </span>
+</button>
 
     </div>
 </div>
@@ -13478,5 +13772,867 @@ if (document.readyState === 'complete') {
 
 </div>
 
+<!-- ================= MODAL FULL: BUAT NOTA & KUITANSI ================= -->
+<div id="modal-nota-kuitansi" class="fixed inset-0 z-[99999] hidden flex flex-col bg-slate-900/70 backdrop-blur-sm">
+    <div class="w-full h-full bg-slate-50 flex flex-col overflow-hidden">
+
+        <!-- HEADER LOCKED + TAB SWITCH (TANPA DROPDOWN) -->
+        <div class="bg-gradient-to-r from-pink-600 to-pink-500 px-4 sm:px-6 py-3.5 text-white flex flex-wrap items-center justify-between gap-3 shadow-md flex-shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-receipt text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold tracking-tight">Buat Nota &amp; Kuitansi</h2>
+                    <p class="text-[10px] opacity-85 uppercase tracking-wider font-semibold">Apotek Nurjaya</p>
+                </div>
+            </div>
+
+            <!-- TAB SWITCH: NOTA | KUITANSI -->
+            <div class="inline-flex bg-pink-950/25 p-1 rounded-2xl border border-white/20" role="tablist">
+                <button type="button"
+                        id="tab-mode-nota"
+                        onclick="pilihModeNotaKuitansi('nota')"
+                        class="px-4 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all text-white/85 hover:text-white">
+                    NOTA
+                </button>
+                <button type="button"
+                        id="tab-mode-kuitansi"
+                        onclick="pilihModeNotaKuitansi('kuitansi')"
+                        class="px-4 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all text-white/85 hover:text-white">
+                    KUITANSI
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        id="btn-cetak-nk"
+                        onclick="cetakDokumenAktif()"
+                        class="hidden px-3.5 py-2 bg-white text-pink-600 hover:bg-pink-50 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5">
+                    <i class="fas fa-print"></i>
+                    <span>Unduh</span>
+                </button>
+                <button type="button"
+                        onclick="tutupModalNotaKuitansi()"
+                        class="w-9 h-9 bg-white/15 hover:bg-white/25 active:scale-95 rounded-full flex items-center justify-center transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BODY SCROLLABLE -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+            <!-- EMPTY STATE SAAT BELUM PILIH MODE -->
+            <div id="nk-empty-state" class="h-full min-h-[60vh] flex flex-col items-center justify-center text-center text-slate-400">
+                <div class="w-16 h-16 rounded-3xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl mb-3">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-600">Pilih mode di header terlebih dahulu</p>
+                <p class="text-xs text-slate-400 mt-1">Klik tab <strong>NOTA</strong> atau <strong>KUITANSI</strong> untuk memuat template dan form.</p>
+            </div>
+
+            <!-- ================= MODE NOTA ================= -->
+            <section id="panel-mode-nota" class="hidden max-w-5xl mx-auto space-y-6">
+                <!-- PREVIEW LIVE DI ATAS (AUTO-FIT MOBILE) -->
+                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-pink-600">Live Preview Nota (10,75 × 16,5 cm)</span>
+                        <span class="text-[11px] text-slate-400">Mirroring otomatis dari form</span>
+                    </div>
+                    <div id="preview-nota-stage" class="nk-preview-stage bg-slate-100/80 rounded-2xl p-2 sm:p-4">
+                        <div id="preview-nota-sizer" class="nk-scale-sizer">
+                            <div id="preview-nota-wrapper" class="sheet-scale-wrap">
+                                <div id="sheet-nota-render" class="sheet-nota shadow-lg">
+                                    <div>
+                                        <!-- KOP KIRI & KANAN -->
+                                        <div class="nota-top-grid">
+                                            <div class="nota-box-round" style="font-size:8.2pt;line-height:1.32;">
+                                                <div style="margin-bottom:0.25cm;">
+                                                    Tasikmalaya, <span id="pv-nota-tanggal">-</span>
+                                                </div>
+                                                <div style="font-weight:700;">Kepada Yth. :</div>
+                                                <div id="pv-nota-kepada" style="font-weight:800;text-transform:uppercase;margin-top:0.08cm;">-</div>
+                                            </div>
+
+                                            <div class="nota-box-round nota-kop-right">
+                                                <div class="nota-kop-brand">
+                                                    <img src="assets/apotek_logo.webp" alt="Logo Apotek Nurjaya">
+                                                </div>
+                                                <div class="nota-kop-addr-row">
+                                                    <div>
+                                                        Jl. Bantar Cieunteung No. 145<br>
+                                                        RT 02 RW 07 Kel. Argasari<br>
+                                                        Kec. Cihideung - Tasikmalaya
+                                                    </div>
+                                                    <img src="assets/apotek_address.webp" alt="QR Alamat Apotek" class="qr">
+                                                </div>
+                                                <div class="nota-kop-apoteker">
+                                                    Apoteker : Apt. Siti Nurjanah, S.Farm.<br>
+                                                    SIPA : 440/1609/SIPA/DPMPTSP/IX/2024<br>
+                                                    Telepon. / HP : 0821-2616-2025
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- NOMOR NOTA -->
+                                        <div class="nota-no-line">
+                                            Nota No. : <span id="pv-nota-no">....................</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- TABEL BARANG -->
+                                    <div class="nota-table-frame">
+                                        <table class="nota-table">
+                                            <colgroup>
+                                                <col style="width:39%;">
+                                                <col style="width:20%;">
+                                                <col style="width:19%;">
+                                                <col style="width:22%;">
+                                            </colgroup>
+                                            <thead>
+                                                <tr>
+                                                    <th>Nama Obat /<br>Barang</th>
+                                                    <th>Qty<br>(Sediaan)</th>
+                                                    <th>Harga<br>(Rp.)</th>
+                                                    <th>Jumlah<br>(Rp.)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="pv-nota-items"></tbody>
+                                            <tfoot>
+                                                <tr class="nota-total-row">
+                                                    <td colspan="3" style="text-align:right;border-right:1.2px solid #111827;">
+                                                        <span class="nota-total-label-box">TOTAL</span>
+                                                    </td>
+                                                    <td id="pv-nota-total" style="text-align:right;">0</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+
+                                    <!-- FOOTER & TANDA TANGAN -->
+                                    <div class="nota-bottom">
+                                        <div class="nota-warning-box">
+                                            OBAT YANG SUDAH DIBELI TIDAK DAPAT<br>
+                                            DITUKAR / DIKEMBALIKAN KECUALI JIKA<br>
+                                            ADA KESEPAKATAN DI AWAL !
+                                        </div>
+                                        <div class="nota-sign-grid">
+                                            <div>
+                                                <div>Tanda Terima,</div>
+                                                <div class="nota-sign-paren">( ................................. )</div>
+                                            </div>
+                                            <div>
+                                                <div>Hormat Kami,</div>
+                                                <div class="nota-sign-paren">( ................................. )</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORM NOTA DI BAWAH -->
+                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-6 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-700">Form Input Nota</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Nota</label>
+                            <input type="date" id="nota-tanggal" oninput="syncNotaFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Nota (Opsional)</label>
+                            <input type="text" id="nota-no" placeholder="Contoh: NJ-001" oninput="syncNotaFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kepada Yth.</label>
+                            <input type="text" id="nota-kepada" placeholder="Nama instansi / konsumen" oninput="syncNotaFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Daftar Barang</span>
+                            <button type="button" onclick="tambahItemNota()"
+                                    class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs font-bold flex items-center gap-1.5 hover:brightness-105 active:scale-95 transition-all">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Item</span>
+                            </button>
+                        </div>
+                        <div id="nota-items-container" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= MODE KUITANSI ================= -->
+            <section id="panel-mode-kuitansi" class="hidden max-w-5xl mx-auto space-y-6">
+                <!-- PREVIEW LIVE DI ATAS (AUTO-FIT MOBILE) -->
+                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-pink-600">Live Preview Kuitansi (17 × 7,5 cm)</span>
+                        <span class="text-[11px] text-slate-400">Terbilang otomatis dari nominal</span>
+                    </div>
+                    <div id="preview-kuitansi-stage" class="nk-preview-stage bg-slate-100/80 rounded-2xl p-2 sm:p-4">
+                        <div id="preview-kuitansi-sizer" class="nk-scale-sizer">
+                            <div id="preview-kuitansi-wrapper" class="sheet-scale-wrap">
+                                <div id="sheet-kuitansi-render" class="sheet-kuitansi shadow-lg">
+                                    <!-- Kotak kiri sengaja dibiarkan polos tanpa nomor maupun nominal -->
+
+                                    <!-- No. (jarak aman dari batas atas) -->
+                                    <div class="kui-abs" style="left:4.1cm; top:1.08cm; width:11.6cm; display:flex; align-items:flex-end; gap:0.2cm; font-size:10pt;">
+                                        <span style="white-space:nowrap;">No.</span>
+                                        <span id="pv-kui-no" class="kui-line-single" style="flex:0 0 3.3cm; min-height:0.42cm; font-weight:700;"></span>
+                                    </div>
+
+                                    <!-- Telah terima dari -->
+                                    <div class="kui-abs" style="left:4.1cm; top:1.66cm; width:11.6cm; display:flex; align-items:flex-end; gap:0.25cm; font-size:10pt;">
+                                        <span style="width:3.2cm; flex-shrink:0; white-space:nowrap;">Telah terima dari</span>
+                                        <span id="pv-kui-dari" class="kui-line-single" style="min-height:0.42cm; font-weight:700; font-size:9.5pt;">-</span>
+                                    </div>
+
+                                    <!-- Uang sejumlah -->
+                                    <div class="kui-abs" style="left:4.1cm; top:2.22cm; width:11.6cm; display:flex; align-items:flex-start; gap:0.25cm; font-size:10pt;">
+                                        <span style="width:3.2cm; flex-shrink:0; padding-top:0.05cm; white-space:nowrap;">Uang sejumlah</span>
+                                        <div class="kui-terbilang-box" style="min-height:0.82cm; padding:0.05cm 0.22cm; font-size:9pt; line-height:1.18;">
+                                            <span id="pv-kui-terbilang">-</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Untuk pembayaran -->
+                                    <div class="kui-abs" style="left:4.1cm; top:3.26cm; width:11.6cm; display:flex; align-items:flex-end; gap:0.25cm; font-size:10pt;">
+                                        <span style="width:3.2cm; flex-shrink:0; white-space:nowrap;">Untuk pembayaran</span>
+                                        <span id="pv-kui-untuk" class="kui-line-single" style="min-height:0.42cm; font-weight:700; font-size:9.5pt;">-</span>
+                                    </div>
+
+                                    <!-- Tempat bawaan Tasikmalaya + tanggal -->
+                                    <div class="kui-abs" style="left:9.3cm; top:3.96cm; width:6.4cm; text-align:right; font-size:9.7pt; font-weight:700; border-bottom:1.2px solid #111827; padding-bottom:0.03cm;">
+                                        Tasikmalaya, <span id="pv-kui-tanggal">-</span>
+                                    </div>
+
+                                    <!-- Nominal Rp. -->
+                                    <div class="kui-abs" style="left:4.1cm; top:4.86cm; display:flex; align-items:center; gap:0.22cm;">
+                                        <span style="font-size:10.8pt; font-weight:700;">Rp.</span>
+                                        <div class="kui-rp-box" style="min-width:4.9cm; padding:0.1cm 0.3cm; font-size:11.3pt;">
+                                            <span id="pv-kui-nominal">0,-</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ruang meterai + garis tanda tangan -->
+                                    <div class="kui-abs" style="left:10.8cm; top:6.42cm; width:4.6cm; border-bottom:1.5px solid #111827;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORM KUITANSI DI BAWAH -->
+                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-6 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-700">Form Input Kuitansi</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nomor Kuitansi (Opsional)</label>
+                            <input type="text" id="kui-no" placeholder="Boleh dikosongkan" oninput="syncKuitansiFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Kuitansi</label>
+                            <input type="date" id="kui-tanggal" oninput="syncKuitansiFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Telah Terima Dari</label>
+                            <input type="text" id="kui-dari" placeholder="Contoh: SI DOKKES POLRES TASIKMALAYA KOTA" oninput="syncKuitansiFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nominal (Rp)</label>
+                            <input type="number" min="0" step="1" id="kui-nominal" placeholder="Contoh: 1000000" oninput="syncKuitansiFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-pink-700 focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Untuk Pembayaran</label>
+                            <input type="text" id="kui-untuk" placeholder="Keterangan pembayaran" oninput="syncKuitansiFromForm()"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+<script>
+const NK_STORAGE_KEY = 'apotek_nurjaya_nk_cache_v1';
+
+const nkState = {
+  activeMode: null, // null saat awal dibuka
+  nota: {
+    tanggal: '',
+    no: '',
+    kepada: '',
+    items: [] // awal kosong; muncul 1 per klik tombol +
+  },
+  kuitansi: {
+    no: '',
+    tanggal: '',
+    dari: '',
+    untuk: '',
+    nominal: ''
+  }
+};
+
+function loadNkCache() {
+  try {
+    const raw = localStorage.getItem(NK_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed.nota) Object.assign(nkState.nota, parsed.nota);
+    if (parsed.kuitansi) Object.assign(nkState.kuitansi, parsed.kuitansi);
+  } catch (_) {}
+}
+
+function saveNkCache() {
+  try {
+    localStorage.setItem(NK_STORAGE_KEY, JSON.stringify({
+      nota: nkState.nota,
+      kuitansi: nkState.kuitansi
+    }));
+  } catch (_) {}
+}
+
+function bukaModalNotaKuitansi() {
+  loadNkCache();
+  document.getElementById('modal-nota-kuitansi').classList.remove('hidden');
+  attachNkResizeObserver();
+  renderNkModeView();
+  scheduleFitPreviewNotaKuitansi();
+}
+
+function tutupModalNotaKuitansi() {
+  document.getElementById('modal-nota-kuitansi').classList.add('hidden');
+}
+
+function pilihModeNotaKuitansi(mode) {
+  nkState.activeMode = mode;
+  renderNkModeView();
+}
+
+function renderNkModeView() {
+  const mode = nkState.activeMode;
+  const emptyEl = document.getElementById('nk-empty-state');
+  const notaPanel = document.getElementById('panel-mode-nota');
+  const kuiPanel = document.getElementById('panel-mode-kuitansi');
+  const tabNota = document.getElementById('tab-mode-nota');
+  const tabKui = document.getElementById('tab-mode-kuitansi');
+  const btnCetak = document.getElementById('btn-cetak-nk');
+
+  tabNota.className = 'px-4 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all ' +
+    (mode === 'nota' ? 'bg-white text-pink-600 shadow-sm' : 'text-white/85 hover:text-white');
+  tabKui.className = 'px-4 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all ' +
+    (mode === 'kuitansi' ? 'bg-white text-pink-600 shadow-sm' : 'text-white/85 hover:text-white');
+
+  emptyEl.classList.toggle('hidden', mode !== null);
+  notaPanel.classList.toggle('hidden', mode !== 'nota');
+  kuiPanel.classList.toggle('hidden', mode !== 'kuitansi');
+  btnCetak.classList.toggle('hidden', mode === null);
+
+  if (mode === 'nota') {
+    hydrateNotaForm();
+    renderNotaItemsForm();
+    renderNotaPreview();
+  } else if (mode === 'kuitansi') {
+    hydrateKuitansiForm();
+    renderKuitansiPreview();
+  }
+
+  scheduleFitPreviewNotaKuitansi();
+}
+
+function formatTanggalIndo(isoDate) {
+  if (!isoDate) return '-';
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  const bulan = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+  return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
+}
+
+function formatRibuan(num) {
+  const n = Number(num) || 0;
+  return n.toLocaleString('id-ID');
+}
+
+/* ---------- NOTA ---------- */
+const MAX_ITEM_NOTA = 10;
+
+function hydrateNotaForm() {
+  document.getElementById('nota-tanggal').value = nkState.nota.tanggal || '';
+  document.getElementById('nota-no').value = nkState.nota.no || '';
+  document.getElementById('nota-kepada').value = nkState.nota.kepada || '';
+}
+
+function syncNotaFromForm() {
+  nkState.nota.tanggal = document.getElementById('nota-tanggal').value;
+  nkState.nota.no = document.getElementById('nota-no').value;
+  nkState.nota.kepada = document.getElementById('nota-kepada').value;
+  saveNkCache();
+  renderNotaPreview();
+}
+
+function tambahItemNota() {
+  if (nkState.nota.items.length >= MAX_ITEM_NOTA) {
+    alert('Maksimal 10 item per nota sesuai template.');
+    return;
+  }
+  nkState.nota.items.push({ nama: '', qty: 1, satuan: '', harga: 0 });
+  saveNkCache();
+  renderNotaItemsForm();
+  renderNotaPreview();
+}
+
+function hapusItemNota(idx) {
+  nkState.nota.items.splice(idx, 1);
+  saveNkCache();
+  renderNotaItemsForm();
+  renderNotaPreview();
+}
+
+function updateItemNota(idx, field, value) {
+  if (!nkState.nota.items[idx]) return;
+  nkState.nota.items[idx][field] = (field === 'qty' || field === 'harga') ? Number(value || 0) : value;
+  saveNkCache();
+  renderNotaPreview();
+}
+
+function renderNotaItemsForm() {
+  const container = document.getElementById('nota-items-container');
+  const items = nkState.nota.items.slice(0, MAX_ITEM_NOTA);
+
+  if (!items.length) {
+    container.innerHTML = '<p class="text-xs text-slate-400 italic">Belum ada item (maks. 10). Klik <strong>+ Tambah Item</strong> untuk menambahkan baris.</p>';
+    return;
+  }
+
+  const counterHtml = `<div class="text-[11px] font-semibold text-slate-500 mb-1.5">Item: ${items.length} / ${MAX_ITEM_NOTA}</div>`;
+
+  container.innerHTML = counterHtml + items.map((item, idx) => `
+    <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+      <input type="text" placeholder="Nama barang" value="${escapeAttr(item.nama)}"
+             oninput="updateItemNota(${idx}, 'nama', this.value)"
+             class="col-span-12 sm:col-span-4 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
+      <input type="number" min="0" step="any" placeholder="Qty" value="${item.qty}"
+             oninput="updateItemNota(${idx}, 'qty', this.value)"
+             class="col-span-4 sm:col-span-2 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
+      <input type="text" placeholder="Sediaan (tab/pcs)" value="${escapeAttr(item.satuan)}"
+             oninput="updateItemNota(${idx}, 'satuan', this.value)"
+             class="col-span-8 sm:col-span-2 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
+      <input type="number" min="0" step="any" placeholder="Harga" value="${item.harga}"
+             oninput="updateItemNota(${idx}, 'harga', this.value)"
+             class="col-span-9 sm:col-span-3 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
+      <button type="button" onclick="hapusItemNota(${idx})"
+              class="col-span-3 sm:col-span-1 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderNotaPreview() {
+  document.getElementById('pv-nota-no').textContent = nkState.nota.no || '....................';
+  document.getElementById('pv-nota-kepada').textContent = nkState.nota.kepada || '-';
+  document.getElementById('pv-nota-tanggal').textContent = formatTanggalIndo(nkState.nota.tanggal);
+
+  let total = 0;
+  const rows = [];
+
+  for (let i = 0; i < MAX_ITEM_NOTA; i++) {
+    const item = nkState.nota.items[i];
+    if (item) {
+      const qty = Number(item.qty) || 0;
+      const harga = Number(item.harga) || 0;
+      const jumlah = qty * harga;
+      total += jumlah;
+      const hasData = Boolean((item.nama && item.nama.trim()) || item.satuan || qty || harga);
+
+      rows.push(`
+        <tr>
+          <td>${escapeHtml(item.nama || '')}</td>
+          <td style="text-align:center;">${hasData ? `${qty} ${escapeHtml(item.satuan || '')}`.trim() : '&nbsp;'}</td>
+          <td style="text-align:right;">${hasData ? formatRibuan(harga) : '&nbsp;'}</td>
+          <td style="text-align:right;">${hasData ? formatRibuan(jumlah) : '&nbsp;'}</td>
+        </tr>
+      `);
+    } else {
+      rows.push(`
+        <tr>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+      `);
+    }
+  }
+
+  document.getElementById('pv-nota-items').innerHTML = rows.join('');
+  document.getElementById('pv-nota-total').textContent = formatRibuan(total);
+
+  scheduleFitPreviewNotaKuitansi();
+}
+
+/* ---------- KUITANSI & TERBILANG ---------- */
+function hydrateKuitansiForm() {
+  document.getElementById('kui-no').value = nkState.kuitansi.no || '';
+  document.getElementById('kui-tanggal').value = nkState.kuitansi.tanggal || '';
+  document.getElementById('kui-dari').value = nkState.kuitansi.dari || '';
+  document.getElementById('kui-untuk').value = nkState.kuitansi.untuk || '';
+  document.getElementById('kui-nominal').value = nkState.kuitansi.nominal || '';
+}
+
+function syncKuitansiFromForm() {
+  nkState.kuitansi.no = document.getElementById('kui-no').value;
+  nkState.kuitansi.tanggal = document.getElementById('kui-tanggal').value;
+  nkState.kuitansi.dari = document.getElementById('kui-dari').value;
+  nkState.kuitansi.untuk = document.getElementById('kui-untuk').value;
+  nkState.kuitansi.nominal = document.getElementById('kui-nominal').value;
+  saveNkCache();
+  renderKuitansiPreview();
+}
+
+function terbilangRupiah(angka) {
+  const n = Math.floor(Number(angka) || 0);
+  if (n <= 0) return '';
+  const huruf = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+
+  function spell(x) {
+    if (x < 12) return huruf[x];
+    if (x < 20) return spell(x - 10) + ' Belas';
+    if (x < 100) return spell(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + spell(x % 10) : '');
+    if (x < 200) return 'Seratus' + (x % 100 ? ' ' + spell(x % 100) : '');
+    if (x < 1000) return spell(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + spell(x % 100) : '');
+    if (x < 2000) return 'Seribu' + (x % 1000 ? ' ' + spell(x % 1000) : '');
+    if (x < 1000000) return spell(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + spell(x % 1000) : '');
+    if (x < 1000000000) return spell(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + spell(x % 1000000) : '');
+    return spell(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 ? ' ' + spell(x % 1000000000) : '');
+  }
+
+  return `${spell(n).replace(/\s+/g, ' ').trim()} Rupiah`;
+}
+
+function renderKuitansiPreview() {
+  const noText = nkState.kuitansi.no || '';
+  const nom = Number(nkState.kuitansi.nominal) || 0;
+  const nomFmt = `${formatRibuan(nom)},-`;
+
+  document.getElementById('pv-kui-no').textContent = noText;
+  document.getElementById('pv-kui-tanggal').textContent = formatTanggalIndo(nkState.kuitansi.tanggal);
+  document.getElementById('pv-kui-dari').textContent = nkState.kuitansi.dari || '-';
+  document.getElementById('pv-kui-untuk').textContent = nkState.kuitansi.untuk || '-';
+  document.getElementById('pv-kui-nominal').textContent = nomFmt;
+  document.getElementById('pv-kui-terbilang').textContent = nom > 0 ? terbilangRupiah(nom) : '-';
+
+  scheduleFitPreviewNotaKuitansi();
+}
+
+/* ---------- EXPORT JPG (DOM-TO-IMAGE-MORE SAFE) ---------- */
+function getDomToImageLib() {
+  return window.domtoimage || null;
+}
+
+function loadImageSafe(src, useCors = false) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (useCors) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function waitImagesReady(rootEl) {
+  const imgs = Array.from(rootEl.querySelectorAll('img'));
+  await Promise.all(imgs.map(async (img) => {
+    const src = img.currentSrc || img.getAttribute('src');
+    if (!src || src.startsWith('data:')) return;
+
+    const isFileProtocol = window.location.protocol === 'file:';
+    let loaded = await loadImageSafe(src, !isFileProtocol);
+    if (!loaded && !isFileProtocol) {
+      loaded = await loadImageSafe(src, false);
+    }
+    if (!loaded) return;
+
+    try {
+      const c = document.createElement('canvas');
+      c.width = loaded.naturalWidth || 1;
+      c.height = loaded.naturalHeight || 1;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(loaded, 0, 0);
+      img.src = c.toDataURL('image/png');
+    } catch (_) {
+      img.src = src;
+    }
+  }));
+}
+
+async function inlineBackgroundImageToDataUrl(el) {
+  const bg = getComputedStyle(el).backgroundImage;
+  const match = bg && bg.match(/url\(["']?([^"')]+)["']?\)/i);
+  if (!match || !match[1] || match[1].startsWith('data:')) return;
+  const url = match[1];
+
+  const isFileProtocol = window.location.protocol === 'file:';
+  let img = await loadImageSafe(url, !isFileProtocol);
+  if (!img && !isFileProtocol) {
+    img = await loadImageSafe(url, false);
+  }
+  if (!img) return;
+
+  try {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || 1;
+    c.height = img.naturalHeight || 1;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    el.style.backgroundImage = `url("${c.toDataURL('image/jpeg', 0.96)}")`;
+  } catch (_) {
+    // Biarkan CSS background-image bawaan tetap aktif
+  }
+}
+
+async function renderCloneToJpegDataUrl(domtoimage, clone, width, height, pixelRatio = 2.5) {
+  const opts = {
+    quality: 0.95,
+    bgcolor: '#ffffff',
+    width: width * pixelRatio,
+    height: height * pixelRatio,
+    style: {
+      transform: `scale(${pixelRatio})`,
+      transformOrigin: 'top left',
+      width: `${width}px`,
+      height: `${height}px`
+    }
+  };
+
+  try {
+    return await domtoimage.toJpeg(clone, opts);
+  } catch (_) {
+    const pngUrl = await domtoimage.toPng(clone, opts);
+    const img = await loadImageSafe(pngUrl, false);
+    if (!img) throw new Error('Fallback PNG gagal dimuat');
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || width * pixelRatio;
+    c.height = img.naturalHeight || height * pixelRatio;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    return c.toDataURL('image/jpeg', 0.95);
+  }
+}
+
+async function waitDomImagesLoaded(rootEl) {
+  const imgs = Array.from(rootEl.querySelectorAll('img'));
+  await Promise.all(imgs.map((img) => {
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => resolve();
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(done, 1500);
+    });
+  }));
+}
+
+async function cetakDokumenAktif() {
+  const mode = nkState.activeMode;
+  if (!mode) return;
+
+  const domtoimage = getDomToImageLib();
+  if (!domtoimage || typeof domtoimage.toJpeg !== 'function') {
+    alert('Library dom-to-image-more belum termuat.');
+    return;
+  }
+
+  const sourceEl = document.getElementById(
+    mode === 'nota' ? 'sheet-nota-render' : 'sheet-kuitansi-render'
+  );
+  if (!sourceEl) return;
+
+  const btnCetak = document.getElementById('btn-cetak-nk');
+  const prevHtml = btnCetak ? btnCetak.innerHTML : '';
+  if (btnCetak) {
+    btnCetak.disabled = true;
+    btnCetak.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Proses...</span>';
+  }
+
+  let sandbox = null;
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    sandbox = document.createElement('div');
+    sandbox.style.cssText = [
+      'position:fixed',
+      'left:-99999px',
+      'top:0',
+      'z-index:-1',
+      'background:#ffffff',
+      'padding:0',
+      'margin:0'
+    ].join(';');
+
+    const clone = sourceEl.cloneNode(true);
+    clone.style.setProperty('transform', 'none', 'important');
+    clone.style.setProperty('box-shadow', 'none', 'important');
+    clone.style.setProperty('margin', '0', 'important');
+
+    // Hindari canvas taint saat dibuka langsung lewat file://
+    if (window.location.protocol !== 'file:') {
+      await waitImagesReady(clone);
+      await inlineBackgroundImageToDataUrl(clone);
+    }
+
+    sandbox.appendChild(clone);
+    document.body.appendChild(sandbox);
+    await waitDomImagesLoaded(clone);
+
+    const width = Math.round(mode === 'nota' ? cmToPx(10.75) : cmToPx(17));
+    const height = Math.round(mode === 'nota' ? cmToPx(16.5) : cmToPx(7.5));
+    const pixelRatio = 2.5;
+
+    const opts = {
+      quality: 0.95,
+      bgcolor: '#ffffff',
+      width: width * pixelRatio,
+      height: height * pixelRatio,
+      style: {
+        transform: `scale(${pixelRatio})`,
+        transformOrigin: 'top left',
+        width: `${width}px`,
+        height: `${height}px`
+      },
+      filter: (node) => {
+        if (node && node.tagName === 'IMG') {
+          return node.complete && node.naturalWidth > 0;
+        }
+        return true;
+      }
+    };
+
+    let dataUrl;
+    try {
+      dataUrl = await domtoimage.toJpeg(clone, opts);
+    } catch (_) {
+      const pngUrl = await domtoimage.toPng(clone, opts);
+      const img = await loadImageSafe(pngUrl, false);
+      if (!img) throw new Error('Fallback PNG gagal dimuat');
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || width * pixelRatio;
+      canvas.height = img.naturalHeight || height * pixelRatio;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+    }
+
+    const nomor = (mode === 'nota' ? nkState.nota.no : nkState.kuitansi.no || 'draft')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, '_');
+    const tgl = (mode === 'nota' ? nkState.nota.tanggal : nkState.kuitansi.tanggal) || 'tanpa-tgl';
+    const filename = `Apotek_Nurjaya_${mode.toUpperCase()}_${nomor || 'no'}_${tgl}.jpg`;
+
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (err) {
+    console.error('Export JPG gagal:', err);
+    alert('Gagal mengekspor JPG. Jalankan lewat server lokal jika masih gagal di file://.');
+  } finally {
+    if (sandbox && sandbox.parentNode) sandbox.parentNode.removeChild(sandbox);
+    if (btnCetak) {
+      btnCetak.disabled = false;
+      btnCetak.innerHTML = prevHtml;
+    }
+  }
+}
+
+/* ---------- HELPERS ---------- */
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+
+/* ---------- AUTO-FIT PREVIEW (MOBILE & DESKTOP) ---------- */
+let nkResizeObserver = null;
+
+function cmToPx(cm) {
+  return cm * 37.7952755906;
+}
+
+function fitPreviewNotaKuitansi() {
+  const mode = nkState.activeMode;
+  if (!mode) return;
+
+  const isNota = mode === 'nota';
+  const stage = document.getElementById(isNota ? 'preview-nota-stage' : 'preview-kuitansi-stage');
+  const sizer = document.getElementById(isNota ? 'preview-nota-sizer' : 'preview-kuitansi-sizer');
+  const wrap = document.getElementById(isNota ? 'preview-nota-wrapper' : 'preview-kuitansi-wrapper');
+  if (!stage || !sizer || !wrap) return;
+
+  const rawWidth = isNota ? cmToPx(10.75) : cmToPx(17);
+  const rawHeight = isNota ? cmToPx(16.5) : cmToPx(7.5);
+
+  const stageWidth = stage.clientWidth || (window.innerWidth - 48);
+  const availableWidth = Math.max(stageWidth - 16, 120);
+  const scale = Math.min(1, availableWidth / rawWidth);
+
+  wrap.style.setProperty('transform', `scale(${scale})`, 'important');
+  sizer.style.setProperty('width', `${Math.round(rawWidth * scale)}px`, 'important');
+  sizer.style.setProperty('height', `${Math.round(rawHeight * scale)}px`, 'important');
+}
+
+function scheduleFitPreviewNotaKuitansi() {
+  fitPreviewNotaKuitansi();
+  requestAnimationFrame(() => {
+    fitPreviewNotaKuitansi();
+    requestAnimationFrame(fitPreviewNotaKuitansi);
+  });
+  setTimeout(fitPreviewNotaKuitansi, 60);
+  setTimeout(fitPreviewNotaKuitansi, 220);
+}
+
+function attachNkResizeObserver() {
+  if (nkResizeObserver || typeof ResizeObserver === 'undefined') return;
+  nkResizeObserver = new ResizeObserver(() => {
+    scheduleFitPreviewNotaKuitansi();
+  });
+  ['preview-nota-stage', 'preview-kuitansi-stage'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) nkResizeObserver.observe(el);
+  });
+}
+
+window.addEventListener('resize', scheduleFitPreviewNotaKuitansi);
+window.addEventListener('orientationchange', scheduleFitPreviewNotaKuitansi);
+</script>
 </body>
 </html>
