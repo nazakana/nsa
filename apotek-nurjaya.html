@@ -745,7 +745,7 @@ html.dark-mode-active #greeting-icon-container {
     will-change: transform;
   }
 
-  /* ================= NOTA 10.75cm x 16.5cm (PATEN 10 BARIS) ================= */
+/* ================= NOTA 10.75cm x 16.5cm (PATEN 10 BARIS) ================= */
   .sheet-nota,
   #sheet-nota-render.sheet-nota {
     width: 10.75cm !important;
@@ -762,59 +762,72 @@ html.dark-mode-active #greeting-icon-container {
     font-family: Arial, Helvetica, sans-serif;
   }
 
-  .nota-top-grid {
+.nota-top-grid {
     display: grid;
-    grid-template-columns: 4.55cm 1fr;
-    gap: 0.28cm;
+    grid-template-columns: 4.35cm 1fr;
+    gap: 0.24cm;
     align-items: stretch;
   }
 
   .nota-box-round {
     border: 2.2px solid #111827;
     border-radius: 16px;
-    padding: 0.22cm 0.28cm;
+    padding: 0.2cm 0.22cm;
     box-sizing: border-box;
   }
-
   .nota-kop-right {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
 
-  .nota-kop-brand img {
-    height: 1.05cm;
-    width: auto;
-    object-fit: contain;
+.nota-kop-brand {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 
-  .nota-kop-addr-row {
+  .nota-kop-brand img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 1.55cm !important;
+    object-fit: fill !important;
+    display: block;
+    margin: 0 auto;
+  }
+
+.nota-kop-addr-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.12cm;
-    font-size: 6.4pt;
-    line-height: 1.18;
-    margin-top: 0.08cm;
+    gap: 0.1cm;
+    font-size: 6.8pt;
+    line-height: 1.22;
+    margin-top: 0.06cm;
+  }
+.nota-kop-addr-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    letter-spacing: -0.15px;
   }
 
-  .nota-kop-addr-row img.qr {
-    width: 0.95cm;
-    height: 0.95cm;
+.nota-kop-addr-row img.qr {
+    width: 0.92cm;
+    height: 0.92cm;
     object-fit: contain;
     flex-shrink: 0;
   }
-
   .nota-kop-apoteker {
-    font-size: 6.1pt;
-    line-height: 1.2;
+    font-size: 6.7pt;
+    line-height: 1.22;
     text-align: center;
     font-weight: 700;
     margin-top: 0.06cm;
   }
 
   .nota-no-line {
-    font-size: 8.6pt;
+    font-size: 9.2pt;
     font-weight: 700;
     margin: 0.2cm 0 0.14cm 0.08cm;
   }
@@ -840,7 +853,7 @@ html.dark-mode-active #greeting-icon-container {
     border-right: 1.2px solid #111827;
     border-bottom: 1.2px solid #111827;
     padding: 0.05cm 0.12cm;
-    font-size: 7.4pt;
+    font-size: 8.2pt;
     vertical-align: middle;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -852,24 +865,26 @@ html.dark-mode-active #greeting-icon-container {
     border-right: none;
   }
 
+/* 1. Beri napas vertikal sedikit pada th & 10 baris tbody */
   .nota-table th {
-    font-size: 7.3pt;
+    font-size: 8pt;
     font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.15;
     text-align: center;
-    height: 0.92cm;
+    height: 0.78cm; /* turun dari 0.94cm */
     white-space: normal;
   }
 
   .nota-table tbody tr {
-    height: 0.64cm; /* 10 baris x 0.64cm = 6.4cm konsisten */
+    height: 0.54cm; /* turun dari 0.64cm -> 10 baris = 5.4cm */
   }
 
+  /* 2. Pastikan TOTAL selalu punya ruang sendiri */
   .nota-total-row td {
     border-bottom: none;
     font-weight: 800;
-    font-size: 8.4pt;
-    height: 0.72cm;
+    font-size: 9pt;
+    height: 0.70cm; /* turun tipis dari 0.74cm */
   }
 
   .nota-total-label-box {
@@ -885,9 +900,9 @@ html.dark-mode-active #greeting-icon-container {
 
   .nota-warning-box {
     border: 1.6px solid #111827;
-    font-size: 5.7pt;
+    font-size: 6.3pt;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.22;
     text-align: center;
     padding: 0.09cm 0.14cm;
     width: 5.3cm;
@@ -898,12 +913,12 @@ html.dark-mode-active #greeting-icon-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
     text-align: center;
-    font-size: 8.4pt;
+    font-size: 9pt;
   }
 
   .nota-sign-paren {
     margin-top: 1.15cm;
-    font-size: 7.6pt;
+    font-size: 8.2pt;
     letter-spacing: 0.4px;
   }
 
@@ -13832,151 +13847,162 @@ if (document.readyState === 'complete') {
                 <p class="text-xs text-slate-400 mt-1">Klik tab <strong>NOTA</strong> atau <strong>KUITANSI</strong> untuk memuat template dan form.</p>
             </div>
 
-            <!-- ================= MODE NOTA ================= -->
-            <section id="panel-mode-nota" class="hidden max-w-5xl mx-auto space-y-6">
-                <!-- PREVIEW LIVE DI ATAS (AUTO-FIT MOBILE) -->
-                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-black uppercase tracking-wider text-pink-600">Live Preview Nota (10,75 × 16,5 cm)</span>
-                        <span class="text-[11px] text-slate-400">Mirroring otomatis dari form</span>
-                    </div>
-                    <div id="preview-nota-stage" class="nk-preview-stage bg-slate-100/80 rounded-2xl p-2 sm:p-4">
-                        <div id="preview-nota-sizer" class="nk-scale-sizer">
-                            <div id="preview-nota-wrapper" class="sheet-scale-wrap">
-                                <div id="sheet-nota-render" class="sheet-nota shadow-lg">
-                                    <div>
-                                        <!-- KOP KIRI & KANAN -->
-                                        <div class="nota-top-grid">
-                                            <div class="nota-box-round" style="font-size:8.2pt;line-height:1.32;">
-                                                <div style="margin-bottom:0.25cm;">
-                                                    Tasikmalaya, <span id="pv-nota-tanggal">-</span>
-                                                </div>
-                                                <div style="font-weight:700;">Kepada Yth. :</div>
-                                                <div id="pv-nota-kepada" style="font-weight:800;text-transform:uppercase;margin-top:0.08cm;">-</div>
-                                            </div>
-
-                                            <div class="nota-box-round nota-kop-right">
-                                                <div class="nota-kop-brand">
-                                                    <img src="assets/apotek_logo.webp" alt="Logo Apotek Nurjaya">
-                                                </div>
-                                                <div class="nota-kop-addr-row">
-                                                    <div>
-                                                        Jl. Bantar Cieunteung No. 145<br>
-                                                        RT 02 RW 07 Kel. Argasari<br>
-                                                        Kec. Cihideung - Tasikmalaya
-                                                    </div>
-                                                    <img src="assets/apotek_address.webp" alt="QR Alamat Apotek" class="qr">
-                                                </div>
-                                                <div class="nota-kop-apoteker">
-                                                    Apoteker : Apt. Siti Nurjanah, S.Farm.<br>
-                                                    SIPA : 440/1609/SIPA/DPMPTSP/IX/2024<br>
-                                                    Telepon. / HP : 0821-2616-2025
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- NOMOR NOTA -->
-                                        <div class="nota-no-line">
-                                            Nota No. : <span id="pv-nota-no">....................</span>
-                                        </div>
+<!-- ================= MODE NOTA ================= -->
+<section id="panel-mode-nota" class="hidden max-w-5xl mx-auto space-y-6">
+    <!-- PREVIEW LIVE DI ATAS (AUTO-FIT MOBILE) -->
+    <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black uppercase tracking-wider text-pink-600">Tampilan Cetak (10,75 × 16,5 cm)</span>
+        </div>
+        <div id="preview-nota-stage" class="nk-preview-stage bg-slate-100/80 rounded-2xl p-2 sm:p-4">
+            <div id="preview-nota-sizer" class="nk-scale-sizer">
+                <div id="preview-nota-wrapper" class="sheet-scale-wrap">
+                    <div id="sheet-nota-render" class="sheet-nota shadow-lg">
+                        <div>
+                            <!-- KOP KIRI & KANAN -->
+                            <div class="nota-top-grid">
+                                <div class="nota-box-round" style="font-size:8.2pt;line-height:1.32;">
+                                    <div style="margin-bottom:0.25cm;">
+                                        Tasikmalaya, <span id="pv-nota-tanggal">-</span>
                                     </div>
+                                    <div style="font-weight:700;">Kepada Yth. :</div>
+                                    <div id="pv-nota-kepada" style="font-weight:800;text-transform:uppercase;margin-top:0.08cm;">-</div>
+                                </div>
 
-                                    <!-- TABEL BARANG -->
-                                    <div class="nota-table-frame">
-                                        <table class="nota-table">
-                                            <colgroup>
-                                                <col style="width:39%;">
-                                                <col style="width:20%;">
-                                                <col style="width:19%;">
-                                                <col style="width:22%;">
-                                            </colgroup>
-                                            <thead>
-                                                <tr>
-                                                    <th>Nama Obat /<br>Barang</th>
-                                                    <th>Qty<br>(Sediaan)</th>
-                                                    <th>Harga<br>(Rp.)</th>
-                                                    <th>Jumlah<br>(Rp.)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="pv-nota-items"></tbody>
-                                            <tfoot>
-                                                <tr class="nota-total-row">
-                                                    <td colspan="3" style="text-align:right;border-right:1.2px solid #111827;">
-                                                        <span class="nota-total-label-box">TOTAL</span>
-                                                    </td>
-                                                    <td id="pv-nota-total" style="text-align:right;">0</td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
+                                <div class="nota-box-round nota-kop-right">
+                                    <div class="nota-kop-brand">
+                                        <img src="assets/apotek_logo.webp" alt="Logo Apotek Nurjaya">
                                     </div>
+                                    <div class="nota-kop-addr-row">
+                                        <div class="nota-kop-addr-text">
+                                            Jl. Bantar Cieunteung <span style="white-space:nowrap;">No. 145</span><br>
+                                            RT 02 RW 07 Kel. Argasari<br>
+                                            Kec. Cihideung - Tasikmalaya
+                                        </div>
+                                        <img src="assets/apotek_address.webp" alt="QR Alamat Apotek" class="qr">
+                                    </div>
+                                    <div class="nota-kop-apoteker">
+                                        Apoteker : Apt. Siti Nurjanah, S.Farm.<br>
+                                        SIPA : 440/1609/SIPA/DPMPTSP/IX/2024<br>
+                                        Telepon. / HP : 0821-2616-2025
+                                    </div>
+                                </div>
+                            </div>
 
-                                    <!-- FOOTER & TANDA TANGAN -->
-                                    <div class="nota-bottom">
-                                        <div class="nota-warning-box">
-                                            OBAT YANG SUDAH DIBELI TIDAK DAPAT<br>
-                                            DITUKAR / DIKEMBALIKAN KECUALI JIKA<br>
-                                            ADA KESEPAKATAN DI AWAL !
-                                        </div>
-                                        <div class="nota-sign-grid">
-                                            <div>
-                                                <div>Tanda Terima,</div>
-                                                <div class="nota-sign-paren">( ................................. )</div>
-                                            </div>
-                                            <div>
-                                                <div>Hormat Kami,</div>
-                                                <div class="nota-sign-paren">( ................................. )</div>
-                                            </div>
-                                        </div>
-                                    </div>
+                            <!-- NOMOR NOTA -->
+                            <div class="nota-no-line">
+                                Nota No. : <span id="pv-nota-no">....................</span>
+                            </div>
+                        </div>
+
+                        <!-- TABEL BARANG -->
+                        <div class="nota-table-frame">
+                            <table class="nota-table">
+                                <colgroup>
+                                    <col style="width:39%;">
+                                    <col style="width:20%;">
+                                    <col style="width:19%;">
+                                    <col style="width:22%;">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Nama Obat /<br>Barang</th>
+                                        <th>Qty<br>(Sediaan)</th>
+                                        <th>Harga<br>(Rp.)</th>
+                                        <th>Jumlah<br>(Rp.)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pv-nota-items"></tbody>
+                                <tfoot>
+                                    <tr class="nota-total-row">
+                                        <td colspan="3" style="text-align:right;border-right:1.2px solid #111827;">
+                                            <span class="nota-total-label-box">TOTAL</span>
+                                        </td>
+                                        <td id="pv-nota-total" style="text-align:right;">0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- FOOTER & TANDA TANGAN -->
+                        <div class="nota-bottom">
+                            <div class="nota-warning-box">
+                                OBAT YANG SUDAH DIBELI TIDAK DAPAT<br>
+                                DITUKAR / DIKEMBALIKAN KECUALI JIKA<br>
+                                ADA KESEPAKATAN DI AWAL !
+                            </div>
+                            <div class="nota-sign-grid">
+                                <div>
+                                    <div>Tanda Terima,</div>
+                                    <div class="nota-sign-paren">( ................................. )</div>
+                                </div>
+                                <div>
+                                    <div>Hormat Kami,</div>
+                                    <div class="nota-sign-paren">( ................................. )</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
 
-                <!-- FORM NOTA DI BAWAH -->
-                <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-6 space-y-4">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-700">Form Input Nota</h3>
+    <!-- FORM NOTA DI BAWAH -->
+    <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-6 space-y-4">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-700">Form Input Nota</h3>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Nota</label>
-                            <input type="date" id="nota-tanggal" oninput="syncNotaFromForm()"
-                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Nota (Opsional)</label>
-                            <input type="text" id="nota-no" placeholder="Contoh: NJ-001" oninput="syncNotaFromForm()"
-                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kepada Yth.</label>
-                            <input type="text" id="nota-kepada" placeholder="Nama instansi / konsumen" oninput="syncNotaFromForm()"
-                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
-                        </div>
-                    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Nota</label>
+                <input type="date" id="nota-tanggal" oninput="syncNotaFromForm()"
+                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Nota (Opsional)</label>
+                <input type="text" id="nota-no" placeholder="Contoh: NJ-001" oninput="syncNotaFromForm()"
+                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kepada Yth.</label>
+                <input type="text" id="nota-kepada" placeholder="Nama instansi / konsumen" oninput="syncNotaFromForm()"
+                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+            </div>
+        </div>
 
-                    <div class="pt-2">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Daftar Barang</span>
-                            <button type="button" onclick="tambahItemNota()"
-                                    class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs font-bold flex items-center gap-1.5 hover:brightness-105 active:scale-95 transition-all">
-                                <i class="fas fa-plus"></i>
-                                <span>Tambah Item</span>
-                            </button>
-                        </div>
-                        <div id="nota-items-container" class="space-y-2.5"></div>
-                    </div>
-                </div>
-            </section>
+        <div class="pt-2">
+            <div class="mb-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Daftar Barang</span>
+            </div>
 
+            <!-- HEADER JUDUL KOLOM (DESKTOP) -->
+            <div class="hidden sm:grid grid-cols-12 gap-2 px-2.5 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                <div class="col-span-4">Nama Obat / Barang</div>
+                <div class="col-span-2">Qty</div>
+                <div class="col-span-2">Sediaan</div>
+                <div class="col-span-3">Harga Satuan (Rp)</div>
+                <div class="col-span-1 text-center">Hapus</div>
+            </div>
+
+            <!-- SEMUA BARIS ITEM DIRENDER DI SINI -->
+            <div id="nota-items-container" class="space-y-2.5"></div>
+
+            <!-- TOMBOL TAMBAH ITEM SELALU DI PALING BAWAH -->
+            <button type="button" onclick="tambahItemNota()"
+                    class="mt-3 w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-105 active:scale-[0.98] transition-all shadow-sm">
+                <i class="fas fa-plus"></i>
+                <span>Tambah Item</span>
+            </button>
+        </div>
+    </div>
+</section>
             <!-- ================= MODE KUITANSI ================= -->
             <section id="panel-mode-kuitansi" class="hidden max-w-5xl mx-auto space-y-6">
                 <!-- PREVIEW LIVE DI ATAS (AUTO-FIT MOBILE) -->
                 <div class="bg-white rounded-[28px] border border-pink-100 shadow-sm p-4 sm:p-5">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-black uppercase tracking-wider text-pink-600">Live Preview Kuitansi (17 × 7,5 cm)</span>
-                        <span class="text-[11px] text-slate-400">Terbilang otomatis dari nominal</span>
+                        <span class="text-xs font-black uppercase tracking-wider text-pink-600">Tampilan Cetak (17 × 7,5 cm)</span>
+                        
                     </div>
                     <div id="preview-kuitansi-stage" class="nk-preview-stage bg-slate-100/80 rounded-2xl p-2 sm:p-4">
                         <div id="preview-kuitansi-sizer" class="nk-scale-sizer">
@@ -14225,23 +14251,37 @@ function renderNotaItemsForm() {
   const counterHtml = `<div class="text-[11px] font-semibold text-slate-500 mb-1.5">Item: ${items.length} / ${MAX_ITEM_NOTA}</div>`;
 
   container.innerHTML = counterHtml + items.map((item, idx) => `
-    <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
-      <input type="text" placeholder="Nama barang" value="${escapeAttr(item.nama)}"
-             oninput="updateItemNota(${idx}, 'nama', this.value)"
-             class="col-span-12 sm:col-span-4 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
-      <input type="number" min="0" step="any" placeholder="Qty" value="${item.qty}"
-             oninput="updateItemNota(${idx}, 'qty', this.value)"
-             class="col-span-4 sm:col-span-2 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
-      <input type="text" placeholder="Sediaan (tab/pcs)" value="${escapeAttr(item.satuan)}"
-             oninput="updateItemNota(${idx}, 'satuan', this.value)"
-             class="col-span-8 sm:col-span-2 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
-      <input type="number" min="0" step="any" placeholder="Harga" value="${item.harga}"
-             oninput="updateItemNota(${idx}, 'harga', this.value)"
-             class="col-span-9 sm:col-span-3 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
-      <button type="button" onclick="hapusItemNota(${idx})"
-              class="col-span-3 sm:col-span-1 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold">
-        <i class="fas fa-trash"></i>
-      </button>
+    <div class="grid grid-cols-12 gap-2 items-end bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+      <div class="col-span-12 sm:col-span-4">
+        <label class="block sm:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Obat / Barang</label>
+        <input type="text" placeholder="Contoh: Paracetamol" value="${escapeAttr(item.nama)}"
+               oninput="updateItemNota(${idx}, 'nama', this.value)"
+               class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+      </div>
+      <div class="col-span-4 sm:col-span-2">
+        <label class="block sm:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Qty</label>
+        <input type="number" min="0" step="any" placeholder="1" value="${item.qty}"
+               oninput="updateItemNota(${idx}, 'qty', this.value)"
+               class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+      </div>
+      <div class="col-span-8 sm:col-span-2">
+        <label class="block sm:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Sediaan</label>
+        <input type="text" placeholder="tab / sachet / pcs" value="${escapeAttr(item.satuan)}"
+               oninput="updateItemNota(${idx}, 'satuan', this.value)"
+               class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+      </div>
+      <div class="col-span-9 sm:col-span-3">
+        <label class="block sm:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Harga Satuan (Rp)</label>
+        <input type="number" min="0" step="any" placeholder="0" value="${item.harga}"
+               oninput="updateItemNota(${idx}, 'harga', this.value)"
+               class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-pink-500">
+      </div>
+      <div class="col-span-3 sm:col-span-1">
+        <button type="button" onclick="hapusItemNota(${idx})" title="Hapus item"
+                class="w-full py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition-colors">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
     </div>
   `).join('');
 }
