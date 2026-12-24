@@ -745,18 +745,146 @@ html.dark-mode-active #greeting-icon-container {
 
 <style>
 @keyframes nsaFadeBlink {
-  0%, 100% { opacity: 1; transform: translateY(0); }
-  50%      { opacity: 0.35; transform: translateY(-1px); }
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow:
+      0 0 0 2px #064e3b,
+      0 0 0 5px rgba(4, 120, 87, 0.35),
+      0 4px 14px rgba(6, 78, 59, 0.35);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 2px #047857,
+      0 0 0 8px rgba(6, 78, 59, 0.08),
+      0 2px 6px rgba(6, 78, 59, 0.15);
+  }
 }
+
 .nsa-btn-blink {
-  animation: nsaFadeBlink 0.9s ease-in-out infinite;
+  animation: nsaFadeBlink 2.4s ease-in-out infinite;
+  will-change: opacity, transform, box-shadow;
 }
-.nsa-btn-blink:hover {
+
+.nsa-btn-blink:hover,
+.nsa-btn-blink:focus-visible {
   animation-play-state: paused;
   opacity: 1;
+  box-shadow:
+    0 0 0 2.5px #064e3b,
+    0 0 0 6px rgba(4, 120, 87, 0.45);
+}
+</style>
+<style>
+@keyframes nsaPointerNudge {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(3px, -2px) scale(1.15); }
+}
+.nsa-pointer-nudge {
+  display: inline-block;
+  animation: nsaPointerNudge 0.8s ease-in-out infinite;
 }
 </style>
 
+<style>
+@keyframes rwDuoFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-2px) scale(1.06); }
+}
+
+@keyframes rwSoloPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%      { transform: scale(1.12) rotate(-4deg); }
+}
+
+.rw-icon-duo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: rwDuoFloat 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.rw-icon-solo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: rwSoloPulse 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes rwWorkBobA {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-2.5px) rotate(-1.5deg); }
+}
+
+@keyframes rwWorkBobB {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-2.5px) rotate(1.5deg); }
+}
+
+@keyframes rwArmType {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-16deg); }
+}
+
+@keyframes rwLampPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.92); }
+  50%      { opacity: 0.95; transform: scale(1.12); }
+}
+
+@keyframes rwClockSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rwChipPop {
+  0%   { transform: scale(0.96); }
+  60%  { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+.rw-scene-card {
+  transition: transform 180ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.rw-scene-card:active {
+  transform: scale(0.97);
+}
+.rw-scene-card.is-active {
+  animation: rwChipPop 320ms ease;
+  box-shadow: 0 10px 24px -10px rgba(6, 78, 59, 0.35);
+}
+
+.rw-worker-a {
+  transform-origin: 28px 46px;
+  animation: rwWorkBobA 1.8s ease-in-out infinite;
+}
+.rw-worker-b {
+  transform-origin: 68px 46px;
+  animation: rwWorkBobB 1.8s ease-in-out 0.35s infinite;
+}
+.rw-arm-work {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rwArmType 0.9s ease-in-out infinite;
+}
+.rw-lamp-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rwLampPulse 1.6s ease-in-out infinite;
+}
+.rw-clock-hand {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rwClockSpin 3.6s linear infinite;
+}
+
+.rw-scene-card:hover .rw-worker-a,
+.rw-scene-card:hover .rw-worker-b,
+.rw-scene-card:hover .rw-arm-work {
+  animation-duration: 0.75s;
+}
+</style>
 </head>
 
 
@@ -2350,24 +2478,48 @@ function closePdfModal() {
 
 
 
-<!-- HEADER RINCIAN + TOMBOL TRIGGER RIWAYAT (TIDAK MENGGANGGU FORM) -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-1">
+<!-- HEADER RINCIAN + TOMBOL TRIGGER RIWAYAT (FULL WIDTH DI BAWAH TEKS) -->
+    <div class="flex flex-col gap-2 mt-2 px-1">
         <h4 class="text-[11px] font-black text-emerald-900 uppercase tracking-widest">Rincian Hari Kerja:</h4>
         <button type="button"
                 id="btn-cek-riwayat-penggajian"
                 onclick="bukaModalRiwayatPenggajian()"
-                class="nsa-btn-blink inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 border border-amber-500/60 text-[10px] font-black uppercase tracking-wider shadow-sm cursor-pointer">
-            <i class="fa-solid fa-clock-rotate-left text-[11px]"></i>
+                class="nsa-btn-blink w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 border border-amber-500/60 text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-[0.99] transition-transform">
+            <i class="fa-solid fa-clock-rotate-left text-sm"></i>
             <span>Cek Riwayat Penggajian</span>
+            <i class="fa-solid fa-arrow-pointer text-sm nsa-pointer-nudge"></i>
         </button>
     </div>
 
-    <!-- CARD 1: JADWAL 2 KARYAWAN -->
-    <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3">
+<!-- CARD 1: JADWAL 2 KARYAWAN -->
+    <div id="sg-card-jadwal2"
+         onclick="if(typeof sorotChipRiwayat==='function')sorotChipRiwayat('normal')"
+         class="rw-scene-card bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3 cursor-pointer">
         <!-- BARIS 1: JUDUL & HARI -->
         <div class="flex items-center justify-between">
             <span class="text-xs font-black text-emerald-100 block">1. Jadwal 2 Karyawan</span>
             <span id="sg-lbl-jadwal2" class="text-[11px] font-extrabold text-emerald-900 bg-emerald-300 px-2.5 py-0.5 rounded-lg inline-block">0 hari</span>
+        </div>
+
+        <!-- ANIMASI 2 KARYAWAN (DI ATAS FORM / SETELAH JUDUL) -->
+        <div class="w-full h-16 rounded-xl bg-slate-950/45 border border-emerald-500/25 px-3 flex items-center justify-center overflow-hidden pointer-events-none">
+            <svg viewBox="0 0 104 56" class="w-full h-full max-w-[260px]" aria-label="Animasi 2 karyawan bekerja jadwal 2 karyawan">
+                <!-- Meja / Counter -->
+                <rect x="10" y="43" width="84" height="5" rx="2.5" fill="#6ee7b7" opacity="0.35" />
+                <rect x="42" y="36" width="20" height="8" rx="2" fill="#34d399" opacity="0.6" />
+                <!-- Pekerja 1 (Kiri) -->
+                <g class="rw-worker-a">
+                    <circle cx="28" cy="18" r="6.5" fill="#a7f3d0" />
+                    <path d="M17 43 C17 31, 39 31, 39 43 Z" fill="#34d399" />
+                    <path class="rw-arm-work" d="M34 34 L45 37" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round" />
+                </g>
+                <!-- Pekerja 2 (Kanan) -->
+                <g class="rw-worker-b">
+                    <circle cx="72" cy="18" r="6.5" fill="#6ee7b7" />
+                    <path d="M61 43 C61 31, 83 31, 83 43 Z" fill="#10b981" />
+                    <path class="rw-arm-work" d="M68 34 L57 37" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round" />
+                </g>
+            </svg>
         </div>
 
         <!-- BARIS 2: KALKULASI RATE & TOTAL -->
@@ -2389,11 +2541,34 @@ function closePdfModal() {
     </div>
 
     <!-- CARD 2: JADWAL 1 KARYAWAN -->
-    <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3">
+    <div id="sg-card-jadwal1"
+         onclick="if(typeof sorotChipRiwayat==='function')sorotChipRiwayat('lembur')"
+         class="rw-scene-card bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3 cursor-pointer">
         <!-- BARIS 1: JUDUL & HARI -->
         <div class="flex items-center justify-between">
             <span class="text-xs font-black text-emerald-100 block">2. Jadwal 1 Karyawan</span>
             <span id="sg-lbl-jadwal1" class="text-[11px] font-extrabold text-amber-950 bg-amber-300 px-2.5 py-0.5 rounded-lg inline-block">0 hari</span>
+        </div>
+
+        <!-- ANIMASI 1 KARYAWAN / LEMBUR (DI ATAS FORM / SETELAH JUDUL) -->
+        <div class="w-full h-16 rounded-xl bg-slate-950/45 border border-amber-400/25 px-3 flex items-center justify-center overflow-hidden pointer-events-none">
+            <svg viewBox="0 0 104 56" class="w-full h-full max-w-[260px]" aria-label="Animasi 1 karyawan bekerja jadwal 1 karyawan">
+                <!-- Cahaya Lampu Lembur -->
+                <circle class="rw-lamp-glow" cx="76" cy="15" r="14" fill="#fbbf24" />
+                <path d="M72 8 L80 8 L83 14 L69 14 Z" fill="#f59e0b" />
+                <!-- Jam Lembur -->
+                <circle cx="22" cy="16" r="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+                <line class="rw-clock-hand" x1="22" y1="16" x2="22" y2="11.5" stroke="#92400e" stroke-width="2" stroke-linecap="round" />
+                <!-- Meja -->
+                <rect x="24" y="43" width="62" height="5" rx="2.5" fill="#fcd34d" opacity="0.35" />
+                <rect x="52" y="36" width="22" height="8" rx="2" fill="#f59e0b" opacity="0.6" />
+                <!-- Pekerja Tunggal -->
+                <g class="rw-worker-a">
+                    <circle cx="48" cy="20" r="6.5" fill="#fde68a" />
+                    <path d="M37 43 C37 32, 59 32, 59 43 Z" fill="#fbbf24" />
+                    <path class="rw-arm-work" d="M54 35 L66 37" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" />
+                </g>
+            </svg>
         </div>
 
         <!-- BARIS 2: KALKULASI RATE & TOTAL -->
@@ -9881,7 +10056,7 @@ window.bukaModalRiwayatPenggajian = function() {
     if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Memuat periode...</option>`;
     if (statusMsg) {
         statusMsg.className = "text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
-        statusMsg.innerText = "Mengambil data riwayat dari Google Sheets...";
+        statusMsg.innerText = "Mengambil data riwayat dari NSA Cloud...";
         statusMsg.classList.remove("hidden");
     }
 
@@ -15997,14 +16172,92 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <div id="rw-status-msg" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200"></div>
 
+            <!-- CHIP INTERAKTIF: SHIFT NORMAL (2 ORANG) & SHIFT LEMBUR (1 ORANG) -->
             <div class="grid grid-cols-2 gap-3">
-                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                    <span class="block text-[10px] font-black text-emerald-700 uppercase">Shift Normal</span>
-                    <span id="rw-val-normal" class="block text-sm font-black text-slate-900 mt-1">Rp 0</span>
+                <!-- SHIFT NORMAL: 2 ORANG BEKERJA -->
+                <div id="rw-card-normal"
+                     role="button"
+                     tabindex="0"
+                     onclick="sorotChipRiwayat('normal')"
+                     onkeydown="if(event.key==='Enter'||event.key===' ')sorotChipRiwayat('normal')"
+                     class="rw-scene-card group relative p-3 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white border border-emerald-200/90 hover:border-emerald-500 shadow-sm flex flex-col justify-between gap-2 overflow-hidden cursor-pointer select-none">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[9px] font-black uppercase tracking-wider">
+                            Shift Normal
+                        </span>
+                        <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md">
+                            2 Orang
+                        </span>
+                    </div>
+
+                    <!-- Ilustrasi 2 Orang Bekerja -->
+                    <div class="w-full h-14 rounded-xl bg-emerald-950/[0.04] border border-emerald-200/60 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 104 56" class="w-full h-full" aria-label="Animasi 2 orang bekerja shift normal">
+                            <!-- Meja / Counter -->
+                            <rect x="10" y="43" width="84" height="5" rx="2.5" fill="#047857" opacity="0.28" />
+                            <rect x="42" y="36" width="20" height="8" rx="2" fill="#065f46" opacity="0.55" />
+                            <!-- Pekerja 1 (Kiri) -->
+                            <g class="rw-worker-a">
+                                <circle cx="28" cy="18" r="6.5" fill="#0f766e" />
+                                <path d="M17 43 C17 31, 39 31, 39 43 Z" fill="#059669" />
+                                <path class="rw-arm-work" d="M34 34 L45 37" stroke="#064e3b" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                            <!-- Pekerja 2 (Kanan) -->
+                            <g class="rw-worker-b">
+                                <circle cx="72" cy="18" r="6.5" fill="#0d9488" />
+                                <path d="M61 43 C61 31, 83 31, 83 43 Z" fill="#10b981" />
+                                <path class="rw-arm-work" d="M68 34 L57 37" stroke="#064e3b" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <span id="rw-val-normal" class="block text-sm font-black text-slate-900 tracking-tight">Rp 0</span>
+                        
+                    </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-                    <span class="block text-[10px] font-black text-amber-800 uppercase">Shift Lembur</span>
-                    <span id="rw-val-lembur" class="block text-sm font-black text-slate-900 mt-1">Rp 0</span>
+
+                <!-- SHIFT LEMBUR: 1 ORANG BEKERJA + LAMPU/JAM -->
+                <div id="rw-card-lembur"
+                     role="button"
+                     tabindex="0"
+                     onclick="sorotChipRiwayat('lembur')"
+                     onkeydown="if(event.key==='Enter'||event.key===' ')sorotChipRiwayat('lembur')"
+                     class="rw-scene-card group relative p-3 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/70 to-white border border-amber-200/90 hover:border-amber-500 shadow-sm flex flex-col justify-between gap-2 overflow-hidden cursor-pointer select-none">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black uppercase tracking-wider">
+                            Shift Lembur
+                        </span>
+                        <span class="text-[9px] font-extrabold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">
+                            1 Orang
+                        </span>
+                    </div>
+
+                    <!-- Ilustrasi 1 Orang Lembur -->
+                    <div class="w-full h-14 rounded-xl bg-amber-950/[0.05] border border-amber-200/70 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 104 56" class="w-full h-full" aria-label="Animasi 1 orang bekerja shift lembur">
+                            <!-- Cahaya Lampu Lembur -->
+                            <circle class="rw-lamp-glow" cx="76" cy="15" r="14" fill="#f59e0b" />
+                            <path d="M72 8 L80 8 L83 14 L69 14 Z" fill="#b45309" />
+                            <!-- Jam Lembur -->
+                            <circle cx="22" cy="16" r="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                            <line class="rw-clock-hand" x1="22" y1="16" x2="22" y2="11.5" stroke="#92400e" stroke-width="2" stroke-linecap="round" />
+                            <!-- Meja -->
+                            <rect x="24" y="43" width="62" height="5" rx="2.5" fill="#d97706" opacity="0.35" />
+                            <rect x="52" y="36" width="22" height="8" rx="2" fill="#b45309" opacity="0.55" />
+                            <!-- Pekerja Tunggal -->
+                            <g class="rw-worker-a">
+                                <circle cx="48" cy="20" r="6.5" fill="#b45309" />
+                                <path d="M37 43 C37 32, 59 32, 59 43 Z" fill="#f59e0b" />
+                                <path class="rw-arm-work" d="M54 35 L66 37" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <span id="rw-val-lembur" class="block text-sm font-black text-slate-900 tracking-tight">Rp 0</span>
+                        
+                    </div>
                 </div>
             </div>
 
@@ -16019,6 +16272,36 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
+
+<script>
+window.sorotChipRiwayat = function(jenis) {
+    const isLembur = jenis === "lembur";
+    const ringClass = isLembur ? "ring-amber-500" : "ring-emerald-500";
+    const allRings = ["ring-2", "ring-emerald-500", "ring-amber-500", "is-active"];
+
+    const pairs = [
+        [
+            document.getElementById(isLembur ? "rw-card-lembur" : "rw-card-normal"),
+            document.getElementById(isLembur ? "rw-card-normal" : "rw-card-lembur")
+        ],
+        [
+            document.getElementById(isLembur ? "sg-card-jadwal1" : "sg-card-jadwal2"),
+            document.getElementById(isLembur ? "sg-card-jadwal2" : "sg-card-jadwal1")
+        ]
+    ];
+
+    pairs.forEach(([target, other]) => {
+        if (other) {
+            other.classList.remove(...allRings);
+        }
+        if (target) {
+            target.classList.remove(...allRings);
+            void target.offsetWidth; // trigger ulang animasi pop
+            target.classList.add("is-active", "ring-2", ringClass);
+        }
+    });
+};
+</script>
 
 
 </body>
