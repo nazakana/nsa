@@ -1013,6 +1013,94 @@ html.dark-mode-active #greeting-icon-container {
   }
 </style>
 
+<style>
+@keyframes aptFadeBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 2px #831843, 0 0 0 5px rgba(219, 39, 119, 0.28);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 2px #be185d, 0 0 0 8px rgba(131, 24, 67, 0.08);
+  }
+}
+
+.apt-btn-blink {
+  animation: aptFadeBlink 2.4s ease-in-out infinite;
+  will-change: opacity, transform, box-shadow;
+}
+.apt-btn-blink:hover,
+.apt-btn-blink:focus-visible {
+  animation-play-state: paused;
+  opacity: 1;
+}
+
+@keyframes aptPointerNudge {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(3px, -2px) scale(1.12); }
+}
+.apt-pointer-nudge {
+  display: inline-block;
+  animation: aptPointerNudge 0.9s ease-in-out infinite;
+}
+
+@keyframes aptWorkBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+@keyframes aptArmMove {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-14deg); }
+}
+@keyframes aptGlowPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.94); }
+  50%      { opacity: 0.95; transform: scale(1.12); }
+}
+@keyframes aptClockSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes aptCardPop {
+  0%   { transform: scale(0.97); }
+  60%  { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+.apt-scene-card {
+  transition: transform 180ms ease, box-shadow 200ms ease;
+}
+.apt-scene-card.is-active {
+  animation: aptCardPop 300ms ease;
+}
+.apt-worker-a {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: aptWorkBob 1.9s ease-in-out infinite;
+}
+.apt-worker-b {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: aptWorkBob 1.9s ease-in-out 0.35s infinite;
+}
+.apt-arm {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: aptArmMove 0.95s ease-in-out infinite;
+}
+.apt-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aptGlowPulse 1.7s ease-in-out infinite;
+}
+.apt-clock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aptClockSpin 3.6s linear infinite;
+}
+</style>
+
+
 </head>
 
 
@@ -2938,15 +3026,50 @@ document.addEventListener('keydown', function(e) {
                     </div>
                 </div>
 
-                <h4 class="text-[11px] font-black text-pink-700 uppercase tracking-widest mt-2 px-1">Rincian Shift & Kehadiran:</h4>
+                <!-- HEADER + TOMBOL TRIGGER RIWAYAT (FULL WIDTH DI BAWAH TEKS) -->
+                <div class="flex flex-col gap-2 mt-2 px-1">
+                    <h4 class="text-[11px] font-black text-pink-700 uppercase tracking-widest">Rincian Shift &amp; Kehadiran:</h4>
+                    <button type="button"
+                            id="btn-cek-riwayat-apotek"
+                            onclick="bukaModalRiwayatApotek()"
+                            class="apt-btn-blink w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 border border-pink-900/40 text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer active:scale-[0.99] transition-transform">
+                        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                        <span>Cek Riwayat Penggajian</span>
+                        <i class="fa-solid fa-arrow-pointer text-sm apt-pointer-nudge"></i>
+                    </button>
+                </div>
 
                 <!-- 1. Shift 1 -->
-                <div class="bg-pink-900 border border-pink-800 p-3.5 sm:p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+                <div id="apt-card-shift1"
+                     onclick="if(typeof sorotShiftApotek==='function')sorotShiftApotek('normal')"
+                     class="apt-scene-card relative bg-pink-900 border border-pink-800 p-4 rounded-2xl shadow-sm flex flex-col gap-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-white block">1. Shift 1 (Pagi-Siang)</span>
-                        <span id="sg-lbl-shift1-apotek" class="text-[11px] font-extrabold text-pink-950 bg-pink-100 px-2.5 py-0.5 rounded-md inline-block mt-1 shadow-2xs">0 hari</span>
                     </div>
-                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-pink-800">
+
+                    <div class="relative w-full h-16 rounded-xl bg-pink-950/60 border border-pink-400/25 px-3 flex items-center justify-center overflow-hidden pointer-events-none">
+                        <span id="sg-lbl-shift1-apotek"
+                              class="z-20 absolute top-2.5 right-2.5 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-pink-100 text-pink-950 shadow-md flex flex-col items-center justify-center leading-none text-center select-none">
+                            <span class="text-xs sm:text-sm font-black tracking-tight">0</span>
+                            <span class="text-[8px] font-black uppercase tracking-wider mt-0.5">HARI</span>
+                        </span>
+                        <svg viewBox="0 0 104 56" class="w-full h-full max-w-[260px]" aria-label="Animasi Shift 1 Apotek">
+                            <rect x="10" y="43" width="84" height="5" rx="2.5" fill="#fbcfe8" opacity="0.35" />
+                            <rect x="42" y="36" width="20" height="8" rx="2" fill="#f472b6" opacity="0.6" />
+                            <g class="apt-worker-a">
+                                <circle cx="28" cy="18" r="6.5" fill="#fdf2f8" />
+                                <path d="M17 43 C17 31, 39 31, 39 43 Z" fill="#f472b6" />
+                                <path class="apt-arm" d="M34 34 L45 37" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                            <g class="apt-worker-b">
+                                <circle cx="72" cy="18" r="6.5" fill="#fbcfe8" />
+                                <path d="M61 43 C61 31, 83 31, 83 43 Z" fill="#ec4899" />
+                                <path class="apt-arm" d="M68 34 L57 37" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full pt-2 border-t border-pink-800">
                         <span class="text-xs font-bold text-pink-300">X</span>
                         <div class="relative rounded-xl shadow-inner shrink-0 flex-1 sm:flex-initial">
                             <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
@@ -2958,12 +3081,36 @@ document.addEventListener('keydown', function(e) {
                 </div>
 
                 <!-- 2. Shift 2 -->
-                <div class="bg-pink-900 border border-pink-800 p-3.5 sm:p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+                <div id="apt-card-shift2"
+                     onclick="if(typeof sorotShiftApotek==='function')sorotShiftApotek('normal')"
+                     class="apt-scene-card relative bg-pink-900 border border-pink-800 p-4 rounded-2xl shadow-sm flex flex-col gap-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-white block">2. Shift 2 (Siang-Malam)</span>
-                        <span id="sg-lbl-shift2-apotek" class="text-[11px] font-extrabold text-pink-950 bg-pink-100 px-2.5 py-0.5 rounded-md inline-block mt-1 shadow-2xs">0 hari</span>
                     </div>
-                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-pink-800">
+
+                    <div class="relative w-full h-16 rounded-xl bg-pink-950/60 border border-pink-400/25 px-3 flex items-center justify-center overflow-hidden pointer-events-none">
+                        <span id="sg-lbl-shift2-apotek"
+                              class="z-20 absolute top-2.5 right-2.5 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-pink-100 text-pink-950 shadow-md flex flex-col items-center justify-center leading-none text-center select-none">
+                            <span class="text-xs sm:text-sm font-black tracking-tight">0</span>
+                            <span class="text-[8px] font-black uppercase tracking-wider mt-0.5">HARI</span>
+                        </span>
+                        <svg viewBox="0 0 104 56" class="w-full h-full max-w-[260px]" aria-label="Animasi Shift 2 Apotek">
+                            <rect x="10" y="43" width="84" height="5" rx="2.5" fill="#fbcfe8" opacity="0.35" />
+                            <rect x="42" y="36" width="20" height="8" rx="2" fill="#f472b6" opacity="0.6" />
+                            <g class="apt-worker-a">
+                                <circle cx="28" cy="18" r="6.5" fill="#fdf2f8" />
+                                <path d="M17 43 C17 31, 39 31, 39 43 Z" fill="#db2777" />
+                                <path class="apt-arm" d="M34 34 L45 37" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                            <g class="apt-worker-b">
+                                <circle cx="72" cy="18" r="6.5" fill="#fbcfe8" />
+                                <path d="M61 43 C61 31, 83 31, 83 43 Z" fill="#f472b6" />
+                                <path class="apt-arm" d="M68 34 L57 37" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full pt-2 border-t border-pink-800">
                         <span class="text-xs font-bold text-pink-300">X</span>
                         <div class="relative rounded-xl shadow-inner shrink-0 flex-1 sm:flex-initial">
                             <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
@@ -2975,12 +3122,35 @@ document.addEventListener('keydown', function(e) {
                 </div>
 
                 <!-- 3. Lembur -->
-                <div class="bg-pink-900 border border-pink-800 p-3.5 sm:p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+                <div id="apt-card-lembur"
+                     onclick="if(typeof sorotShiftApotek==='function')sorotShiftApotek('lembur')"
+                     class="apt-scene-card relative bg-pink-900 border border-pink-800 p-4 rounded-2xl shadow-sm flex flex-col gap-3 cursor-pointer">
+                    <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-white block">3. Shift Lembur</span>
-                        <span id="sg-lbl-lembur-apotek" class="text-[11px] font-extrabold text-amber-950 bg-amber-200 px-2.5 py-0.5 rounded-md inline-block mt-1 shadow-2xs">0 hari</span>
                     </div>
-                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-pink-800">
+
+                    <div class="relative w-full h-16 rounded-xl bg-pink-950/60 border border-amber-300/25 px-3 flex items-center justify-center overflow-hidden pointer-events-none">
+                        <span id="sg-lbl-lembur-apotek"
+                              class="z-20 absolute top-2.5 right-2.5 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-amber-200 text-amber-950 shadow-md flex flex-col items-center justify-center leading-none text-center select-none">
+                            <span class="text-xs sm:text-sm font-black tracking-tight">0</span>
+                            <span class="text-[8px] font-black uppercase tracking-wider mt-0.5">HARI</span>
+                        </span>
+                        <svg viewBox="0 0 104 56" class="w-full h-full max-w-[260px]" aria-label="Animasi Shift Lembur Apotek">
+                            <circle class="apt-glow" cx="76" cy="15" r="14" fill="#fbbf24" />
+                            <path d="M72 8 L80 8 L83 14 L69 14 Z" fill="#f59e0b" />
+                            <circle cx="22" cy="16" r="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+                            <line class="apt-clock" x1="22" y1="16" x2="22" y2="11.5" stroke="#92400e" stroke-width="2" stroke-linecap="round" />
+                            <rect x="24" y="43" width="62" height="5" rx="2.5" fill="#fcd34d" opacity="0.35" />
+                            <rect x="52" y="36" width="22" height="8" rx="2" fill="#f59e0b" opacity="0.6" />
+                            <g class="apt-worker-a">
+                                <circle cx="48" cy="20" r="6.5" fill="#fde68a" />
+                                <path d="M37 43 C37 32, 59 32, 59 43 Z" fill="#fbbf24" />
+                                <path class="apt-arm" d="M54 35 L66 37" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full pt-2 border-t border-pink-800">
                         <span class="text-xs font-bold text-pink-300">X</span>
                         <div class="relative rounded-xl shadow-inner shrink-0 flex-1 sm:flex-initial">
                             <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
@@ -7590,9 +7760,16 @@ document.addEventListener("DOMContentLoaded", function() {
             absenLain: absen
         };
 
-        if (lblShift1Apotek) lblShift1Apotek.innerText = s1 + " hari";
-        if (lblShift2Apotek) lblShift2Apotek.innerText = s2 + " hari";
-        if (lblLemburApotek) lblLemburApotek.innerText = lbr + " hari";
+        function setBadgeHariApotek_(el, jumlah) {
+            if (!el) return;
+            const angkaEl = el.querySelector("span:first-child");
+            if (angkaEl) angkaEl.textContent = String(jumlah);
+            else el.textContent = jumlah + " hari";
+        }
+
+        setBadgeHariApotek_(lblShift1Apotek, s1);
+        setBadgeHariApotek_(lblShift2Apotek, s2);
+        setBadgeHariApotek_(lblLemburApotek, lbr);
         if (lblKhususCountApotek) lblKhususCountApotek.innerText = listKhusus.length + " event";
 
         if (outLiburApotek) outLiburApotek.innerText = lbrTerjadwal + " hari";
@@ -8435,6 +8612,156 @@ window.tampilkanGambarSlipApotek = function(indexSelected) {
     if (containerImg) containerImg.classList.remove("hidden");
 };
 });
+
+
+const URL_RIWAYAT_APOTEK = "https://script.google.com/macros/s/AKfycbyaIs8XEx7yTbfn3tmg1uwInOmV3XJr4Y8kcifT2kWtvzJpI8xV98-_ExV6PXs2-1cS4Q/exec";
+let riwayatApotekRows = [];
+let riwayatApotekSelected = null;
+
+window.sorotShiftApotek = function(jenis) {
+    const isLembur = jenis === "lembur";
+    const ringClass = isLembur ? "ring-amber-400" : "ring-pink-500";
+    const allClasses = ["ring-2", "ring-pink-500", "ring-amber-400", "is-active"];
+
+    const pairs = [
+        [
+            document.getElementById(isLembur ? "rw-apt-card-lembur" : "rw-apt-card-normal"),
+            document.getElementById(isLembur ? "rw-apt-card-normal" : "rw-apt-card-lembur")
+        ],
+        [
+            document.getElementById(isLembur ? "apt-card-lembur" : "apt-card-shift1"),
+            document.getElementById(isLembur ? "apt-card-shift1" : "apt-card-shift2")
+        ],
+        [
+            document.getElementById(isLembur ? "apt-card-lembur" : "apt-card-shift2"),
+            document.getElementById(isLembur ? "apt-card-shift2" : "apt-card-shift1")
+        ]
+    ];
+
+    pairs.forEach(([target, other]) => {
+        if (other && other !== target) other.classList.remove(...allClasses);
+        if (target) {
+            target.classList.remove(...allClasses);
+            void target.offsetWidth;
+            target.classList.add("is-active", "ring-2", ringClass);
+        }
+    });
+};
+
+window.bukaModalRiwayatApotek = function() {
+    const selKaryawan = document.getElementById("gaji-pilih-karyawan-apotek");
+    const karyawan = selKaryawan ? selKaryawan.value : "";
+    if (!karyawan) {
+        alert("Pilih karyawan Apotek terlebih dahulu sebelum mengecek riwayat penggajian.");
+        return;
+    }
+
+    const modal = document.getElementById("modal-riwayat-apotek");
+    if (!modal) {
+        alert("Elemen #modal-riwayat-apotek tidak ditemukan di HTML.");
+        return;
+    }
+
+    const subtitle = document.getElementById("rw-apt-subtitle");
+    const selectPeriode = document.getElementById("rw-apt-select-periode");
+    const statusEl = document.getElementById("rw-apt-status");
+    const valNormal = document.getElementById("rw-apt-val-normal");
+    const valLembur = document.getElementById("rw-apt-val-lembur");
+
+    const namaMap = {
+        "Eka": "Eka Ainun Nisa",
+        "Dea": "Dea Nove Asyari",
+        "Fadilla": "Fadilla Nailul Wafa"
+    };
+
+    riwayatApotekRows = [];
+    riwayatApotekSelected = null;
+    if (subtitle) subtitle.innerText = `Karyawan: ${namaMap[karyawan] || karyawan}`;
+    if (valNormal) valNormal.innerText = "Rp 0";
+    if (valLembur) valLembur.innerText = "Rp 0";
+    if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Memuat periode...</option>`;
+    if (statusEl) {
+        statusEl.className = "text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
+        statusEl.innerText = "Mengambil data riwayat dari NSA Cloud...";
+        statusEl.classList.remove("hidden");
+    }
+
+    // Pastikan modal selalu muncul paling atas dan tidak terblokir opacity
+    modal.classList.remove("hidden", "opacity-0", "pointer-events-none");
+    modal.style.display = "flex";
+    modal.querySelector(".transform")?.classList.remove("scale-95");
+    modal.querySelector(".transform")?.classList.add("scale-100");
+
+    fetch(`${URL_RIWAYAT_APOTEK}?action=list&employee=${encodeURIComponent(karyawan)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.ok || !Array.isArray(data.rows) || data.rows.length === 0) {
+                if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Tidak ada data periode</option>`;
+                if (statusEl) statusEl.innerText = data.error || "Belum ada riwayat periode untuk karyawan ini.";
+                return;
+            }
+
+            riwayatApotekRows = data.rows;
+            if (statusEl) statusEl.classList.add("hidden");
+
+            selectPeriode.innerHTML = `<option value="" disabled selected>-- Pilih Bulan / Periode --</option>`;
+            data.rows.forEach((row, idx) => {
+                selectPeriode.insertAdjacentHTML("beforeend", `<option value="${idx}">${row.periode}</option>`);
+            });
+
+            const lastIdx = data.rows.length - 1;
+            selectPeriode.value = String(lastIdx);
+            window.onRiwayatApotekPeriodeChange(lastIdx);
+        })
+        .catch(err => {
+            console.error("Error riwayat apotek:", err);
+            if (selectPeriode) selectPeriode.innerHTML = `<option value="" disabled selected>Gagal memuat periode</option>`;
+            if (statusEl) statusEl.innerText = "Gagal terhubung ke Web App Riwayat Penggajian.";
+        });
+};
+
+window.tutupModalRiwayatApotek = function() {
+    const modal = document.getElementById("modal-riwayat-apotek");
+    if (!modal) return;
+    modal.classList.add("opacity-0", "pointer-events-none");
+    modal.style.display = "none";
+    modal.querySelector(".transform")?.classList.add("scale-95");
+    modal.querySelector(".transform")?.classList.remove("scale-100");
+};
+
+window.onRiwayatApotekPeriodeChange = function(idx) {
+    const row = riwayatApotekRows[Number(idx)];
+    if (!row) return;
+    riwayatApotekSelected = row;
+    const valNormal = document.getElementById("rw-apt-val-normal");
+    const valLembur = document.getElementById("rw-apt-val-lembur");
+    if (valNormal) valNormal.innerText = "Rp " + Number(row.normal || 0).toLocaleString("id-ID");
+    if (valLembur) valLembur.innerText = "Rp " + Number(row.lembur || 0).toLocaleString("id-ID");
+    window.sorotShiftApotek("normal");
+};
+
+window.terapkanRiwayatApotekKeForm = function() {
+    if (!riwayatApotekSelected) return;
+    const normalFmt = Number(riwayatApotekSelected.normal || 0).toLocaleString("id-ID");
+    const lemburFmt = Number(riwayatApotekSelected.lembur || 0).toLocaleString("id-ID");
+
+    const inRate1 = document.getElementById("sg-in-rate-shift1-apotek");
+    const inRate2 = document.getElementById("sg-in-rate-shift2-apotek");
+    const inLembur = document.getElementById("sg-in-rate-lembur-apotek");
+
+    [inRate1, inRate2].forEach(inp => {
+        if (inp) {
+            inp.value = normalFmt;
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+    });
+    if (inLembur) {
+        inLembur.value = lemburFmt;
+        inLembur.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    window.tutupModalRiwayatApotek();
+};
+
 </script>
 
 <script>
@@ -14443,5 +14770,87 @@ function attachNkResizeObserver() {
 window.addEventListener('resize', scheduleFitPreviewNotaKuitansi);
 window.addEventListener('orientationchange', scheduleFitPreviewNotaKuitansi);
 </script>
+
+<!-- MODAL RIWAYAT PENGGAJIAN APOTEK (MODE OWNER) -->
+<div id="modal-riwayat-apotek" class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="transform scale-95 transition-transform duration-200 w-full max-w-md bg-white rounded-2xl shadow-2xl border border-pink-100 overflow-hidden">
+        <div class="px-5 py-4 bg-pink-900 text-white flex items-center justify-between">
+            <div>
+                <h4 class="text-sm font-black uppercase tracking-wider">Riwayat Penggajian</h4>
+                <p id="rw-apt-subtitle" class="text-[11px] text-pink-200 font-semibold">Pilih karyawan terlebih dahulu</p>
+            </div>
+            <button type="button" onclick="tutupModalRiwayatApotek()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-5 flex flex-col gap-4">
+            <div>
+                <label for="rw-apt-select-periode" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">
+                    Pilih Periode Bulan:
+                </label>
+                <select id="rw-apt-select-periode" onchange="onRiwayatApotekPeriodeChange(this.value)" class="w-full bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs px-3 py-2.5 rounded-xl focus:border-pink-600 focus:outline-none">
+                    <option value="" disabled selected>-- Memuat periode... --</option>
+                </select>
+            </div>
+
+            <div id="rw-apt-status" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200"></div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div id="rw-apt-card-normal"
+                     onclick="sorotShiftApotek('normal')"
+                     class="apt-scene-card p-3 rounded-2xl bg-gradient-to-br from-pink-50 to-white border border-pink-200 flex flex-col gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded-full bg-pink-800 text-white text-[9px] font-black uppercase tracking-wider">Shift Normal</span>
+                    </div>
+                    <div class="w-full h-12 rounded-xl bg-pink-950/[0.04] flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 104 56" class="w-full h-full">
+                            <rect x="12" y="43" width="80" height="4" rx="2" fill="#be185d" opacity="0.3" />
+                            <g class="apt-worker-a">
+                                <circle cx="30" cy="20" r="6" fill="#be185d" />
+                                <path d="M20 43 C20 32, 40 32, 40 43 Z" fill="#db2777" />
+                            </g>
+                            <g class="apt-worker-b">
+                                <circle cx="72" cy="20" r="6" fill="#9d174d" />
+                                <path d="M62 43 C62 32, 82 32, 82 43 Z" fill="#ec4899" />
+                            </g>
+                        </svg>
+                    </div>
+                    <span id="rw-apt-val-normal" class="block text-sm font-black text-slate-900">Rp 0</span>
+                </div>
+
+                <div id="rw-apt-card-lembur"
+                     onclick="sorotShiftApotek('lembur')"
+                     class="apt-scene-card p-3 rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 flex flex-col gap-2 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider">Shift Lembur</span>
+                    </div>
+                    <div class="w-full h-12 rounded-xl bg-amber-950/[0.05] flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 104 56" class="w-full h-full">
+                            <circle class="apt-glow" cx="76" cy="15" r="13" fill="#f59e0b" />
+                            <circle cx="24" cy="17" r="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                            <line class="apt-clock" x1="24" y1="17" x2="24" y2="13" stroke="#92400e" stroke-width="2" stroke-linecap="round" />
+                            <g class="apt-worker-a">
+                                <circle cx="50" cy="21" r="6" fill="#b45309" />
+                                <path d="M40 43 C40 32, 60 32, 60 43 Z" fill="#f59e0b" />
+                            </g>
+                        </svg>
+                    </div>
+                    <span id="rw-apt-val-lembur" class="block text-sm font-black text-slate-900">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="tutupModalRiwayatApotek()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+                    Tutup
+                </button>
+                <button type="button" onclick="terapkanRiwayatApotekKeForm()" class="px-4 py-2 rounded-xl text-xs font-black text-white bg-pink-700 hover:bg-pink-800 cursor-pointer">
+                    Gunakan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
