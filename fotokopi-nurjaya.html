@@ -1103,6 +1103,22 @@ html.dark-mode-active #greeting-icon-container {
 }
 </style>
 
+<style>
+.nsa-modal-fixed {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 99999 !important;
+}
+</style>
+
 </head>
 
 
@@ -1753,100 +1769,6 @@ html.dark-mode-active #greeting-icon-container {
 
 
 
-<!-- ==================== POPUP / MODAL CONTAINERS (DI LUAR FADE-IN) ==================== -->
-
-<!-- MODAL 1: TUTUP KASIR TERBARU -->
-<div id="modal-pendapatan" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4 transition-all duration-300">
-    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-white relative my-auto animate-in fade-in zoom-in-95 duration-200">
-        <div class="sticky top-0 bg-white/90 backdrop-blur px-6 py-4 border-b border-green-100 flex justify-between items-center z-10 rounded-t-[28px]">
-            <span class="text-xs font-black text-white uppercase tracking-widest bg-emerald-600 px-3 py-1 rounded-full">Laporan Harian</span>
-            <button onclick="tutupModal('modal-pendapatan')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-green-100 hover:text-green-700 flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        
-        <div class="p-6 md:p-8">
-            <h4 class="text-xl md:text-2xl font-black text-gray-900 mb-6 uppercase leading-tight">
-                Tutup Kasir Terbaru <br> 
-                <span id="hari-terbaru-tgl" class="text-green-700 font-bold text-lg md:text-xl">...</span>
-            </h4>
-
-            <div class="space-y-4 text-gray-700 text-sm md:text-base leading-relaxed font-medium">
-                <!-- 1. PENDAPATAN KOTOR -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Pendapatan Kotor : <span id="hari-terbaru-kotor" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 2. METERAI TERJUAL (DENGAN SUB-ITEM) -->
-                <div class="flex flex-col gap-3">
-                    <div class="flex gap-4 items-center">
-                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                        <p>Meterai Terjual : <span id="hari-terbaru-meterai" class="font-bold text-gray-950">0</span> PCS</p>
-                    </div>
-                    
-                    <!-- SUB-ITEM: POKOK & LABA (MENJOROK & FONT SERAGAM) -->
-                    <div class="ml-4 pl-4 sm:ml-5 sm:pl-5 border-l-2 border-green-100 space-y-3">
-                        <div class="flex gap-3 items-center">
-                            <div class="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600 text-xs">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </div>
-                            <p>Pokok : <span id="hari-terbaru-meterai-pokok" class="font-bold text-gray-950">Rp 0</span></p>
-                        </div>
-                        <div class="flex gap-3 items-center">
-                            <div class="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600 text-xs">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </div>
-                            <p>Laba : <span id="hari-terbaru-meterai-laba" class="font-bold text-green-600">Rp 0</span></p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 3. METERAI QRIS -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Meterai Terjual (QRIS) : <span id="hari-terbaru-meterai-qris" class="font-bold text-gray-950">0</span> PCS</p>
-                </div>
-                
-                <!-- 4. PENDAPATAN QRIS -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Pendapatan (QRIS) : <span id="hari-terbaru-qris" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 5. UANG MAKAN -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Uang Makan : <span id="hari-terbaru-makan" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 6. PENGELUARAN KASIR -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Pengeluaran Kasir : <span id="hari-terbaru-pengeluaran" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 7. TABUNGAN A -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>Tabungan (A) : <span id="hari-terbaru-tabungan-a" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 8. TABUNGAN B -->
-                <div class="flex gap-4 items-center">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
-                    <p>TABUNGAN (B) : <span id="hari-terbaru-tabungan-b" class="font-bold text-gray-950">Rp 0</span></p>
-                </div>
-                
-                <!-- 9. TARGET TERPENUHI -->
-                <div class="flex gap-4 items-center pt-3 border-t-2 border-green-100 mt-2">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-flag-checkered"></i></div>
-                    <p>TARGET TERPENUHI : <span id="hari-terbaru-target" class="font-black px-3 py-1 rounded-lg text-sm uppercase shadow-inner">...</span></p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
 
 
@@ -17089,6 +17011,102 @@ track.addEventListener('pointerdown', (e) => {
   muatSaldoBuku();
 })();
 </script>
+
+
+<!-- ==================== POPUP / MODAL CONTAINERS (DI LUAR FADE-IN) ==================== -->
+
+<!-- MODAL 1: TUTUP KASIR TERBARU -->
+<div id="modal-pendapatan" class="nsa-modal-fixed fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[99999] hidden items-center justify-center p-4 transition-opacity duration-200">
+    <div class="w-full max-w-2xl max-h-[88dvh] overflow-y-auto overscroll-contain rounded-[28px] bg-white relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div class="sticky top-0 bg-white/90 backdrop-blur px-6 py-4 border-b border-green-100 flex justify-between items-center z-10 rounded-t-[28px]">
+            <span class="text-xs font-black text-white uppercase tracking-widest bg-emerald-600 px-3 py-1 rounded-full">Laporan Harian</span>
+            <button onclick="tutupModal('modal-pendapatan')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-green-100 hover:text-green-700 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <div class="p-6 md:p-8">
+            <h4 class="text-xl md:text-2xl font-black text-gray-900 mb-6 uppercase leading-tight">
+                Tutup Kasir Terbaru <br> 
+                <span id="hari-terbaru-tgl" class="text-green-700 font-bold text-lg md:text-xl">...</span>
+            </h4>
+
+            <div class="space-y-4 text-gray-700 text-sm md:text-base leading-relaxed font-medium">
+                <!-- 1. PENDAPATAN KOTOR -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Pendapatan Kotor : <span id="hari-terbaru-kotor" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 2. METERAI TERJUAL (DENGAN SUB-ITEM) -->
+                <div class="flex flex-col gap-3">
+                    <div class="flex gap-4 items-center">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                        <p>Meterai Terjual : <span id="hari-terbaru-meterai" class="font-bold text-gray-950">0</span> PCS</p>
+                    </div>
+                    
+                    <!-- SUB-ITEM: POKOK & LABA (MENJOROK & FONT SERAGAM) -->
+                    <div class="ml-4 pl-4 sm:ml-5 sm:pl-5 border-l-2 border-green-100 space-y-3">
+                        <div class="flex gap-3 items-center">
+                            <div class="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600 text-xs">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+                            <p>Pokok : <span id="hari-terbaru-meterai-pokok" class="font-bold text-gray-950">Rp 0</span></p>
+                        </div>
+                        <div class="flex gap-3 items-center">
+                            <div class="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600 text-xs">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+                            <p>Laba : <span id="hari-terbaru-meterai-laba" class="font-bold text-green-600">Rp 0</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3. METERAI QRIS -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Meterai Terjual (QRIS) : <span id="hari-terbaru-meterai-qris" class="font-bold text-gray-950">0</span> PCS</p>
+                </div>
+                
+                <!-- 4. PENDAPATAN QRIS -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Pendapatan (QRIS) : <span id="hari-terbaru-qris" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 5. UANG MAKAN -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Uang Makan : <span id="hari-terbaru-makan" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 6. PENGELUARAN KASIR -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Pengeluaran Kasir : <span id="hari-terbaru-pengeluaran" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 7. TABUNGAN A -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>Tabungan (A) : <span id="hari-terbaru-tabungan-a" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 8. TABUNGAN B -->
+                <div class="flex gap-4 items-center">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    <p>TABUNGAN (B) : <span id="hari-terbaru-tabungan-b" class="font-bold text-gray-950">Rp 0</span></p>
+                </div>
+                
+                <!-- 9. TARGET TERPENUHI -->
+                <div class="flex gap-4 items-center pt-3 border-t-2 border-green-100 mt-2">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-sm"><i class="fa-solid fa-flag-checkered"></i></div>
+                    <p>TARGET TERPENUHI : <span id="hari-terbaru-target" class="font-black px-3 py-1 rounded-lg text-sm uppercase shadow-inner">...</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 
