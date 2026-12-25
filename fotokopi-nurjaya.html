@@ -885,6 +885,136 @@ html.dark-mode-active #greeting-icon-container {
   animation-duration: 0.75s;
 }
 </style>
+
+<style>
+#nsaSaldoStackTrack {
+  touch-action: pan-y;
+}
+
+.nsa-buku-card {
+  position: absolute;
+  width: min(370px, 78vw);
+  aspect-ratio: 37 / 24;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    filter 0.28s ease;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nsa-buku-card.is-dragging {
+  transition: none;
+}
+
+.nsa-buku-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nsa-buku-card.is-flipped .nsa-buku-card-inner {
+  transform: rotateX(180deg);
+}
+
+.nsa-buku-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.nsa-buku-front {
+  background: #064e3b;
+}
+
+.nsa-buku-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(110deg, #065f46 25%, #10b981 45%, #065f46 65%);
+  background-size: 220% 100%;
+  animation: nsaBukuShimmer 1.35s linear infinite;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.nsa-buku-front.is-loaded .nsa-buku-skeleton {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nsa-buku-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.nsa-buku-front.is-loaded img {
+  opacity: 1;
+}
+
+@keyframes nsaBukuShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+
+
+.nsa-buku-back {
+  transform: rotateX(180deg);
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  gap: 6px;
+}
+
+#nsaSaldoStackTrack {
+  height: 202px;
+  touch-action: pan-y;
+}
+
+.nsa-buku-card {
+  width: min(302px, 68vw);
+  aspect-ratio: 37 / 24;
+}
+
+@media (max-width: 640px) {
+  #nsaSaldoStackTrack {
+    height: 168px;
+  }
+
+  .nsa-buku-card {
+    width: min(252px, 68vw);
+    aspect-ratio: 37 / 24;
+  }
+}
+</style>
+
 </head>
 
 
@@ -1226,6 +1356,46 @@ html.dark-mode-active #greeting-icon-container {
         </div>
     </button>
 </div>
+
+<!-- CEK SALDO BUKU KEUANGAN (CARD STACK 37:24 + FLIP VERTIKAL) -->
+<section id="nsaSaldoBukuSection" class="relative overflow-hidden mt-3.5 rounded-[20px] bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900 p-3 sm:p-3.5 text-white shadow-md shadow-emerald-950/25 border border-emerald-400/35 select-none">
+  <!-- ORNAMEN GLOW HALUS -->
+  <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-emerald-300/20 blur-2xl pointer-events-none"></div>
+  <div class="absolute -bottom-12 -left-10 w-36 h-36 rounded-full bg-teal-400/15 blur-2xl pointer-events-none"></div>
+
+  <div class="relative z-10 flex items-start justify-between gap-2 mb-2.5">
+    <div class="flex flex-col gap-1 min-w-0">
+      <h4 class="inline-flex items-center gap-1.5 w-fit max-w-full px-2.5 py-1 rounded-xl bg-white text-emerald-800 text-[11px] sm:text-xs font-extrabold leading-none shadow-xs border border-emerald-200/80 truncate">
+        <i class="fa-solid fa-book-open text-[10px] text-emerald-700"></i>
+        <span class="truncate">Cek Saldo Buku Keuangan</span>
+      </h4>
+      <p id="nsaSaldoUpdatedAt" class="text-[10px] sm:text-[11px] text-emerald-100/90 font-medium leading-tight pl-0.5 break-words">
+        Terakhir diperbarui: <br>Memuat Tanggal...
+      </p>
+    </div>
+    <div class="flex items-center gap-1.5 flex-shrink-0 pt-0.5">
+      <button type="button" id="btnPrevBukuSaldo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md active:scale-95 shadow-xs flex items-center justify-center text-xs transition-colors" aria-label="Buku sebelumnya">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button type="button" id="btnNextBukuSaldo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md active:scale-95 shadow-xs flex items-center justify-center text-xs transition-colors" aria-label="Buku berikutnya">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" id="btnRefreshBukuSaldo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md active:scale-95 shadow-xs flex items-center justify-center text-xs transition-colors" aria-label="Refresh saldo">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+    </div>
+  </div>
+
+<div id="nsaSaldoStackViewport" class="relative z-10 w-full overflow-hidden rounded-2xl py-2 bg-slate-950/30 backdrop-blur-sm border border-white/15 shadow-inner">
+    <div id="nsaSaldoViewportSkeleton" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4 transition-opacity duration-300">
+      <div class="w-[min(252px,68vw)] sm:w-[min(302px,68vw)] aspect-[37/24] rounded-2xl border border-white/20 shadow-lg flex flex-col items-center justify-center gap-2 text-emerald-100/90" style="background: linear-gradient(110deg, rgba(6, 95, 70, 0.72) 25%, rgba(16, 185, 129, 0.42) 45%, rgba(6, 95, 70, 0.72) 65%); background-size: 220% 100%; animation: nsaBukuShimmer 1.35s linear infinite;">
+        <i class="fa-solid fa-layer-group text-base text-emerald-200 animate-pulse"></i>
+        <span class="text-[10px] font-semibold tracking-wide">Menyiapkan kartu buku...</span>
+      </div>
+    </div>
+    <div id="nsaSaldoStackTrack" class="relative flex items-center justify-center w-full h-[168px] sm:h-[202px]" style="perspective: 1100px;"></div>
+  </div>
+</section>
 </div>
        
 
@@ -2715,17 +2885,46 @@ function closePdfModal() {
             </select>
 
             <div id="sg-wrapper-uang-rajin-dinamis" class="flex items-center gap-2 justify-end">
-                <span class="text-xs font-bold text-emerald-300">Total =</span>
-                <span id="sg-out-rajin-status" class="text-[11px] font-bold text-emerald-200 bg-slate-950/80 border border-emerald-500/30 px-3 py-1.5 rounded-xl italic">
-                    Pilih status terlebih dahulu
-                </span>
+            <span class="text-xs font-bold text-emerald-300">Total =</span>
+            <span id="sg-out-rajin-status" class="text-[11px] font-bold text-emerald-200 bg-slate-950/80 border border-emerald-500/30 px-3 py-1.5 rounded-xl italic">
+                Pilih status terlebih dahulu
+            </span>
+        </div>
+    </div>
+	</div>
+
+    <!-- CARD 9: POTONGAN -->
+    <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="max-w-md">
+                <span class="text-xs font-black text-emerald-100 block">9. Potongan / Kasbon</span>
+                <p class="text-[10px] text-emerald-200/80 italic leading-normal mt-0.5">
+                    (Potongan lainnya, misalnya kasbon, denda, atau kebijakan owner)
+                </p>
             </div>
+            <button type="button" id="sg-btn-tambah-potongan" class="self-end sm:self-start px-3.5 py-2 rounded-xl bg-rose-400 hover:bg-rose-300 text-rose-950 font-black text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> Tambah poin potongan
+            </button>
+        </div>
+        <div id="sg-wrapper-potongan-dinamis" class="flex flex-col gap-2"></div>
+        <div class="flex items-center justify-between pt-2 border-t border-emerald-700/60 text-xs">
+            <span class="font-bold text-rose-300">Total Potongan (-)</span>
+            <span id="sg-out-total-potongan-lain" class="font-mono font-black text-rose-200 bg-slate-950/80 border border-rose-500/30 px-3 py-1.5 rounded-xl">Rp 0</span>
         </div>
     </div>
 
-    <!-- CARD PEMBULATAN KHUSUS -->
-    <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+
+
+<!-- HITUNGAN AKHIR & TOMBOL GENERATE -->
+    <div class="border-t-2 border-dashed border-slate-200/80 pt-4 mt-2 flex flex-col gap-3">
+        <!-- TOTAL HITUNGAN GAJI -->
+        <div class="bg-emerald-700 text-white p-4 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 border border-emerald-600">
+            <span class="text-xs font-black uppercase tracking-wider shrink-0">Total Hitungan Gaji:</span>
+            <span id="sg-out-total-gaji-bersih" class="text-lg sm:text-xl font-black tracking-wide text-right block">Rp 0</span>
+        </div>
+
+        <!-- PEMBULATAN KHUSUS -->
+        <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 p-4 rounded-2xl text-white shadow-md border border-emerald-700/50 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="max-w-md">
                 <span class="text-xs font-black text-emerald-100 block">Pembulatan Khusus <span class="text-emerald-300 font-normal">(Kebijakan Owner)</span></span>
                 <p class="text-[10px] text-emerald-200/80 italic leading-normal mt-0.5">
@@ -2733,28 +2932,18 @@ function closePdfModal() {
                 </p>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-start">
-                <!-- ISIAN FORM OWNER (PUTIH) -->
                 <div class="relative rounded-xl shadow-md bg-white">
                     <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">Rp</span>
                     <input type="text" id="sg-in-pembulatan" class="sg-input-clean w-44 bg-white border border-slate-300 text-slate-800 font-extrabold text-xs pl-8 pr-3 py-2 rounded-xl focus:border-emerald-600 focus:outline-none text-right" placeholder="0">
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- HITUNGAN AKHIR & TOMBOL GENERATE -->
-    <div class="border-t-2 border-dashed border-slate-200/80 pt-4 mt-2 flex flex-col gap-3">
-        <!-- TOTAL HITUNGAN GAJI -->
-<div class="bg-emerald-700 text-white p-4 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 border border-emerald-600">
-    <span class="text-xs font-black uppercase tracking-wider shrink-0">Total Hitungan Gaji:</span>
-    <span id="sg-out-total-gaji-bersih" class="text-lg sm:text-xl font-black tracking-wide text-right block">Rp 0</span>
-</div>
-
-<!-- GAJI BERSIH DITERIMA -->
-<div class="bg-slate-950 text-amber-400 p-4 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 border border-slate-800">
-    <span class="text-xs font-black uppercase tracking-wider shrink-0">Gaji Bersih Diterima:</span>
-    <span id="sg-out-final-gaji" class="text-lg sm:text-xl font-black tracking-wide text-right block">Rp 0</span>
-</div>
+        <!-- GAJI BERSIH DITERIMA -->
+        <div class="bg-slate-950 text-amber-400 p-4 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 border border-slate-800">
+            <span class="text-xs font-black uppercase tracking-wider shrink-0">Gaji Bersih Diterima:</span>
+            <span id="sg-out-final-gaji" class="text-lg sm:text-xl font-black tracking-wide text-right block">Rp 0</span>
+        </div>
         
         <!-- ISIAN FORM OWNER (PUTIH) -->
         <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex flex-col gap-1.5">
@@ -8673,6 +8862,11 @@ document.addEventListener("DOMContentLoaded", function() {
     const selPoin          = document.getElementById("sg-sel-poin");
     const wrapperPoin      = document.getElementById("sg-wrapper-poin-dinamis");
 
+    // Elemen Potongan Tambahan (Poin 9)
+    const btnTambahPotongan    = document.getElementById("sg-btn-tambah-potongan");
+    const wrapperPotonganLain  = document.getElementById("sg-wrapper-potongan-dinamis");
+    const outTotalPotonganLain = document.getElementById("sg-out-total-potongan-lain");
+
     // Elemen Uang Rajin
     const selUangRajin     = document.getElementById("sg-sel-uang-rajin");
     const wrapperRajin     = document.getElementById("sg-wrapper-uang-rajin-dinamis");
@@ -9034,6 +9228,56 @@ if (valTambahanJam) {
             hitungUlangSemuaKomponenGaji();
         });
     }
+	
+	function perbaruiNomorPotongan() {
+        if (!wrapperPotonganLain) return;
+        const rows = wrapperPotonganLain.querySelectorAll(".sg-row-potongan");
+        rows.forEach((row, index) => {
+            const lbl = row.querySelector(".sg-lbl-nomor-potongan");
+            if (lbl) lbl.innerText = `${index + 1}.`;
+        });
+    }
+
+    if (btnTambahPotongan && wrapperPotonganLain) {
+        btnTambahPotongan.addEventListener("click", function() {
+            const nomorUrut = wrapperPotonganLain.querySelectorAll(".sg-row-potongan").length + 1;
+            const barisHtml = `
+                <div class="sg-row-potongan flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-2 flex-1">
+                        <span class="sg-lbl-nomor-potongan text-xs font-black text-rose-700 w-5 shrink-0">${nomorUrut}.</span>
+                        <input type="text" class="sg-in-potongan-ket w-full bg-white border border-slate-300 text-slate-800 font-bold text-xs px-3 py-2 rounded-xl focus:border-rose-600 focus:outline-none" placeholder="Deskripsi Potongan...">
+                    </div>
+                    <div class="flex items-center gap-2 justify-end">
+                        <div class="relative rounded-xl shadow-inner w-36 bg-white">
+                            <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">Rp</span>
+                            <input type="text" class="sg-in-potongan-rp sg-input-clean w-full bg-white border border-slate-300 text-slate-800 font-extrabold text-xs pl-8 pr-3 py-2 rounded-xl focus:border-rose-600 focus:outline-none text-right" placeholder="0">
+                        </div>
+                        <button type="button" class="sg-btn-hapus-potongan px-2.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer" title="Hapus poin potongan">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            wrapperPotonganLain.insertAdjacentHTML("beforeend", barisHtml);
+
+            const barisBaru = wrapperPotonganLain.lastElementChild;
+            const inputRpBaru = barisBaru.querySelector(".sg-in-potongan-rp");
+            const btnHapus = barisBaru.querySelector(".sg-btn-hapus-potongan");
+
+            pasangMaskingFormatTitik(inputRpBaru);
+            btnHapus.addEventListener("click", function() {
+                barisBaru.remove();
+                perbaruiNomorPotongan();
+                hitungUlangSemuaKomponenGaji();
+            });
+
+            hitungUlangSemuaKomponenGaji();
+        });
+    }
+
+    // =========================================================================
+    // 4. MESIN HITUNG OTOMATIS (REAL-TIME AUTO-CALCULATION)
+    // =========================================================================
 
     // =========================================================================
     // 4. MESIN HITUNG OTOMATIS (REAL-TIME AUTO-CALCULATION)
@@ -9104,13 +9348,23 @@ if (valTambahanJam) {
             }
         }
 
+       let rpTotalPotonganLain = 0;
+        if (wrapperPotonganLain) {
+            const inputsPotonganRp = wrapperPotonganLain.querySelectorAll(".sg-in-potongan-rp");
+            inputsPotonganRp.forEach(input => {
+                rpTotalPotonganLain += bersihkanAngkaMurni(input.value);
+            });
+        }
+        if (outTotalPotonganLain) outTotalPotonganLain.innerText = formatRupiah(rpTotalPotonganLain);
+
         const totalGajiOtomatis = 
             rpTotalJadwal2 + 
             rpTotalJadwal1 - 
             rpMinusPotongan + 
             rpPlusTambahan + 
             rpTotalPoinTambahan + 
-            rpUangRajin;
+            rpUangRajin -
+            rpTotalPotonganLain;
 
         if (outTotalGajiBersih) outTotalGajiBersih.innerText = formatRupiah(totalGajiOtomatis);
 
@@ -9186,6 +9440,8 @@ if (valTambahanJam) {
         if (inPembulatan) inPembulatan.value = "";
         if (selPoin) selPoin.value = "0";
         if (wrapperPoin) wrapperPoin.innerHTML = "";
+        if (wrapperPotonganLain) wrapperPotonganLain.innerHTML = "";
+        if (outTotalPotonganLain) outTotalPotonganLain.innerText = "Rp 0";
         
         if (selUangRajin) selUangRajin.selectedIndex = 0; 
         
@@ -9330,6 +9586,29 @@ if (valTambahanJam) {
                         }
                     });
                 }
+            }
+
+            if (containerBarisSlip && typeof wrapperPotonganLain !== 'undefined' && wrapperPotonganLain) {
+                const barisPotonganLama = containerBarisSlip.querySelectorAll(".baris-potongan-dinamis-pv");
+                barisPotonganLama.forEach(row => row.remove());
+
+                let nomorUrutPot = containerBarisSlip.querySelectorAll("tr").length + 1;
+                wrapperPotonganLain.querySelectorAll(".sg-row-potongan").forEach((blok, idx) => {
+                    const ket = blok.querySelector(".sg-in-potongan-ket")?.value.trim() || `Potongan ${idx + 1}`;
+                    const rp  = bersihkanAngkaMurni(blok.querySelector(".sg-in-potongan-rp")?.value);
+                    if (rp > 0) {
+                        const rowHtml = `
+                            <tr class="align-middle bg-white baris-potongan-dinamis-pv">
+                                <td class="py-1.5 text-center text-slate-400 font-bold border-r border-slate-300">${nomorUrutPot++}</td>
+                                <td class="py-1.5 pl-1 sm:pl-2 break-words font-bold text-rose-700 leading-tight border-r border-slate-300">${ket}</td>
+                                <td class="py-1.5 text-center text-slate-300 border-r border-slate-300">-</td>
+                                <td class="py-1.5 text-center text-slate-300 border-r border-slate-300">-</td>
+                                <td class="py-1.5 text-right pr-1 sm:pr-2 text-rose-700 font-bold tracking-tighter">-${rp.toLocaleString("id-ID")}</td>
+                            </tr>
+                        `;
+                        containerBarisSlip.insertAdjacentHTML("beforeend", rowHtml);
+                    }
+                });
             }
 
             if (pvRekapOtomatis) pvRekapOtomatis.innerText = typeof outTotalGajiBersih !== 'undefined' ? outTotalGajiBersih.innerText : "Rp 0";
@@ -16302,6 +16581,273 @@ window.sorotChipRiwayat = function(jenis) {
     });
 };
 </script>
+
+<script>
+(function () {
+  const SALDO_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx8ytEwCCXEW0zECTgvOLh1dBCcbaM6rjoSJjLRlODRVyWynA0orDkeheFK0vfZISNiKw/exec';
+
+  const BUKU_ITEMS = [
+    { key: 'penjualan_meterai', title: 'Buku Penjualan Meterai', img: 'assets/buku1.webp' },
+    { key: 'laba_meterai',      title: 'Buku Laba Harian Meterai', img: 'assets/buku2.webp' },
+    { key: 'tabungan_a',        title: 'Buku Tabungan A',         img: 'assets/buku3.webp' },
+    { key: 'tabungan_b',        title: 'Buku Tabungan B',         img: 'assets/buku4.webp' },
+    { key: 'sisa_akhir',        title: 'Buku Sisa Akhir',         img: 'assets/buku5.webp' }
+  ];
+
+  const track = document.getElementById('nsaSaldoStackTrack');
+  const indicator = document.getElementById('nsaSaldoIndicator');
+  const updatedAtEl = document.getElementById('nsaSaldoUpdatedAt');
+  const statusEl = document.getElementById('nsaSaldoStatus');
+  const btnPrev = document.getElementById('btnPrevBukuSaldo');
+  const btnNext = document.getElementById('btnNextBukuSaldo');
+  const btnRefresh = document.getElementById('btnRefreshBukuSaldo');
+
+  if (!track) return;
+
+  let activeIndex = 0;
+  let flippedIndex = null;
+  let saldoData = {
+    penjualan_meterai: 0,
+    laba_meterai: 0,
+    tabungan_a: 0,
+    tabungan_b: 0,
+    sisa_akhir: 0,
+    tanggal_diperbarui: '-'
+  };
+
+  function parseRupiah(val) {
+    if (typeof val === 'number') return Number.isFinite(val) ? Math.round(val) : 0;
+    const cleaned = String(val || '').replace(/[^\d-]/g, '');
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function formatRupiahGaris(val) {
+    return 'Rp ' + parseRupiah(val).toLocaleString('id-ID') + ',-';
+  }
+
+  function formatTanggalIndo(raw) {
+    if (!raw || raw === '-') return '-';
+    if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+      const d = new Date(raw);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+    }
+    return String(raw);
+  }
+
+  // Jarak melingkar terdekat agar stack terasa infinity ke kiri & kanan
+  function circularOffset(index, current, total) {
+    let diff = index - current;
+    const half = total / 2;
+    if (diff > half) diff -= total;
+    if (diff < -half) diff += total;
+    return diff;
+  }
+
+let dragDeltaRatio = 0;
+  let suppressClick = false;
+  const cardRefs = [];
+
+  function buildCardsOnce() {
+    track.innerHTML = '';
+    BUKU_ITEMS.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'nsa-buku-card';
+      card.dataset.index = String(idx);
+      card.innerHTML = `
+        <div class="nsa-buku-card-inner">
+          <div class="nsa-buku-face nsa-buku-front">
+            <div class="nsa-buku-skeleton">
+              <i class="fa-solid fa-circle-notch fa-spin text-lg text-emerald-200"></i>
+              <span class="text-[10px] font-semibold tracking-wide">Memuat sampul...</span>
+            </div>
+            <img src="${item.img}" alt="${item.title}" loading="lazy" draggable="false">
+          </div>
+          <div class="nsa-buku-face nsa-buku-back">
+            <div class="text-[11px] uppercase tracking-wider text-teal-200 font-semibold">Saldo Buku</div>
+            <div class="text-sm sm:text-base font-bold leading-snug">${item.title}</div>
+            <div class="w-16 h-px bg-white/30 my-0.5"></div>
+            <div class="text-lg sm:text-xl font-extrabold tracking-tight" data-saldo-nominal>Rp 0,-</div>
+          </div>
+        </div>
+      `;
+
+      const frontFace = card.querySelector('.nsa-buku-front');
+      const imgEl = card.querySelector('img');
+      if (frontFace && imgEl) {
+        const markLoaded = () => frontFace.classList.add('is-loaded');
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          markLoaded();
+        } else {
+          imgEl.addEventListener('load', markLoaded, { once: true });
+          imgEl.addEventListener('error', markLoaded, { once: true });
+        }
+      }
+
+      card.addEventListener('click', () => {
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
+        const total = BUKU_ITEMS.length;
+        const offset = circularOffset(idx, activeIndex, total);
+        if (offset !== 0) {
+          activeIndex = idx;
+          flippedIndex = null;
+          renderCards();
+          return;
+        }
+        flippedIndex = flippedIndex === idx ? null : idx;
+        renderCards();
+      });
+
+      track.appendChild(card);
+      cardRefs.push(card);
+    });
+  }
+
+  function hideViewportSkeleton() {
+    const skel = document.getElementById('nsaSaldoViewportSkeleton');
+    if (!skel || skel.dataset.done === '1') return;
+    skel.dataset.done = '1';
+    skel.style.opacity = '0';
+    setTimeout(() => skel.remove(), 320);
+  }
+
+  function renderCards(isDragging = false) {
+    if (cardRefs.length === 0) buildCardsOnce();
+    const total = BUKU_ITEMS.length;
+
+    BUKU_ITEMS.forEach((item, idx) => {
+      const card = cardRefs[idx];
+      const offset = circularOffset(idx, activeIndex, total) + dragDeltaRatio;
+      const absOffset = Math.abs(offset);
+
+      const isActiveCenter = Math.abs(circularOffset(idx, activeIndex, total)) === 0;
+      const shouldFlip = flippedIndex === idx && isActiveCenter;
+      card.classList.toggle('is-flipped', shouldFlip);
+      card.classList.toggle('is-dragging', isDragging);
+
+      const nominalEl = card.querySelector('[data-saldo-nominal]');
+      if (nominalEl) {
+        nominalEl.textContent = formatRupiahGaris(saldoData[item.key]);
+      }
+
+      const translateX = offset * 56;
+      const scale = offset === 0 ? 1 : Math.max(0.72, 0.82 - (Math.min(absOffset, 2) - 1) * 0.08);
+      const rotateY = Math.max(-18, Math.min(18, offset * -11));
+      const zIndex = 30 - Math.round(Math.min(absOffset, 3) * 10);
+      const opacity = absOffset > 1.8 ? 0 : (Math.abs(offset) < 0.25 ? 1 : 0.78);
+
+      card.style.zIndex = String(zIndex);
+      card.style.opacity = String(opacity);
+      card.style.pointerEvents = absOffset > 2.2 ? 'none' : 'auto';
+      card.style.filter = absOffset < 0.35 ? 'none' : 'brightness(0.9)';
+      card.style.transform = `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`;
+    });
+
+if (indicator) {
+      const flipLabel = flippedIndex === activeIndex ? ' • Saldo terbuka' : ' • Klik kartu untuk flip saldo';
+      indicator.textContent = `Buku ${activeIndex + 1} / ${total}${flipLabel}`;
+    }
+  }
+  function stepBuku(delta) {
+    const total = BUKU_ITEMS.length;
+    activeIndex = (activeIndex + delta + total) % total;
+    flippedIndex = null;
+    renderCards();
+  }
+
+  async function muatSaldoBuku() {
+    try {
+      if (statusEl) statusEl.textContent = 'Sinkronisasi...';
+      const res = await fetch(`${SALDO_WEB_APP_URL}?action=get`, { cache: 'no-store' });
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error((json && json.error) || 'Respon tidak valid');
+
+      const d = json.data || {};
+      saldoData = {
+        penjualan_meterai: d.penjualan_meterai ?? 0,
+        laba_meterai: d.laba_meterai ?? 0,
+        tabungan_a: d.tabungan_a ?? 0,
+        tabungan_b: d.tabungan_b ?? 0,
+        sisa_akhir: d.sisa_akhir ?? 0,
+        tanggal_diperbarui: d.tanggal_diperbarui || '-'
+      };
+
+      if (updatedAtEl) {
+        const tanggalFormatted = formatTanggalIndo(saldoData.tanggal_diperbarui);
+        updatedAtEl.innerHTML = `Terakhir Diperbarui:<br><span class="font-semibold text-white">${tanggalFormatted}</span>`;
+      }
+      if (statusEl) statusEl.textContent = 'Tersinkron';
+      renderCards();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'Gagal memuat';
+      renderCards();
+    }
+  }
+
+  // Dukungan swipe/drag horizontal di area stack
+// Dukungan swipe/drag horizontal real-time di area stack
+  let startX = 0;
+  let dragging = false;
+  let activePointerId = null;
+
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    startX = e.clientX;
+    dragging = true;
+    dragDeltaRatio = 0;
+    suppressClick = false;
+    activePointerId = e.pointerId;
+    try { track.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  track.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 8) suppressClick = true;
+    const width = track.clientWidth || 320;
+    dragDeltaRatio = Math.max(-1.1, Math.min(1.1, -(dx / (width * 0.55))));
+    renderCards(true);
+  });
+
+  function finishSwipe(e) {
+    if (!dragging) return;
+    if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+    const dx = e ? e.clientX - startX : 0;
+    dragging = false;
+    activePointerId = null;
+    dragDeltaRatio = 0;
+
+    if (Math.abs(dx) > 42) {
+      stepBuku(dx < 0 ? 1 : -1);
+    } else {
+      renderCards(false);
+      setTimeout(() => { suppressClick = false; }, 0);
+    }
+  }
+
+  track.addEventListener('pointerup', finishSwipe);
+  track.addEventListener('pointercancel', finishSwipe);
+
+  if (btnPrev) btnPrev.addEventListener('click', () => stepBuku(-1));
+  if (btnNext) btnNext.addEventListener('click', () => stepBuku(1));
+  if (btnRefresh) btnRefresh.addEventListener('click', muatSaldoBuku);
+
+  renderCards();
+  requestAnimationFrame(() => requestAnimationFrame(hideViewportSkeleton));
+  muatSaldoBuku();
+})();
+</script>
+
 
 
 </body>
