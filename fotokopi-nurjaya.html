@@ -16691,11 +16691,11 @@ let dragDeltaRatio = 0;
         }
       }
 
-      card.addEventListener('click', () => {
-        if (suppressClick) {
-          suppressClick = false;
-          return;
-        }
+      card.addEventListener('click', (e) => {
+        const wasDragged = suppressClick;
+        suppressClick = false;
+        if (wasDragged) return;
+
         const total = BUKU_ITEMS.length;
         const offset = circularOffset(idx, activeIndex, total);
         if (offset !== 0) {
@@ -16705,7 +16705,7 @@ let dragDeltaRatio = 0;
           return;
         }
         flippedIndex = flippedIndex === idx ? null : idx;
-        renderCards();
+        renderCards(false);
       });
 
       track.appendChild(card);
@@ -16800,8 +16800,12 @@ if (indicator) {
   let dragging = false;
   let activePointerId = null;
 
-  track.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') {
+      dragging = false;
+      suppressClick = false;
+      return;
+    }
     startX = e.clientX;
     dragging = true;
     dragDeltaRatio = 0;
@@ -16811,7 +16815,7 @@ if (indicator) {
   });
 
   track.addEventListener('pointermove', (e) => {
-    if (!dragging || e.pointerId !== activePointerId) return;
+    if (e.pointerType === 'mouse' || !dragging || e.pointerId !== activePointerId) return;
     const dx = e.clientX - startX;
     if (Math.abs(dx) > 8) suppressClick = true;
     const width = track.clientWidth || 320;
@@ -16820,9 +16824,11 @@ if (indicator) {
   });
 
   function finishSwipe(e) {
+    if (e && e.pointerType === 'mouse') return;
     if (!dragging) return;
     if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
     const dx = e ? e.clientX - startX : 0;
+    try { if (activePointerId !== null) track.releasePointerCapture(activePointerId); } catch (_) {}
     dragging = false;
     activePointerId = null;
     dragDeltaRatio = 0;
