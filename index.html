@@ -3982,45 +3982,7 @@ function tutupModalSemuaApp() {
     if (modal) modal.classList.remove('active');
 }
 
-// =========================================================================
-// LOGIK BANNER POP-UP "ADA YANG BARU!" (CUMA MUNCUL 1 KALI FIRST-TIME)
-// =========================================================================
 
-// Cek dan tampilkan otomatis saat index.html pertama kali dibuka
-window.addEventListener('DOMContentLoaded', () => {
-    const sudahLihat = localStorage.getItem('nsa_seen_new_app_feature');
-    
-    // Jika belum pernah lihat, tampilkan modalnya setelah delay halus 800ms
-    if (!sudahLihat) {
-        setTimeout(() => {
-            const modal = document.getElementById('modal-ada-yang-baru');
-            if (modal) modal.classList.add('active');
-        }, 800);
-    }
-});
-
-// Fungsi saat tombol "Lihat Semua App" diklik
-function aksiLihatFiturBaru() {
-    // 1. Catat flag di localStorage agar tidak muncul lagi
-    localStorage.setItem('nsa_seen_new_app_feature', 'true');
-    
-    // 2. Tutup modal banner
-    tutupModalAdaYangBaru();
-    
-    // 3. Buka modal daftar Semua App NJA
-    setTimeout(() => {
-        bukaModalSemuaApp();
-    }, 200);
-}
-
-// Fungsi jika pengguna memilih menutup via tombol X
-function tutupModalAdaYangBaru() {
-    // Tetap tandai sudah dilihat agar tidak mengganggu di kemudian hari
-    localStorage.setItem('nsa_seen_new_app_feature', 'true');
-    
-    const modal = document.getElementById('modal-ada-yang-baru');
-    if (modal) modal.classList.remove('active');
-}
 </script>
 
 
@@ -4210,29 +4172,7 @@ function tutupModalAdaYangBaru() {
     </div>
 </div>
 
-<!-- Modal Pop-Up Pengenalan "Ada yang Baru!" -->
-<div id="modal-ada-yang-baru" class="nsa-modal-overlay">
-    <div class="nsa-modal-card nsa-modal-announcement">
 
-        <span class="nsa-announcement-badge">
-            <i class="fas fa-sparkles"></i> FITUR BARU
-        </span>
-
-        <div class="nsa-announcement-icon">
-            <i class="fas fa-cubes"></i>
-        </div>
-
-        <h3 class="nsa-announcement-title">Ada yang baru!</h3>
-        <p class="nsa-announcement-desc">
-            Kini telah hadir daftar ekosistem lengkap aplikasi & data operasional di Nurjaya Abadi.
-        </p>
-
-        <button onclick="aksiLihatFiturBaru()" class="btn-announcement-action">
-            <span>Lihat Semua App</span>
-            <i class="fas fa-arrow-right"></i>
-        </button>
-    </div>
-</div>
 
 
 
