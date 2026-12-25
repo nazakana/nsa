@@ -1013,6 +1013,94 @@ html.dark-mode-active #greeting-icon-container {
     aspect-ratio: 37 / 24;
   }
 }
+
+/* Animasi Modal Flip & Zoom Saldo Buku (2-Side Solid Card) */
+#nsaSaldoModal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 99999 !important;
+  background-color: rgba(2, 6, 23, 0.32) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out, background-color 0.28s ease-out;
+}
+
+#nsaSaldoModal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  background-color: rgba(2, 6, 23, 0.56) !important;
+}
+
+#nsaSaldoModal.is-closing {
+  opacity: 0.85;
+  pointer-events: none;
+  background-color: rgba(2, 6, 23, 0.12) !important;
+  transition: opacity 0.48s ease-in, background-color 0.45s ease-in;
+}
+
+#nsaSaldoModalStage {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+#nsaSaldoModalCard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: translate3d(var(--flip-x, 0px), var(--flip-y, 0px), 0) scale(var(--flip-sx, 0.55), var(--flip-sy, 0.55)) rotateX(0deg);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.35);
+  border-radius: 22px;
+  will-change: transform;
+}
+
+#nsaSaldoModalCard.is-instant {
+  transition: none !important;
+}
+
+#nsaSaldoModal.is-open #nsaSaldoModalCard {
+  transform: translate3d(0px, 0px, 0) scale(1, 1) rotateX(180deg);
+  box-shadow: 0 28px 55px rgba(2, 6, 23, 0.62);
+}
+
+#nsaSaldoModal.is-closing #nsaSaldoModalCard {
+  transform: translate3d(var(--flip-x, 0px), var(--flip-y, 0px), 0) scale(var(--flip-sx, 0.55), var(--flip-sy, 0.55)) rotateX(0deg);
+  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.32);
+}
+
+.nsa-modal-face {
+  position: absolute;
+  inset: 0;
+  opacity: 1 !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+.nsa-modal-front {
+  transform: rotateX(0deg);
+  z-index: 2;
+}
+
+.nsa-modal-back {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+#nsaSaldoModal.is-open .nsa-modal-front {
+  z-index: 1;
+}
+
+#nsaSaldoModal.is-open .nsa-modal-back {
+  z-index: 2;
+}
 </style>
 
 </head>
@@ -1393,9 +1481,32 @@ html.dark-mode-active #greeting-icon-container {
         <span class="text-[10px] font-semibold tracking-wide">Menyiapkan kartu buku...</span>
       </div>
     </div>
-    <div id="nsaSaldoStackTrack" class="relative flex items-center justify-center w-full h-[168px] sm:h-[202px]" style="perspective: 1100px;"></div>
+<div id="nsaSaldoStackTrack" class="relative flex items-center justify-center w-full h-[168px] sm:h-[202px]" style="perspective: 1100px;"></div>
   </div>
 </section>
+
+<!-- MODAL FLIP & ZOOM SALDO BUKU -->
+<div id="nsaSaldoModal" class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true">
+  <div id="nsaSaldoModalStage" class="relative w-full max-w-[340px] sm:max-w-[420px] aspect-[37/24]" style="perspective: 1200px;">
+    <div id="nsaSaldoModalCard" class="relative w-full h-full">
+      <!-- Sisi Depan (Sampul Buku) -->
+      <div class="nsa-modal-face nsa-modal-front rounded-[22px] overflow-hidden border border-white/25 shadow-2xl bg-emerald-900">
+        <img id="nsaSaldoModalImg" src="" alt="" class="w-full h-full object-cover" draggable="false">
+      </div>
+      <!-- Sisi Belakang (Nominal Saldo) -->
+      <div class="nsa-modal-face nsa-modal-back rounded-[22px] border border-emerald-300/35 shadow-2xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900 text-white p-5 flex flex-col items-center justify-center text-center gap-2">
+        <button type="button" id="btnCloseSaldoModal" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-sm transition-colors" aria-label="Tutup modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-emerald-200 font-semibold">Saldo Buku</div>
+        <div id="nsaSaldoModalTitle" class="text-base sm:text-lg font-bold leading-snug max-w-[90%]">-</div>
+        <div class="w-20 h-px bg-white/30 my-1"></div>
+        <div id="nsaSaldoModalNominal" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Rp 0,-</div>
+        <div id="nsaSaldoModalDate" class="mt-2 text-[10px] sm:text-[11px] text-emerald-100/80 font-medium">-</div>
+      </div>
+    </div>
+  </div>
+</div>
 </div>
        
 
@@ -16602,7 +16713,130 @@ window.sorotChipRiwayat = function(jenis) {
   const btnNext = document.getElementById('btnNextBukuSaldo');
   const btnRefresh = document.getElementById('btnRefreshBukuSaldo');
 
+  const modalEl = document.getElementById('nsaSaldoModal');
+  const modalStage = document.getElementById('nsaSaldoModalStage');
+  const modalCard = document.getElementById('nsaSaldoModalCard');
+  const modalImg = document.getElementById('nsaSaldoModalImg');
+  const modalTitle = document.getElementById('nsaSaldoModalTitle');
+  const modalNominal = document.getElementById('nsaSaldoModalNominal');
+  const modalDate = document.getElementById('nsaSaldoModalDate');
+  const btnCloseModal = document.getElementById('btnCloseSaldoModal');
+
   if (!track) return;
+
+  let activeSourceCard = null;
+  let closeTimer = null;
+
+  function computeFlipVars(sourceEl) {
+    if (!sourceEl || !modalStage) {
+      return { x: 0, y: 0, sx: 0.55, sy: 0.55 };
+    }
+    const srcRect = sourceEl.getBoundingClientRect();
+    const dstRect = modalStage.getBoundingClientRect();
+    if (!srcRect.width || !srcRect.height || !dstRect.width || !dstRect.height) {
+      return { x: 0, y: 0, sx: 0.55, sy: 0.55 };
+    }
+    const srcCx = srcRect.left + srcRect.width / 2;
+    const srcCy = srcRect.top + srcRect.height / 2;
+    const dstCx = dstRect.left + dstRect.width / 2;
+    const dstCy = dstRect.top + dstRect.height / 2;
+    return {
+      x: srcCx - dstCx,
+      y: srcCy - dstCy,
+      sx: srcRect.width / dstRect.width,
+      sy: srcRect.height / dstRect.height
+    };
+  }
+
+  function applyFlipVars(vars) {
+    if (!modalCard) return;
+    modalCard.style.setProperty('--flip-x', `${vars.x.toFixed(1)}px`);
+    modalCard.style.setProperty('--flip-y', `${vars.y.toFixed(1)}px`);
+    modalCard.style.setProperty('--flip-sx', vars.sx.toFixed(4));
+    modalCard.style.setProperty('--flip-sy', vars.sy.toFixed(4));
+  }
+
+  function openSaldoModal(item, sourceCard = null) {
+    if (!modalEl || !item) return;
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    if (modalEl.parentElement !== document.body) {
+      document.body.appendChild(modalEl);
+    }
+
+    activeSourceCard = sourceCard || (cardRefs[activeIndex] ? cardRefs[activeIndex].querySelector('.nsa-buku-card-inner') || cardRefs[activeIndex] : null);
+
+    if (modalImg) {
+      const thumbEl = activeSourceCard ? activeSourceCard.querySelector('img') : null;
+      modalImg.src = (thumbEl && thumbEl.currentSrc) ? thumbEl.currentSrc : item.img;
+      modalImg.alt = item.title;
+    }
+    if (modalTitle) modalTitle.textContent = item.title;
+    if (modalNominal) modalNominal.textContent = formatRupiahGaris(saldoData[item.key]);
+    if (modalDate) {
+      modalDate.textContent = `Diperbarui: ${formatTanggalIndo(saldoData.tanggal_diperbarui)}`;
+    }
+
+    modalEl.classList.remove('is-closing', 'is-open');
+    modalEl.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (activeSourceCard) activeSourceCard.style.visibility = 'hidden';
+
+    if (modalCard) {
+      modalCard.classList.add('is-instant');
+      applyFlipVars(computeFlipVars(activeSourceCard));
+      modalEl.getBoundingClientRect();
+      modalCard.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modalCard.classList.remove('is-instant');
+          modalEl.classList.add('is-open');
+        });
+      });
+    } else {
+      modalEl.classList.add('is-open');
+    }
+  }
+
+  function closeSaldoModal() {
+    if (!modalEl || !modalEl.classList.contains('is-open')) return;
+    if (modalCard) {
+      modalCard.classList.add('is-instant');
+      applyFlipVars(computeFlipVars(activeSourceCard));
+      modalCard.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        modalCard.classList.remove('is-instant');
+        modalEl.classList.add('is-closing');
+        modalEl.classList.remove('is-open');
+      });
+    } else {
+      modalEl.classList.remove('is-open');
+    }
+
+    modalEl.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+
+    if (closeTimer) clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      modalEl.classList.remove('is-closing');
+      if (activeSourceCard) activeSourceCard.style.visibility = '';
+      closeTimer = null;
+    }, 640);
+  }
+
+  if (btnCloseModal) btnCloseModal.addEventListener('click', closeSaldoModal);
+  if (modalEl) {
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeSaldoModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalEl && modalEl.classList.contains('is-open')) {
+      closeSaldoModal();
+    }
+  });
 
   let activeIndex = 0;
   let flippedIndex = null;
@@ -16704,8 +16938,10 @@ let dragDeltaRatio = 0;
           renderCards();
           return;
         }
-        flippedIndex = flippedIndex === idx ? null : idx;
+        flippedIndex = null;
         renderCards(false);
+        const targetEl = card.querySelector('.nsa-buku-card-inner') || card;
+        openSaldoModal(item, targetEl);
       });
 
       track.appendChild(card);
@@ -16819,7 +17055,7 @@ track.addEventListener('pointerdown', (e) => {
     const dx = e.clientX - startX;
     if (Math.abs(dx) > 8) suppressClick = true;
     const width = track.clientWidth || 320;
-    dragDeltaRatio = Math.max(-1.1, Math.min(1.1, -(dx / (width * 0.55))));
+    dragDeltaRatio = Math.max(-1.1, Math.min(1.1, dx / (width * 0.55)));
     renderCards(true);
   });
 
