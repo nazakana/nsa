@@ -2946,51 +2946,439 @@ body {
 </style>
 
 <style id="patch-dynamic-island-stok-lite">
-  /* Matikan blur & shadow berlapis pada Dynamic Island agar tidak repaint berat */
-  #dynamic-island-stok.ios-liquid-glass-emerald,
-  #dynamic-island-stok .ios-notif-icon-box,
-  #dynamic-island-stok .ios-glass-scrollbar {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: 0 8px 20px rgba(6, 78, 59, 0.24) !important;
+  #dynamic-island-stok.nsa-split-island {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     contain: layout style;
   }
 
-  #dynamic-island-stok.ios-liquid-glass-emerald {
-    background: rgba(4, 120, 87, 0.96) !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    will-change: transform;
+  /* Frosted Glass + specular rim (tanpa blur berat & tanpa sheen animasi) */
+  #dynamic-island-stok .nsa-glass-pill {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(209, 250, 229, 0.54) 55%, rgba(167, 243, 208, 0.44) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 10px 26px rgba(2, 44, 34, 0.24),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(4, 120, 87, 0.18);
   }
 
-  #dynamic-island-stok .ios-notif-icon-box {
-    background: rgba(6, 78, 59, 0.92) !important;
-    box-shadow: none !important;
+  /* Lingkaran Kanan ala iOS Glass */
+  #dynamic-island-stok .nsa-glass-circle {
+    width: 60px;
+    height: 60px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(167, 243, 208, 0.58) 70%, rgba(110, 231, 183, 0.45) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 10px 26px rgba(2, 44, 34, 0.24),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.16s ease, background-color 0.16s ease;
   }
 
-  /* Hindari drop-shadow & transition-all di elemen anak */
-  #dynamic-island-stok [class*="drop-shadow"],
-  #dynamic-island-stok [class*="shadow-"] {
-    filter: none !important;
-    box-shadow: none !important;
+  #dynamic-island-stok .nsa-glass-circle:active {
+    transform: scale(0.93);
   }
 
-  #dynamic-island-stok button,
-  #dynamic-island-stok #island-collapsed-view {
-    transition-property: opacity, transform, background-color !important;
-    transition-duration: 0.16s !important;
+/* Backdrop blur ringan saat modal stok terbuka */
+/* Backdrop ringan tanpa blur berlapis */
+  .nsa-stok-backdrop {
+    display: none;
+    background: rgba(2, 44, 34, 0.46);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
   }
 
+  .nsa-stok-backdrop.is-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .nsa-stok-backdrop.is-closing {
+    display: flex;
+    opacity: 0;
+    transition: opacity 150ms ease-in;
+  }
+
+  /* Kartu modal terpusat: ringan, GPU-only */
+.nsa-stok-modal-card {
+    height: min(76vh, 600px);
+    min-height: 440px;
+    background: #ffffff;
+    border: 1px solid rgba(4, 120, 87, 0.16);
+    box-shadow: 0 18px 40px rgba(2, 44, 34, 0.28);
+    transform: translate3d(0, 14px, 0) scale(0.97);
+    opacity: 0;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
+    will-change: transform, opacity;
+  }
+
+  @media (max-height: 700px) {
+    .nsa-stok-modal-card {
+      height: min(74vh, 520px);
+      min-height: 380px;
+    }
+  }
+
+  .nsa-stok-backdrop.is-open .nsa-stok-modal-card {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  .nsa-stok-backdrop.is-closing .nsa-stok-modal-card {
+    transform: translate3d(0, 10px, 0) scale(0.98);
+    opacity: 0;
+    transition: transform 150ms ease-in, opacity 140ms ease-in;
+  }
+
+  /* Stagger halus pada baris list saat dibuka */
+  .nsa-stok-row {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: transform 180ms ease-out, opacity 180ms ease-out, background-color 140ms ease;
+  }
+
+  .nsa-stok-backdrop.is-open .nsa-stok-row {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: calc(min(var(--i, 0), 8) * 18ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nsa-stok-backdrop,
+    .nsa-stok-modal-card,
+    .nsa-stok-row {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+
+  /* Batasi tinggi scroll agar tidak menabrak "Welcome to NSA" di mobile */
+  #dynamic-island-stok #island-scrollable-list {
+    max-height: 9.5rem !important;
+  }
+
+  @media (min-width: 768px) {
+    #dynamic-island-stok #island-scrollable-list {
+      max-height: 13rem !important;
+    }
+  }
+
+  #dynamic-island-stok.is-expanded .nsa-glass-drawer {
+    display: block;
+  }
+
+  #dynamic-island-stok.is-expanded #btn-toggle-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Warna teks & scrollbar biar rapi di atas frosted white */
   #dynamic-island-stok #island-ticker-container {
-    transition-property: transform !important;
-    transition-duration: 0.3s !important;
+    transition: transform 0.28s ease-in-out;
     will-change: transform;
   }
 
-  #dynamic-island-stok .island-expand-wrapper {
-    will-change: grid-template-rows, opacity;
+  #dynamic-island-stok #island-scrollable-list::-webkit-scrollbar {
+    width: 4px;
+  }
+  #dynamic-island-stok #island-scrollable-list::-webkit-scrollbar-thumb {
+    background: rgba(4, 120, 87, 0.28);
+    border-radius: 9999px;
   }
 </style>
 
+<style>
+.nsa-ambient-panel {
+    position: relative;
+    overflow: hidden;
+    background: #047857;
+    --nsa-px: 0px;
+    --nsa-py: 0px;
+    --nsa-pulse: 1;
+}
+
+.nsa-ambient-panel .nsa-ambient-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    transform: translate3d(var(--nsa-px), var(--nsa-py), 0) scale(var(--nsa-pulse));
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.nsa-ambient-panel .nsa-float-slow,
+.nsa-ambient-panel .nsa-float-mid,
+.nsa-ambient-panel .nsa-drift-ring,
+.nsa-ambient-panel .nsa-drift-pill,
+.nsa-ambient-panel .nsa-wave-drift,
+.nsa-ambient-panel .nsa-doc-folder,
+.nsa-ambient-panel .nsa-doc-sheet,
+.nsa-ambient-panel .nsa-doc-badge {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform;
+}
+
+.nsa-ambient-panel .nsa-float-slow {
+    animation: nsaOrbSlow 7s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-float-mid {
+    animation: nsaOrbMid 8.5s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-drift-ring {
+    animation: nsaRingSpin 11s linear infinite;
+}
+
+.nsa-ambient-panel .nsa-drift-ring--left {
+    animation: nsaRingSpinReverse 14s linear infinite;
+}
+
+.nsa-ambient-panel .nsa-drift-pill {
+    animation: nsaPillFloat 5.5s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-wave-drift {
+    animation: nsaWaveMove 6.5s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-doc-folder {
+    animation: nsaFolderFloat 6.8s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-doc-sheet {
+    animation: nsaSheetFloat 7.4s ease-in-out infinite alternate;
+}
+
+.nsa-ambient-panel .nsa-doc-badge {
+    animation: nsaBadgeFloat 5.2s ease-in-out infinite alternate;
+}
+
+@media (max-width: 768px) {
+    .nsa-ambient-panel .nsa-drift-ring {
+        animation-duration: 8.5s;
+    }
+
+    .nsa-ambient-panel .nsa-drift-ring--left {
+        animation-duration: 10.5s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nsa-ambient-panel .nsa-ambient-svg,
+    .nsa-ambient-panel .nsa-float-slow,
+    .nsa-ambient-panel .nsa-float-mid,
+    .nsa-ambient-panel .nsa-drift-ring,
+    .nsa-ambient-panel .nsa-drift-ring--left,
+    .nsa-ambient-panel .nsa-drift-pill,
+    .nsa-ambient-panel .nsa-wave-drift,
+    .nsa-ambient-panel .nsa-doc-folder,
+    .nsa-ambient-panel .nsa-doc-sheet,
+    .nsa-ambient-panel .nsa-doc-badge {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@keyframes nsaOrbSlow {
+    0%   { transform: translate3d(-45px, -30px, 0) scale(0.96); }
+    100% { transform: translate3d(135px, 105px, 0) scale(1.18); }
+}
+
+@keyframes nsaOrbMid {
+    0%   { transform: translate3d(40px, 35px, 0) scale(0.98); }
+    100% { transform: translate3d(-145px, -110px, 0) scale(1.16); }
+}
+
+@keyframes nsaRingSpin {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.98); }
+    50%  { transform: translate3d(-35px, 28px, 0) rotate(180deg) scale(1.08); }
+    100% { transform: translate3d(0, 0, 0) rotate(360deg) scale(0.98); }
+}
+
+@keyframes nsaRingSpinReverse {
+    0%   { transform: translate3d(0, 0, 0) rotate(360deg) scale(1); }
+    50%  { transform: translate3d(28px, -22px, 0) rotate(180deg) scale(1.06); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes nsaPillFloat {
+    0%   { transform: translate3d(-25px, 18px, 0) rotate(-7deg); }
+    100% { transform: translate3d(115px, -75px, 0) rotate(7deg); }
+}
+
+@keyframes nsaWaveMove {
+    0%   { transform: translate3d(-65px, 18px, 0); }
+    100% { transform: translate3d(68px, -22px, 0); }
+}
+
+@keyframes nsaFolderFloat {
+    0%   { transform: translate3d(-18px, 14px, 0) rotate(-5deg); }
+    100% { transform: translate3d(48px, -26px, 0) rotate(4deg); }
+}
+
+@keyframes nsaSheetFloat {
+    0%   { transform: translate3d(20px, -18px, 0) rotate(6deg); }
+    100% { transform: translate3d(-52px, 32px, 0) rotate(-5deg); }
+}
+
+@keyframes nsaBadgeFloat {
+    0%   { transform: translate3d(-14px, -10px, 0) rotate(-3deg); }
+    100% { transform: translate3d(38px, 24px, 0) rotate(4deg); }
+}
+.nsa-demo-panel .nsa-demo-stage {
+    transform-box: fill-box;
+    transform-origin: 50% 92%;
+    animation: nsaMacOpenDesktop 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+@keyframes nsaMacOpenDesktop {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 72px, 0) scale(0.55);
+    }
+    65% {
+        opacity: 1;
+        transform: translate3d(0, -8px, 0) scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .nsa-demo-panel .nsa-demo-stage {
+        animation: nsaMacOpenMobile 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+}
+
+@keyframes nsaMacOpenMobile {
+    0% {
+        opacity: 0;
+        transform: translate3d(62px, -165px, 0) scale(0.40);
+    }
+    65% {
+        opacity: 1;
+        transform: translate3d(62px, -252px, 0) scale(0.71);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(62px, -245px, 0) scale(0.68);
+    }
+}
+
+/* Gerak pointer: baris 1 -> baris 2 (buka menu) -> opsi ke-2 di context menu */
+.nsa-demo-panel .nsa-demo-cursor {
+    transform-box: fill-box;
+    transform-origin: top left;
+    animation: nsaCursorSim 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+/* Highlight baris saat diklik */
+.nsa-demo-panel .nsa-demo-row--1 rect:first-child {
+    animation: nsaRowClick1 8s ease-in-out infinite;
+}
+
+.nsa-demo-panel .nsa-demo-row--2 rect:first-child {
+    animation: nsaRowClick2 8s ease-in-out infinite;
+}
+
+/* Context menu muncul setelah klik baris 2 */
+.nsa-demo-panel .nsa-context-menu {
+    transform-box: fill-box;
+    transform-origin: top left;
+    animation: nsaMenuPop 8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Flash opsi terpilih */
+.nsa-demo-panel .nsa-menu-pick {
+    animation: nsaPickFlash 8s ease-in-out infinite;
+}
+
+/* Toast konfirmasi muncul di akhir siklus */
+.nsa-demo-panel .nsa-demo-toast {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nsaToastPop 8s ease-out infinite;
+}
+
+/* Ripple saat klik */
+.nsa-demo-panel .nsa-click-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nsaRippleSim 8s ease-out infinite;
+}
+
+@keyframes nsaCursorSim {
+    0%    { transform: translate(620px, 640px) scale(1); }
+    16%   { transform: translate(265px, 392px) scale(1); }
+    20%   { transform: translate(265px, 392px) scale(0.84); }
+    24%   { transform: translate(265px, 392px) scale(1); }
+    40%   { transform: translate(275px, 448px) scale(1); }
+    44%   { transform: translate(275px, 448px) scale(0.84); }
+    48%   { transform: translate(275px, 448px) scale(1); }
+    66%   { transform: translate(455px, 488px) scale(1); }
+    70%   { transform: translate(455px, 488px) scale(0.82); }
+    74%   { transform: translate(455px, 488px) scale(1); }
+    92%   { transform: translate(560px, 315px) scale(1); }
+    100%  { transform: translate(620px, 640px) scale(1); }
+}
+
+@keyframes nsaRowClick1 {
+    0%, 19%, 28%, 100% { fill-opacity: 0.08; }
+    22%, 25%           { fill-opacity: 0.34; }
+}
+
+@keyframes nsaRowClick2 {
+    0%, 43%, 56%, 100% { fill-opacity: 0.08; }
+    46%, 53%           { fill-opacity: 0.36; }
+}
+
+@keyframes nsaMenuPop {
+    0%, 46%        { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.92); }
+    54%, 84%       { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    93%, 100%      { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.96); }
+}
+
+@keyframes nsaPickFlash {
+    0%, 68%        { fill-opacity: 0.22; }
+    72%, 82%       { fill-opacity: 0.72; }
+    86%, 100%      { fill-opacity: 0.22; }
+}
+
+@keyframes nsaToastPop {
+    0%, 71%        { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.92); }
+    77%, 90%       { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    97%, 100%      { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.96); }
+}
+
+@keyframes nsaRippleSim {
+    0%, 43%        { opacity: 0; transform: translate(275px, 448px) scale(0.3); }
+    46%            { opacity: 0.75; transform: translate(275px, 448px) scale(1.1); }
+    52%            { opacity: 0; transform: translate(275px, 448px) scale(2.1); }
+    69%            { opacity: 0; transform: translate(455px, 488px) scale(0.3); }
+    72%            { opacity: 0.75; transform: translate(455px, 488px) scale(1.1); }
+    78%, 100%      { opacity: 0; transform: translate(455px, 488px) scale(2.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nsa-demo-panel .nsa-demo-cursor,
+    .nsa-demo-panel .nsa-context-menu,
+    .nsa-demo-panel .nsa-demo-toast,
+    .nsa-demo-panel .nsa-click-ripple {
+        animation: none !important;
+    }
+}
+</style>
 
 </head>
 <body>
@@ -3001,17 +3389,139 @@ body {
 <div class="nsa-portal-wrapper">
     
 <!-- PANEL ATAS: LAYAR UTAMA LOCKSCREEN -->
-    <div class="nsa-left-panel">
-        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper1.webp');" aria-hidden="true"></div>
-        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper2.webp');" aria-hidden="true"></div>
-        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper3.webp');" aria-hidden="true"></div>
-        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper4.webp');" aria-hidden="true"></div>
-        <div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper5.webp');" aria-hidden="true"></div>
-		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper6.webp');" aria-hidden="true"></div>
-		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper7.webp');" aria-hidden="true"></div>
-		<div class="nsa-wallpaper-slide" style="background-image: url('assets/wallpaper8.webp');" aria-hidden="true"></div>
-    </div>
+<div class="nsa-left-panel nsa-ambient-panel nsa-demo-panel" aria-hidden="true">
+    <svg class="nsa-ambient-svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+            <linearGradient id="nsaBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#059669" />
+                <stop offset="55%" stop-color="#047857" />
+                <stop offset="100%" stop-color="#064e3b" />
+            </linearGradient>
+            <radialGradient id="nsaOrbMint" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#047857" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="nsaOrbTeal" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#064e3b" stop-opacity="0" />
+            </radialGradient>
+        </defs>
 
+        <rect width="800" height="1000" fill="url(#nsaBgGrad)" />
+
+        <!-- Orb melayang 1 -->
+        <g class="nsa-float-slow">
+            <circle cx="160" cy="210" r="240" fill="url(#nsaOrbMint)" />
+        </g>
+
+        <!-- Orb melayang 2 -->
+        <g class="nsa-float-mid">
+            <circle cx="650" cy="760" r="270" fill="url(#nsaOrbTeal)" />
+        </g>
+
+        <!-- Objek geometris tipis (ring kanan & kiri + pill) -->
+        <g class="nsa-drift-ring" fill="none" stroke="#a7f3d0" stroke-opacity="0.22" stroke-width="2">
+            <circle cx="610" cy="240" r="110" />
+            <circle cx="610" cy="240" r="155" stroke-dasharray="10 14" />
+        </g>
+
+        <g class="nsa-drift-ring nsa-drift-ring--left" fill="none" stroke="#a7f3d0" stroke-opacity="0.18" stroke-width="2">
+            <circle cx="190" cy="540" r="88" />
+            <circle cx="190" cy="540" r="126" stroke-dasharray="8 12" />
+        </g>
+
+        <g class="nsa-drift-pill">
+            <rect x="90" y="620" width="220" height="64" rx="32" fill="#ecfdf5" fill-opacity="0.08" stroke="#d1fae5" stroke-opacity="0.2" />
+        </g>
+
+        <!-- Objek administrasi: Folder arsip melayang -->
+        <g class="nsa-doc-folder" fill="#ecfdf5" fill-opacity="0.07" stroke="#d1fae5" stroke-opacity="0.26" stroke-width="2">
+            <path d="M110 250 H168 L184 270 H266 A14 14 0 0 1 280 284 V348 A14 14 0 0 1 266 362 H110 A14 14 0 0 1 96 348 V264 A14 14 0 0 1 110 250 Z" />
+            <line x1="122" y1="306" x2="220" y2="306" stroke-linecap="round" stroke-opacity="0.2" />
+        </g>
+
+        <!-- Objek administrasi: Lembar dokumen + garis teks -->
+        <g class="nsa-doc-sheet" fill="#ecfdf5" fill-opacity="0.08" stroke="#a7f3d0" stroke-opacity="0.25" stroke-width="2">
+            <rect x="525" y="455" width="118" height="154" rx="14" />
+            <path d="M614 455 V484 H643" fill="none" stroke-opacity="0.28" />
+            <line x1="548" y1="514" x2="618" y2="514" stroke-linecap="round" stroke-opacity="0.22" />
+            <line x1="548" y1="542" x2="606" y2="542" stroke-linecap="round" stroke-opacity="0.18" />
+            <line x1="548" y1="570" x2="592" y2="570" stroke-linecap="round" stroke-opacity="0.16" />
+        </g>
+
+        <!-- Objek administrasi: Badge / checklist kecil -->
+        <g class="nsa-doc-badge" fill="#ecfdf5" fill-opacity="0.09" stroke="#d1fae5" stroke-opacity="0.28" stroke-width="2">
+            <rect x="335" y="165" width="96" height="44" rx="22" />
+            <path d="M358 187 L367 196 L383 179" fill="none" stroke="#a7f3d0" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="395" y1="187" x2="414" y2="187" stroke-linecap="round" stroke-opacity="0.35" />
+        </g>
+        <!-- Kurva halus bawah -->
+        <path class="nsa-wave-drift"
+              d="M-80 860 Q 220 760, 460 870 T 920 830 L 920 1060 L -80 1060 Z"
+              fill="#022c22" fill-opacity="0.28" />
+			  
+			  <!-- Simulasi Mini UI Demo: Window + Context Menu + Pointer -->
+        <g class="nsa-demo-stage">
+            <!-- Kartu jendela arsip mini -->
+            <rect x="115" y="295" width="430" height="270" rx="22"
+                  fill="#022c22" fill-opacity="0.34" stroke="#a7f3d0" stroke-opacity="0.28" stroke-width="2" />
+
+            <!-- Topbar window -->
+            <circle cx="152" cy="330" r="6" fill="#6ee7b7" fill-opacity="0.65" />
+            <circle cx="174" cy="330" r="6" fill="#a7f3d0" fill-opacity="0.45" />
+            <circle cx="196" cy="330" r="6" fill="#d1fae5" fill-opacity="0.3" />
+            <rect x="226" y="322" width="140" height="16" rx="8" fill="#ecfdf5" fill-opacity="0.14" />
+
+            <!-- Item baris menu/file (target klik) -->
+            <g class="nsa-demo-row nsa-demo-row--1">
+                <rect x="145" y="368" width="250" height="44" rx="12" fill="#ecfdf5" fill-opacity="0.08" />
+                <rect x="163" y="383" width="96" height="12" rx="6" fill="#ecfdf5" fill-opacity="0.32" />
+            </g>
+
+            <g class="nsa-demo-row nsa-demo-row--2">
+                <rect x="145" y="424" width="250" height="44" rx="12" fill="#ecfdf5" fill-opacity="0.08" />
+                <rect x="163" y="439" width="124" height="12" rx="6" fill="#ecfdf5" fill-opacity="0.24" />
+            </g>
+
+            <g class="nsa-demo-row nsa-demo-row--3">
+                <rect x="145" y="480" width="250" height="44" rx="12" fill="#ecfdf5" fill-opacity="0.08" />
+                <rect x="163" y="495" width="84" height="12" rx="6" fill="#ecfdf5" fill-opacity="0.24" />
+            </g>
+
+            <!-- Popup Context Menu yang muncul & memilih opsi -->
+            <g class="nsa-context-menu">
+                <rect x="355" y="405" width="225" height="164" rx="16"
+                      fill="#064e3b" fill-opacity="0.92" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="2" />
+                <rect x="371" y="423" width="193" height="36" rx="10" fill="#ecfdf5" fill-opacity="0.06" />
+                <rect x="387" y="436" width="108" height="10" rx="5" fill="#ecfdf5" fill-opacity="0.55" />
+
+                <!-- Opsi terpilih (highlight aktif) -->
+                <rect class="nsa-menu-pick" x="371" y="467" width="193" height="36" rx="10" fill="#10b981" fill-opacity="0.45" />
+                <rect x="387" y="480" width="126" height="10" rx="5" fill="#ffffff" fill-opacity="0.9" />
+
+                <rect x="371" y="511" width="193" height="36" rx="10" fill="#ecfdf5" fill-opacity="0.06" />
+                <rect x="387" y="524" width="92" height="10" rx="5" fill="#ecfdf5" fill-opacity="0.45" />
+            </g>
+
+            <!-- Toast / status konfirmasi setelah opsi dipilih -->
+            <g class="nsa-demo-toast">
+                <rect x="370" y="255" width="210" height="42" rx="21"
+                      fill="#ecfdf5" fill-opacity="0.18" stroke="#a7f3d0" stroke-opacity="0.65" stroke-width="2" />
+                <circle cx="395" cy="276" r="7" fill="#6ee7b7" />
+                <rect x="412" y="270" width="132" height="12" rx="6" fill="#ffffff" fill-opacity="0.88" />
+            </g>
+
+            <!-- Ripple klik -->
+            <circle class="nsa-click-ripple" cx="0" cy="0" r="18" fill="none" stroke="#ffffff" stroke-width="3" />
+
+            <!-- Pointer kursor komputer (bergerak looping) -->
+            <g class="nsa-demo-cursor">
+                <path d="M0 0 L0 34 L9 26 L16 40 L22 37 L15 23 L27 23 Z"
+                      fill="#ffffff" stroke="#022c22" stroke-width="2" stroke-linejoin="round" />
+            </g>
+        </g>
+    </svg>
+</div>
     <!-- OVERLAY GRADASI PUTIH TERDEPAN (DESKTOP SAJA) -->
     <div class="nsa-seam-fade-desktop" aria-hidden="true"></div>
 	
@@ -7568,13 +8078,13 @@ function scrollMenuSlider(direction) {
             const smartStok = dapatkanFormatSmartStok(rawStok);
 
             const chipClass = smartStok.isHabis 
-                ? "bg-rose-600/85 text-white border-[1.5px] animate-border-pulse-fast" 
-                : "bg-white/20 text-white border border-white/30";
+                ? "bg-rose-600 text-white" 
+                : "bg-emerald-700/12 text-emerald-900 border border-emerald-700/20";
 
             htmlContent += `
-                <div class="h-[28px] flex items-center justify-between gap-2 text-white truncate">
-                    <span class="truncate text-white text-xs sm:text-[13px] font-semibold tracking-tight flex-1 leading-none drop-shadow-xs">${nama}</span>
-                    <span class="px-2.5 py-1 text-[9px] font-extrabold rounded-full ${chipClass} shrink-0 uppercase tracking-wider leading-none flex items-center justify-center">
+                <div class="h-[24px] flex items-center justify-between gap-2 truncate">
+                    <span class="truncate text-emerald-950 text-xs sm:text-[13px] font-semibold tracking-tight flex-1 leading-none">${nama}</span>
+                    <span class="px-2 py-0.5 text-[9px] font-extrabold rounded-full ${chipClass} shrink-0 uppercase tracking-wider leading-none flex items-center justify-center">
                         ${smartStok.label}
                     </span>
                 </div>
@@ -7587,46 +8097,53 @@ function scrollMenuSlider(direction) {
     }
 
     // 2. Render mode daftar lengkap scrollable (saat di-expand)
-    function renderIslandScrollableListHTML() {
+function renderIslandScrollableListHTML() {
         const listEl = document.getElementById("island-scrollable-list");
         if (!listEl) return;
 
-        if (islandItemsData.length === 0) {
-            listEl.innerHTML = `<p class="text-center text-xs text-white/75 py-3">Tidak ada data barang.</p>`;
+        const filtered = islandItemsData.filter((item) => {
+            const smartStok = dapatkanFormatSmartStok(item["Stok Saat Ini"] || "");
+            if (islandActiveFilter === "habis") return smartStok.isHabis;
+            if (islandActiveFilter === "ada") return !smartStok.isHabis;
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<p class="text-center text-xs text-emerald-900/65 py-4">Tidak ada barang untuk filter ini.</p>`;
             return;
         }
 
-        let listHTML = "";
-        islandItemsData.forEach((item, idx) => {
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((item, idx) => {
             const nama = item["Nama Barang"] || "-";
-            const rawStok = item["Stok Saat Ini"] || "";
-            const smartStok = dapatkanFormatSmartStok(rawStok);
+            const smartStok = dapatkanFormatSmartStok(item["Stok Saat Ini"] || "");
+            const chipClass = smartStok.isHabis
+                ? "bg-rose-600 text-white"
+                : "bg-emerald-700/12 text-emerald-900 border border-emerald-700/20";
 
-            const chipClass = smartStok.isHabis 
-                ? "bg-rose-600/90 text-white border border-rose-200/80" 
-                : "bg-white/20 text-white border border-white/30";
-
-            listHTML += `
-                <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors">
-                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <span class="text-[10px] font-bold text-white/60 w-4 shrink-0">${idx + 1}.</span>
-                        <span class="text-xs font-semibold text-white truncate">${nama}</span>
-                    </div>
-                    <span class="px-2.5 py-1 text-[9px] font-extrabold rounded-full ${chipClass} shrink-0 uppercase tracking-wider leading-none">
-                        ${smartStok.label}
-                    </span>
+            const row = document.createElement("div");
+            row.className = "nsa-stok-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-900/10";
+            row.style.setProperty("--i", String(idx));
+            row.innerHTML = `
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="text-[10px] font-bold text-emerald-900/50 w-5 shrink-0">${idx + 1}.</span>
+                    <span class="text-xs font-semibold text-emerald-950 truncate">${nama}</span>
                 </div>
+                <span class="px-2 py-0.5 text-[9px] font-extrabold rounded-full ${chipClass} shrink-0 uppercase tracking-wider leading-none">
+                    ${smartStok.label}
+                </span>
             `;
+            fragment.appendChild(row);
         });
 
-        listEl.innerHTML = listHTML;
+        listEl.replaceChildren(fragment);
     }
 
     function mulaiBergulirIslandTicker() {
         hentikanBergulirIslandTicker();
         if (isIslandExpanded || islandItemsData.length <= 1) return;
 
-        const ITEM_HEIGHT = 28;
+        const ITEM_HEIGHT = 24;
 
         islandIntervalTimer = setInterval(() => {
             if (isIslandExpanded) return;
@@ -7650,60 +8167,122 @@ function scrollMenuSlider(direction) {
         }
     }
 
-function setExpandIsland(expand) {
-    const islandEl = document.getElementById("dynamic-island-stok");
-    const collapsedView = document.getElementById("island-collapsed-view");
-    const expandedSubtitle = document.getElementById("island-expanded-subtitle");
-    const expandHint = document.getElementById("island-expand-hint");
-    const btnClose = document.getElementById("btn-close-island");
-    const timeLabel = document.getElementById("island-time-label");
+let stokModalCloseTimer = null;
+    let islandActiveFilter = "all";
 
-    if (!islandEl || isIslandExpanded === expand) return;
-    isIslandExpanded = expand;
+    function setExpandIsland(expand) {
+        const islandEl = document.getElementById("dynamic-island-stok");
+        const backdropEl = document.getElementById("nsa-stok-modal-backdrop");
+        const toggleText = document.getElementById("btn-toggle-text");
+        const toggleBtn = document.getElementById("btn-toggle-island");
+        const subtitleEl = document.getElementById("nsa-stok-modal-subtitle");
 
-    if (expand) {
-        hentikanBergulirIslandTicker();
-        islandEl.classList.add("is-expanded");
-        if (collapsedView) collapsedView.classList.add("hidden");
-        if (expandHint) expandHint.classList.add("hidden");
-        if (expandedSubtitle) expandedSubtitle.classList.remove("hidden");
-        if (btnClose) btnClose.classList.remove("hidden");
-        if (timeLabel) timeLabel.classList.add("hidden");
-    } else {
-        islandEl.classList.remove("is-expanded");
-        if (collapsedView) collapsedView.classList.remove("hidden");
-        if (expandHint) expandHint.classList.remove("hidden");
-        if (expandedSubtitle) expandedSubtitle.classList.add("hidden");
-        if (btnClose) btnClose.classList.add("hidden");
-        if (timeLabel) timeLabel.classList.remove("hidden");
-        mulaiBergulirIslandTicker();
+        if (!islandEl || !backdropEl || isIslandExpanded === expand) return;
+        isIslandExpanded = expand;
+
+        if (stokModalCloseTimer) {
+            clearTimeout(stokModalCloseTimer);
+            stokModalCloseTimer = null;
+        }
+
+        if (expand) {
+            hentikanBergulirIslandTicker();
+            renderIslandScrollableListHTML();
+            if (subtitleEl) {
+                subtitleEl.textContent = islandItemsData.length > 0
+                    ? `Daftar lengkap (${islandItemsData.length} item)`
+                    : "Daftar lengkap pantauan stok barang";
+            }
+
+            backdropEl.classList.remove("is-closing", "is-open");
+            backdropEl.setAttribute("aria-hidden", "false");
+            backdropEl.style.display = "flex";
+
+            // Paksa 1 frame state awal agar transisi CSS selalu jalan
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    backdropEl.classList.add("is-open");
+                });
+            });
+
+            islandEl.classList.add("is-expanded");
+
+            if (toggleText) toggleText.textContent = "TUTUP";
+            if (toggleBtn) toggleBtn.setAttribute("aria-label", "Tutup daftar stok");
+        } else {
+            backdropEl.classList.remove("is-open");
+            backdropEl.classList.add("is-closing");
+
+            if (toggleText) toggleText.textContent = "BUKA";
+            if (toggleBtn) toggleBtn.setAttribute("aria-label", "Buka daftar stok");
+
+            stokModalCloseTimer = setTimeout(() => {
+                backdropEl.classList.remove("is-closing");
+                backdropEl.style.display = "none";
+                backdropEl.setAttribute("aria-hidden", "true");
+                islandEl.classList.remove("is-expanded");
+                mulaiBergulirIslandTicker();
+            }, 160);
+        }
     }
-}
 
     function pasangEventInteraksi() {
         const islandEl = document.getElementById("dynamic-island-stok");
-        const btnClose = document.getElementById("btn-close-island");
+        const toggleBtn = document.getElementById("btn-toggle-island");
+        const pillEl = islandEl ? islandEl.querySelector(".nsa-glass-pill") : null;
+        const backdropEl = document.getElementById("nsa-stok-modal-backdrop");
+        const closeBtn = document.getElementById("btn-close-stok-modal");
         if (!islandEl) return;
 
-        // Klik kartu untuk expand (jika belum expand)
-        islandEl.addEventListener("click", (e) => {
-            if (!isIslandExpanded) {
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
-                setExpandIsland(true);
-            }
-        });
+                setExpandIsland(!isIslandExpanded);
+            });
+        }
 
-        // Klik tombol X untuk menutup kembali
-        if (btnClose) {
-            btnClose.addEventListener("click", (e) => {
+        if (pillEl) {
+            pillEl.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setExpandIsland(!isIslandExpanded);
+            });
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
                 setExpandIsland(false);
             });
         }
+		
+		const filterWrap = document.getElementById("nsa-stok-filters");
+        if (filterWrap) {
+            filterWrap.addEventListener("click", (e) => {
+                const btn = e.target.closest(".nsa-filter-btn");
+                if (!btn) return;
+                islandActiveFilter = btn.dataset.filter || "all";
+                filterWrap.querySelectorAll(".nsa-filter-btn").forEach((el) => {
+                    const active = el === btn;
+                    el.classList.toggle("is-active", active);
+                    el.classList.toggle("bg-emerald-700", active);
+                    el.classList.toggle("text-white", active);
+                    el.classList.toggle("bg-emerald-900/10", !active);
+                    el.classList.toggle("text-emerald-900", !active);
+                });
+                renderIslandScrollableListHTML();
+            });
+        }
 
-        // Klik di luar area notifikasi untuk menutup otomatis
-        document.addEventListener("click", (e) => {
-            if (isIslandExpanded && !islandEl.contains(e.target)) {
+        if (backdropEl) {
+            backdropEl.addEventListener("click", (e) => {
+                if (e.target === backdropEl && isIslandExpanded) {
+                    setExpandIsland(false);
+                }
+            });
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && isIslandExpanded) {
                 setExpandIsland(false);
             }
         });
@@ -8257,72 +8836,88 @@ function setExpandIsland(expand) {
     </div>
 </div>
 
-<!-- ================= iOS Liquid Glass Notification Ticker Stok ================= -->
-<div id="dynamic-island-stok" class="ios-liquid-glass-emerald fixed top-3.5 left-1/2 -translate-x-1/2 md:left-4 md:translate-x-0 z-50 w-[calc(100%-1.5rem)] max-w-md md:w-96 text-white rounded-[26px] pt-3 px-3 pb-2 cursor-pointer select-none overflow-hidden">
-    
-    <!-- BARIS UTAMA (SELALU TAMPIL) -->
-    <div class="flex items-center gap-3">
-        <!-- IKON APP ALA iOS (SQUIRCLE GLASS + TITIK MERAH STATIS) -->
-        <div class="ios-notif-icon-box">
-            <i class="fa-solid fa-boxes-stacked text-sm drop-shadow-xs"></i>
-            <span class="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-rose-500 border-[1.5px] border-white shadow-xs"></span>
-        </div>
+<!-- ================= iOS Glass Split Floating Stock Bar (NSA) ================= -->
+<div id="dynamic-island-stok" class="nsa-split-island fixed top-3.5 left-1/2 -translate-x-1/2 md:left-4 md:translate-x-0 z-50 w-[calc(100%-1.5rem)] max-w-md md:w-[420px] select-none">
 
-        <!-- KONTEN HEADER & TICKER RINGKAS -->
-        <div class="flex-1 min-w-0 flex flex-col justify-center">
+    <!-- BARIS ATAS: KAPSUL KIRI + LINGKARAN KANAN (ALA iOS GLASS) -->
+    <div class="flex items-center gap-2.5">
+        <!-- KAPSUL KIRI: TICKER STOK -->
+        <div class="nsa-glass-pill flex-1 min-w-0 rounded-full px-4 py-2.5 cursor-pointer">
             <div class="flex items-center justify-between gap-2 mb-0.5">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/90 drop-shadow-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-950/90 truncate">
                         INFO STOK • NSA
                     </span>
-                    <span id="island-count-badge" class="hidden px-1.5 py-0.5 text-[9px] font-extrabold rounded-full bg-white/20 text-white border border-white/25 leading-none">
+                    <span id="island-count-badge" class="hidden px-1.5 py-0.5 text-[9px] font-extrabold rounded-full bg-emerald-700/15 text-emerald-900 border border-emerald-700/20 leading-none shrink-0">
                         0
                     </span>
                 </div>
-
-                <div class="flex items-center gap-1.5">
-                    <span id="island-time-label" class="text-[10px] font-medium text-white/75">
-                        sekarang
-                    </span>
-                    <!-- Tombol Tutup (Muncul saat mode Expand) -->
-                    <button type="button" id="btn-close-island" aria-label="Tutup daftar stok" class="hidden w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 active:scale-90 text-white flex items-center justify-center transition-all">
-                        <i class="fa-solid fa-xmark text-[10px]"></i>
-                    </button>
-                </div>
+                <span id="island-time-label" class="text-[10px] font-medium text-emerald-900/60 shrink-0">
+                    sekarang
+                </span>
             </div>
 
-            <!-- TICKER BERGULIR (OTOMATIS SEMBUNYI SAAT EXPAND) -->
-            <div id="island-collapsed-view" class="relative w-full h-[28px] overflow-hidden transition-opacity duration-200">
-                <div id="island-ticker-container" class="absolute w-full transition-transform duration-500 ease-in-out top-0 left-0">
-                    <span class="block text-white/80 italic text-xs leading-[28px] truncate">Memuat data barang...</span>
+            <!-- TICKER BERGULIR -->
+            <div id="island-collapsed-view" class="relative w-full h-[24px] overflow-hidden">
+                <div id="island-ticker-container" class="absolute w-full top-0 left-0">
+                    <span class="block text-emerald-900/65 italic text-xs leading-[24px] truncate">Memuat data barang...</span>
                 </div>
             </div>
 
             <!-- SUBTITLE SAAT EXPAND -->
-            <p id="island-expanded-subtitle" class="hidden text-[11px] font-medium text-emerald-50/90 leading-tight">
+            <p id="island-expanded-subtitle" class="hidden text-[11px] font-semibold text-emerald-800 leading-[24px] truncate">
                 Daftar lengkap pantauan stok barang
             </p>
         </div>
+
+        <!-- LINGKARAN KANAN: ICON BARANG + BUKA (PANAH BAWAH) -->
+        <button type="button" id="btn-toggle-island" aria-label="Buka daftar stok" class="nsa-glass-circle shrink-0 flex flex-col items-center justify-center rounded-full cursor-pointer">
+            <i id="btn-toggle-icon" class="fa-solid fa-boxes-stacked text-[16px] text-emerald-900 leading-none"></i>
+            <span class="flex items-center gap-0.5 mt-1 text-[9px] font-bold text-emerald-950/85 leading-none">
+                <span id="btn-toggle-text" class="uppercase">buka</span>
+                <i id="btn-toggle-arrow" class="fa-solid fa-chevron-down text-[7px] transition-transform duration-200"></i>
+            </span>
+        </button>
     </div>
 
-    <!-- HINT PETUNJUK KLIK DI BAWAH (OTOMATIS HILANG SAAT EXPAND) -->
-    <div id="island-expand-hint" class="mt-1.5 pt-1 border-t border-white/10 flex flex-col items-center justify-center leading-none text-white/70">
-        <span class="text-[9px] font-medium tracking-wide lowercase">luaskan</span>
-        <i class="fa-solid fa-chevron-down text-[8px] mt-0.5 opacity-80"></i>
-    </div>
+</div>
 
-    <!-- AREA LIST SCROLLABLE (MUNCUL SAAT DIKLIK / EXPAND) -->
-    <div id="island-expanded-view" class="island-expand-wrapper">
-        <div class="island-expand-inner">
-            <div class="mt-3 pt-2.5 pb-1 border-t border-white/20">
-                <div id="island-scrollable-list" class="max-h-60 overflow-y-auto pr-1 space-y-1.5 ios-glass-scrollbar">
-                    <!-- Item list dirender otomatis via JS -->
+<!-- ================= Modal Stok Terpusat (FLIP Jelly dari Chip) ================= -->
+<div id="nsa-stok-modal-backdrop" class="nsa-stok-backdrop fixed inset-0 z-[70] hidden items-center justify-center p-4 select-none" aria-hidden="true">
+    <div id="nsa-stok-modal-card" class="nsa-stok-modal-card w-full max-w-md h-[76vh] max-h-[600px] min-h-[440px] rounded-[28px] overflow-hidden flex flex-col">
+        <!-- Header Modal -->
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-emerald-900/10 bg-white/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/80 leading-none">
+                        INFO STOK • NSA
+                    </p>
+                    <h3 id="nsa-stok-modal-subtitle" class="text-sm font-bold text-emerald-950 truncate mt-0.5">
+                        Daftar lengkap pantauan stok barang
+                    </h3>
                 </div>
             </div>
+            <button type="button" id="btn-close-stok-modal" aria-label="Tutup modal stok" class="w-8 h-8 rounded-full bg-emerald-900/10 hover:bg-emerald-900/20 active:scale-95 text-emerald-950 flex items-center justify-center shrink-0 transition-colors">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+<!-- Filter cepat (interaktif & ringan) -->
+        <div id="nsa-stok-filters" class="flex items-center gap-1.5 px-4 py-2 border-b border-emerald-900/10 bg-white/60">
+            <button type="button" data-filter="all" class="nsa-filter-btn is-active px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-700 text-white">Semua</button>
+            <button type="button" data-filter="habis" class="nsa-filter-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-900/10 text-emerald-900">Habis</button>
+            <button type="button" data-filter="ada" class="nsa-filter-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-900/10 text-emerald-900">Ada Stok</button>
+        </div>
+
+        <!-- List Scrollable (Semua item tetap dipertahankan) -->
+        <div id="island-scrollable-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+            <!-- Item list dirender otomatis via JS -->
         </div>
     </div>
 </div>
-
 
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js"></script>
@@ -12549,6 +13144,33 @@ function tampilkanPopupHasilPiket(matchedK, counts) {
 })();
 </script>
 
+
+<script>
+(() => {
+    const panel = document.querySelector('.nsa-ambient-panel');
+    if (!panel) return;
+
+    const updateParallax = (clientX, clientY) => {
+        const rect = panel.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (clientX - rect.left) / rect.width - 0.5;
+        const ny = (clientY - rect.top) / rect.height - 0.5;
+        panel.style.setProperty('--nsa-px', `${(-nx * 28).toFixed(1)}px`);
+        panel.style.setProperty('--nsa-py', `${(-ny * 22).toFixed(1)}px`);
+    };
+
+    panel.addEventListener('pointermove', (e) => updateParallax(e.clientX, e.clientY), { passive: true });
+    panel.addEventListener('pointerleave', () => {
+        panel.style.setProperty('--nsa-px', '0px');
+        panel.style.setProperty('--nsa-py', '0px');
+    });
+
+    panel.addEventListener('pointerdown', () => {
+        panel.style.setProperty('--nsa-pulse', '1.04');
+        setTimeout(() => panel.style.setProperty('--nsa-pulse', '1'), 180);
+    }, { passive: true });
+})();
+</script>
 
 </body>
 </body>
