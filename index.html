@@ -11127,41 +11127,97 @@ window.tutupPreviewKaryawan = function(kembaliKeList = false) {
     box-sizing: border-box;
     align-content: start;
   }
-@media (min-width: 860px) {
+@media (min-width: 860px) and (orientation: landscape), (min-width: 1024px) {
     .nj-wheel-body {
       grid-template-columns: 1.15fr 0.85fr;
       grid-template-rows: minmax(0, 1fr);
       align-items: stretch;
       height: calc(100dvh - 61px);
       max-height: calc(100dvh - 61px);
-      padding: 14px 20px;
-      gap: 16px;
+      padding: 12px 18px;
+      gap: 14px;
       overflow: hidden;
-    }
-    .nj-wheel-stage {
-      height: 100%;
-      min-height: 0;
       box-sizing: border-box;
-      padding: 14px 16px;
-      justify-content: space-between;
+    }
+.nj-wheel-stage {
+      height: 100% !important;
+      min-height: 0 !important;
+      box-sizing: border-box !important;
+      padding: 10px 14px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-evenly !important;
+      gap: 4px !important;
+      overflow: hidden !important;
+    }
+    .nj-title-box {
+      width: 100% !important;
+      max-width: 390px !important;
+      margin: 0 auto !important;
+      flex-shrink: 0 !important;
+      text-align: center !important;
+    }
+    .nj-title-box label {
+      line-height: 1.15 !important;
+      margin-bottom: 3px !important;
+    }
+    .nj-title-box .nj-input {
+      padding: 5px 10px !important;
+      font-size: 12px !important;
+      text-align: center !important;
+    }
+    .nj-wheel-slot {
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: visible !important;
+      padding-top: 8px !important;
     }
     .nj-wheel-wrap {
-      width: clamp(190px, calc(100dvh - 315px), 375px);
-      height: clamp(190px, calc(100dvh - 315px), 375px);
-      flex-shrink: 0;
+      width: min(350px, calc(100dvh - 265px), 42vw) !important;
+      height: min(350px, calc(100dvh - 265px), 42vw) !important;
+      min-width: 140px !important;
+      min-height: 140px !important;
+      max-width: 350px !important;
+      max-height: 350px !important;
+      margin: 0 auto !important;
+      flex-shrink: 0 !important;
+    }
+    .nj-spin-btn-main,
+    .nj-wheel-controls-row {
+      flex-shrink: 0 !important;
     }
     .nj-spin-hub {
-      width: clamp(56px, 18%, 74px);
-      height: clamp(56px, 18%, 74px);
-      font-size: 12px;
+      width: clamp(46px, 20%, 72px);
+      height: clamp(46px, 20%, 72px);
+      font-size: 11px;
     }
     .nj-spin-btn-main {
-      margin-top: 10px;
-      padding: 10px 18px;
+      width: 100%;
+      max-width: 260px;
+      margin: 2px auto 0 !important;
+      padding: 9px 16px;
+      font-size: 14px;
+      align-self: center;
+      flex-shrink: 0;
     }
     .nj-wheel-controls-row {
-      margin-top: 8px;
-      flex-wrap: nowrap;
+      width: 100%;
+      margin: 0 auto !important;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nj-pill-btn {
+      padding: 6px 10px;
+      font-size: 11px;
     }
     .nj-panel-card {
       height: 100%;
@@ -11180,31 +11236,53 @@ window.tutupPreviewKaryawan = function(kembaliKeList = false) {
       min-height: 0;
       max-height: none;
     }
+  }
 	
 	.nj-title-box {
       margin-bottom: 8px !important;
     }
   }
 
-  /* Area Roda */
+/* Area Roda */
   .nj-wheel-stage {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
     background: #ffffff;
     border-radius: 28px;
-    padding: 22px 16px 24px;
+    padding: 20px 16px 22px;
     box-shadow: 0 12px 32px rgba(4, 120, 87, 0.08);
     border: 1px solid rgba(4, 120, 87, 0.1);
     position: relative;
   }
-  .nj-wheel-wrap {
-    position: relative;
-    width: min(82vw, 390px);
-    height: min(82vw, 390px);
+  .nj-wheel-slot {
+    width: 100%;
     display: flex;
     align-items: center;
+    justify-content: center;
+    padding-top: 8px;
+    box-sizing: border-box;
+  }
+  .nj-wheel-wrap {
+    position: relative;
+    width: min(76vw, 350px);
+    height: min(76vw, 350px);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nj-spin-btn-main {
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+  }
+  .nj-wheel-controls-row {
+    width: 100%;
     justify-content: center;
   }
   #njWheelCanvas {
@@ -11630,10 +11708,12 @@ window.tutupPreviewKaryawan = function(kembaliKeList = false) {
                oninput="simpanJudulUndian(this.value)">
       </div>
 
-      <div class="nj-wheel-wrap">
-        <div id="njPointer" class="nj-pointer"></div>
-        <canvas id="njWheelCanvas" width="520" height="520" onclick="putarRoda()"></canvas>
-        <button type="button" id="njSpinHub" class="nj-spin-hub" onclick="putarRoda()">Putar</button>
+      <div class="nj-wheel-slot">
+        <div class="nj-wheel-wrap">
+          <div id="njPointer" class="nj-pointer"></div>
+          <canvas id="njWheelCanvas" width="520" height="520" onclick="putarRoda()"></canvas>
+          <button type="button" id="njSpinHub" class="nj-spin-hub" onclick="putarRoda()">Putar</button>
+        </div>
       </div>
 
       <button type="button" id="njSpinBtnMain" class="nj-spin-btn-main" onclick="putarRoda()">
