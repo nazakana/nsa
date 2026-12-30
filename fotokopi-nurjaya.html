@@ -3009,6 +3009,11 @@ function closePdfModal() {
     visibility: hidden;
     display: none !important;
 }
+
+#modal-preview-slip.opacity-0,
+#modal-printer-slip.opacity-0 {
+    pointer-events: none !important;
+}
 </style>
 
        
@@ -9795,9 +9800,8 @@ if (valTambahanJam) {
             }
 
             if (modalPreviewSlip) {
-                modalPreviewSlip.classList.remove("opacity-0", "pointer-events-none");
-                modalPreviewSlip.querySelector(".transform").classList.remove("scale-95");
-                modalPreviewSlip.querySelector(".transform").classList.add("scale-100");
+                modalPreviewSlip.dataset.nsaOpen = "1";
+                nsaSetModalState(modalPreviewSlip, true);
             }
         });
     }
@@ -9817,7 +9821,40 @@ if (valTambahanJam) {
         });
     }
 
-function nsaResetSemuaStateTombolSlip() {
+function nsaSetModalState(modalEl, isOpen) {
+        if (!modalEl) return;
+        const panel = modalEl.querySelector(".transform");
+
+        if (isOpen) {
+            modalEl.classList.remove("hidden", "nsa-modal-closed", "opacity-0", "pointer-events-none");
+            modalEl.classList.add("opacity-100", "pointer-events-auto");
+            modalEl.style.display = "flex";
+            modalEl.style.visibility = "visible";
+            modalEl.style.opacity = "1";
+            modalEl.style.pointerEvents = "auto";
+            modalEl.setAttribute("aria-hidden", "false");
+
+            if (panel) {
+                panel.classList.remove("scale-95");
+                panel.classList.add("scale-100");
+            }
+        } else {
+            modalEl.classList.remove("opacity-100", "pointer-events-auto");
+            modalEl.classList.add("opacity-0", "pointer-events-none", "nsa-modal-closed");
+            modalEl.style.display = "none";
+            modalEl.style.visibility = "hidden";
+            modalEl.style.opacity = "0";
+            modalEl.style.pointerEvents = "none";
+            modalEl.setAttribute("aria-hidden", "true");
+
+            if (panel) {
+                panel.classList.remove("scale-100");
+                panel.classList.add("scale-95");
+            }
+        }
+    }
+
+    function nsaResetSemuaStateTombolSlip() {
         const btnGen = document.getElementById("btn-generate-slip-gaji");
         const btnWa  = document.getElementById("nsa-btn-wa-kirim-slip");
         const modalPreview = document.getElementById("modal-preview-slip");
@@ -9833,25 +9870,27 @@ function nsaResetSemuaStateTombolSlip() {
             btnWa.removeAttribute("disabled");
             btnWa.style.pointerEvents = "auto";
         }
-        if (modalPrinter && modalPrinter.classList.contains("opacity-0")) {
-            modalPrinter.classList.remove("hidden");
-            modalPrinter.classList.add("pointer-events-none");
-            modalPrinter.setAttribute("aria-hidden", "true");
+
+        const printerTerbuka = modalPrinter && modalPrinter.getAttribute("aria-hidden") === "false";
+        if (!printerTerbuka && modalPrinter) {
+            nsaSetModalState(modalPrinter, false);
         }
-        if (modalPreview && modalPreview.classList.contains("opacity-0")) {
-            modalPreview.classList.add("pointer-events-none");
+
+        const previewTerbuka = modalPreview && modalPreview.dataset.nsaOpen === "1";
+        if (!previewTerbuka && modalPreview) {
+            nsaSetModalState(modalPreview, false);
         }
     }
+
+    // Pastikan state awal saat load tidak pernah meninggalkan layer z-[14000]/z-[15000] aktif
+    nsaSetModalState(modalPreviewSlip, false);
+    nsaSetModalState(document.getElementById("modal-printer-slip"), false);
 
     if (btnTutupPreview) {
         btnTutupPreview.addEventListener("click", function() {
             if (modalPreviewSlip) {
-                modalPreviewSlip.classList.add("opacity-0", "pointer-events-none");
-                const panel = modalPreviewSlip.querySelector(".transform");
-                if (panel) {
-                    panel.classList.add("scale-95");
-                    panel.classList.remove("scale-100");
-                }
+                modalPreviewSlip.dataset.nsaOpen = "0";
+                nsaSetModalState(modalPreviewSlip, false);
             }
             nsaResetSemuaStateTombolSlip();
         });
@@ -9974,31 +10013,32 @@ function nsaResetSemuaStateTombolSlip() {
                         el.textContent = el.textContent.replace(/Rp\s+/g, 'Rp\u00A0');
                     });
 
-                    // Pastikan logo kop fotokopi ikut ter-render di domtoimage (anti-CORS / tainted image)
+                    // Pastikan logo kop fotokopi tidak membuat render menggantung (timeout 1.2 detik)
                     const logoImgs = Array.from(clonedSlip.querySelectorAll('img'));
-                    await Promise.all(logoImgs.map(async (img) => {
+                    const siapkanSemuaLogo = Promise.all(logoImgs.map(async (img) => {
                         const srcAsli = img.getAttribute('src') || '';
                         if (!srcAsli || srcAsli.startsWith('data:')) return;
 
-                        img.setAttribute('crossOrigin', 'anonymous');
-                        img.crossOrigin = 'anonymous';
-
-                        try {
-                            const resp = await fetch(srcAsli, { mode: 'cors', cache: 'force-cache' });
-                            if (resp.ok) {
-                                const blobLogo = await resp.blob();
-                                const dataUrlLogo = await new Promise((resolve, reject) => {
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => resolve(reader.result);
-                                    reader.onerror = reject;
-                                    reader.readAsDataURL(blobLogo);
-                                });
-                                if (typeof dataUrlLogo === 'string' && dataUrlLogo.startsWith('data:image/')) {
-                                    img.src = dataUrlLogo;
+                        if (window.location.protocol !== 'file:') {
+                            img.setAttribute('crossOrigin', 'anonymous');
+                            img.crossOrigin = 'anonymous';
+                            try {
+                                const resp = await fetch(srcAsli, { mode: 'cors', cache: 'force-cache' });
+                                if (resp.ok) {
+                                    const blobLogo = await resp.blob();
+                                    const dataUrlLogo = await new Promise((resolve, reject) => {
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => resolve(reader.result);
+                                        reader.onerror = reject;
+                                        reader.readAsDataURL(blobLogo);
+                                    });
+                                    if (typeof dataUrlLogo === 'string' && dataUrlLogo.startsWith('data:image/')) {
+                                        img.src = dataUrlLogo;
+                                    }
                                 }
+                            } catch (_) {
+                                // Lanjut pakai src asli jika CORS ditolak
                             }
-                        } catch (_) {
-                            // Fallback ke URL asli jika fetch CORS ditolak
                         }
 
                         if (!img.complete || img.naturalWidth === 0) {
@@ -10006,13 +10046,15 @@ function nsaResetSemuaStateTombolSlip() {
                                 const done = () => resolve();
                                 img.addEventListener('load', done, { once: true });
                                 img.addEventListener('error', done, { once: true });
-                                setTimeout(done, 1500);
+                                setTimeout(done, 900);
                             });
                         }
-                        if (typeof img.decode === 'function') {
-                            try { await img.decode(); } catch (_) {}
-                        }
                     }));
+
+                    await Promise.race([
+                        siapkanSemuaLogo,
+                        new Promise((resolve) => setTimeout(resolve, 1200))
+                    ]);
 
                     sandboxWrapper.appendChild(clonedSlip);
                     document.body.appendChild(sandboxWrapper);
@@ -10199,23 +10241,28 @@ function nsaTampilkanAnimasiPrinterLaluShare({ dataUrl, onShare }) {
                 hentikanAudioSlip();
             }
 
-            modalPrinter.classList.remove("hidden", "opacity-100", "pointer-events-auto");
-            modalPrinter.classList.add("opacity-0", "pointer-events-none");
+            modalPrinter.style.zIndex = "";
             modalPrinter.style.display = "";
+            modalPrinter.style.visibility = "";
             modalPrinter.style.opacity = "";
             modalPrinter.style.pointerEvents = "";
-            modalPrinter.style.zIndex = "";
+            modalPrinter.classList.remove("opacity-100", "pointer-events-auto");
+            modalPrinter.classList.add("opacity-0", "pointer-events-none");
             modalPrinter.setAttribute("aria-hidden", "true");
 
             const modalPreview = document.getElementById("modal-preview-slip");
             if (modalPreview) {
+                modalPreview.dataset.nsaOpen = "0";
+                modalPreview.style.display = "";
+                modalPreview.style.visibility = "";
+                modalPreview.style.opacity = "";
+                modalPreview.style.pointerEvents = "";
                 modalPreview.classList.remove("opacity-100", "pointer-events-auto");
                 modalPreview.classList.add("opacity-0", "pointer-events-none");
-                modalPreview.style.pointerEvents = "";
                 const panel = modalPreview.querySelector(".transform");
                 if (panel) {
-                    panel.classList.add("scale-95");
                     panel.classList.remove("scale-100");
+                    panel.classList.add("scale-95");
                 }
             }
 
@@ -10315,12 +10362,13 @@ function nsaTampilkanAnimasiPrinterLaluShare({ dataUrl, onShare }) {
             const kompensasiTempoMs = 800; // pertahankan tempo kertas yang sudah pas di akhir
             const durasiKertasMs = Math.max(450, durasiTargetMs - kompensasiTempoMs);
 
-            modalPrinter.classList.remove("hidden", "opacity-0", "pointer-events-none");
+            modalPrinter.style.zIndex = "15000";
+            modalPrinter.classList.remove("hidden", "opacity-0", "pointer-events-none", "nsa-modal-closed");
             modalPrinter.classList.add("opacity-100", "pointer-events-auto");
             modalPrinter.style.display = "flex";
+            modalPrinter.style.visibility = "visible";
             modalPrinter.style.opacity = "1";
             modalPrinter.style.pointerEvents = "auto";
-            modalPrinter.style.zIndex = "15000";
             modalPrinter.setAttribute("aria-hidden", "false");
 
             requestAnimationFrame(() => {
