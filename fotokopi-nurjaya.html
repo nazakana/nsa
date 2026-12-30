@@ -1163,7 +1163,7 @@ html.dark-mode-active #greeting-icon-container {
         </button>
 
         <!-- Slip Gaji Button -->
-        <button onclick="window.__nsaLastTabSwitchAt = performance.now(); showTab('presensi')" id="btn-presensi"
+        <button onclick="const __t = performance.now(); window.__nsaLastTabSwitchAt = __t; const __p = document.getElementById('tab-presensi'); if (__p) __p.dataset.nsaOpenedAt = String(__t); showTab('presensi')" id="btn-presensi"
             class="nav-link group relative flex-1 md:flex-none md:w-[66px] md:h-[60px] flex flex-col items-center justify-center py-2 px-1 rounded-full md:rounded-2xl transition-transform duration-200 active:scale-90 z-20" data-search="presensi absensi jadwal kerja">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="nav-svg-icon w-5 h-5 sm:w-6 sm:h-6 fill-slate-500 group-hover:fill-slate-700 group-[.active]:fill-emerald-700 group-[.active]:-translate-y-0.5 relative z-10">
                 <path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-288-160 0c-17.7 0-32-14.3-32-32L320 0 64 0zM256 0l0 128 128 0L256 0zM128 224c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-192 0c-17.7 0-32-14.3-32-32zm0 96c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-192 0c-17.7 0-32-14.3-32-32zm32 64l96 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-96 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/>
@@ -3007,6 +3007,7 @@ function closePdfModal() {
 .tab-content.hidden {
     pointer-events: none !important;
     visibility: hidden;
+    display: none !important;
 }
 </style>
 
@@ -9616,7 +9617,12 @@ if (valTambahanJam) {
     if (typeof window.showTab === "function" && !window.__nsaShowTabWrapped) {
         const origShowTab = window.showTab;
         window.showTab = function(namaTab) {
-            window.__nsaLastTabSwitchAt = performance.now();
+            const sekarang = performance.now();
+            window.__nsaLastTabSwitchAt = sekarang;
+            if (namaTab === "presensi") {
+                const tabPresensi = document.getElementById("tab-presensi");
+                if (tabPresensi) tabPresensi.dataset.nsaOpenedAt = String(sekarang);
+            }
             return origShowTab.apply(this, arguments);
         };
         window.__nsaShowTabWrapped = true;
@@ -9625,11 +9631,22 @@ if (valTambahanJam) {
     if (btnGenerateSlip) {
         btnGenerateSlip.addEventListener("click", function(e) {
             const tabPresensi = document.getElementById("tab-presensi");
-            const baruPindahTab = (performance.now() - (window.__nsaLastTabSwitchAt || 0)) < 350;
+            const waktuSekarang = performance.now();
+            const jedaPindahTab = waktuSekarang - (window.__nsaLastTabSwitchAt || 0);
+            const baruBukaTab = tabPresensi && tabPresensi.dataset.nsaOpenedAt
+                ? (waktuSekarang - Number(tabPresensi.dataset.nsaOpenedAt)) < 600
+                : false;
 
-            if (!e.isTrusted || baruPindahTab || !tabPresensi || tabPresensi.classList.contains("hidden")) {
+            // Tolak klik nyasar saat baru buka/pindah tab atau saat bukan interaksi asli user
+            if (!e.isTrusted || jedaPindahTab < 600 || baruBukaTab) {
                 return;
             }
+
+            if (tabPresensi && tabPresensi.classList.contains("hidden")) {
+                return;
+            }
+
+            nsaResetSemuaStateTombolSlip();
 
             const karyawanAktif = typeof selectGajiKaryawan !== 'undefined' ? selectGajiKaryawan.value : "";
             if (!karyawanAktif) {
@@ -9803,19 +9820,26 @@ if (valTambahanJam) {
 function nsaResetSemuaStateTombolSlip() {
         const btnGen = document.getElementById("btn-generate-slip-gaji");
         const btnWa  = document.getElementById("nsa-btn-wa-kirim-slip");
+        const modalPreview = document.getElementById("modal-preview-slip");
         const modalPrinter = document.getElementById("modal-printer-slip");
 
         if (btnGen) {
             btnGen.disabled = false;
+            btnGen.removeAttribute("disabled");
             btnGen.style.pointerEvents = "auto";
         }
         if (btnWa) {
             btnWa.disabled = false;
+            btnWa.removeAttribute("disabled");
             btnWa.style.pointerEvents = "auto";
         }
         if (modalPrinter && modalPrinter.classList.contains("opacity-0")) {
+            modalPrinter.classList.remove("hidden");
             modalPrinter.classList.add("pointer-events-none");
             modalPrinter.setAttribute("aria-hidden", "true");
+        }
+        if (modalPreview && modalPreview.classList.contains("opacity-0")) {
+            modalPreview.classList.add("pointer-events-none");
         }
     }
 
@@ -9949,6 +9973,46 @@ function nsaResetSemuaStateTombolSlip() {
                         el.style.display = 'inline-block';
                         el.textContent = el.textContent.replace(/Rp\s+/g, 'Rp\u00A0');
                     });
+
+                    // Pastikan logo kop fotokopi ikut ter-render di domtoimage (anti-CORS / tainted image)
+                    const logoImgs = Array.from(clonedSlip.querySelectorAll('img'));
+                    await Promise.all(logoImgs.map(async (img) => {
+                        const srcAsli = img.getAttribute('src') || '';
+                        if (!srcAsli || srcAsli.startsWith('data:')) return;
+
+                        img.setAttribute('crossOrigin', 'anonymous');
+                        img.crossOrigin = 'anonymous';
+
+                        try {
+                            const resp = await fetch(srcAsli, { mode: 'cors', cache: 'force-cache' });
+                            if (resp.ok) {
+                                const blobLogo = await resp.blob();
+                                const dataUrlLogo = await new Promise((resolve, reject) => {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => resolve(reader.result);
+                                    reader.onerror = reject;
+                                    reader.readAsDataURL(blobLogo);
+                                });
+                                if (typeof dataUrlLogo === 'string' && dataUrlLogo.startsWith('data:image/')) {
+                                    img.src = dataUrlLogo;
+                                }
+                            }
+                        } catch (_) {
+                            // Fallback ke URL asli jika fetch CORS ditolak
+                        }
+
+                        if (!img.complete || img.naturalWidth === 0) {
+                            await new Promise((resolve) => {
+                                const done = () => resolve();
+                                img.addEventListener('load', done, { once: true });
+                                img.addEventListener('error', done, { once: true });
+                                setTimeout(done, 1500);
+                            });
+                        }
+                        if (typeof img.decode === 'function') {
+                            try { await img.decode(); } catch (_) {}
+                        }
+                    }));
 
                     sandboxWrapper.appendChild(clonedSlip);
                     document.body.appendChild(sandboxWrapper);
@@ -10126,11 +10190,35 @@ function nsaTampilkanAnimasiPrinterLaluShare({ dataUrl, onShare }) {
         let timerShare = null;
 
         const tutupModal = () => {
+            if (typeof timerAudio !== "undefined" && timerAudio) clearTimeout(timerAudio);
             clearTimeout(timerCetak);
             clearTimeout(timerCentang);
             clearTimeout(timerShare);
+
+            if (typeof hentikanAudioSlip === "function") {
+                hentikanAudioSlip();
+            }
+
+            modalPrinter.classList.remove("hidden", "opacity-100", "pointer-events-auto");
             modalPrinter.classList.add("opacity-0", "pointer-events-none");
+            modalPrinter.style.display = "";
+            modalPrinter.style.opacity = "";
+            modalPrinter.style.pointerEvents = "";
+            modalPrinter.style.zIndex = "";
             modalPrinter.setAttribute("aria-hidden", "true");
+
+            const modalPreview = document.getElementById("modal-preview-slip");
+            if (modalPreview) {
+                modalPreview.classList.remove("opacity-100", "pointer-events-auto");
+                modalPreview.classList.add("opacity-0", "pointer-events-none");
+                modalPreview.style.pointerEvents = "";
+                const panel = modalPreview.querySelector(".transform");
+                if (panel) {
+                    panel.classList.add("scale-95");
+                    panel.classList.remove("scale-100");
+                }
+            }
+
             lepasKunciTombol();
             if (!selesai) {
                 selesai = true;
@@ -10151,7 +10239,17 @@ function nsaTampilkanAnimasiPrinterLaluShare({ dataUrl, onShare }) {
         if (statusText) statusText.innerText = "Mencetak Slip Gaji...";
         if (subStatusText) subStatusText.innerText = "Membuka menu bagikan...";
 
-        if (btnTutup) btnTutup.onclick = tutupModal;
+        if (btnTutup) {
+            btnTutup.disabled = false;
+            btnTutup.style.pointerEvents = "auto";
+            btnTutup.style.position = "relative";
+            btnTutup.style.zIndex = "60";
+            btnTutup.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                tutupModal();
+            };
+        }
         if (btnShareManual) {
             btnShareManual.onclick = async () => {
                 try {
@@ -10217,7 +10315,12 @@ function nsaTampilkanAnimasiPrinterLaluShare({ dataUrl, onShare }) {
             const kompensasiTempoMs = 800; // pertahankan tempo kertas yang sudah pas di akhir
             const durasiKertasMs = Math.max(450, durasiTargetMs - kompensasiTempoMs);
 
-            modalPrinter.classList.remove("opacity-0", "pointer-events-none");
+            modalPrinter.classList.remove("hidden", "opacity-0", "pointer-events-none");
+            modalPrinter.classList.add("opacity-100", "pointer-events-auto");
+            modalPrinter.style.display = "flex";
+            modalPrinter.style.opacity = "1";
+            modalPrinter.style.pointerEvents = "auto";
+            modalPrinter.style.zIndex = "15000";
             modalPrinter.setAttribute("aria-hidden", "false");
 
             requestAnimationFrame(() => {
