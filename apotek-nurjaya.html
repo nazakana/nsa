@@ -3466,6 +3466,78 @@ document.addEventListener('keydown', function(e) {
     </div>
 </div>
 
+<!-- ========================================================== -->
+<!-- MODAL 3: ANIMASI PRINTER CETAK SLIP APOTEK (AUTO-FIT 1 LAYAR)-->
+<!-- ========================================================== -->
+<div id="modal-printer-slip-apotek" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[15000] flex items-center justify-center p-2 sm:p-4 transition-all duration-300 opacity-0 pointer-events-none hidden" aria-hidden="true">
+    <div class="w-full max-w-lg h-[96vh] max-h-[96vh] bg-slate-900 border border-pink-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-white">
+        
+        <!-- Header Status -->
+        <div class="px-4 py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-pulse"></span>
+                <span id="nsa-printer-status-text-apotek" class="text-[11px] font-bold uppercase tracking-widest text-pink-300">Menyiapkan Printer...</span>
+            </div>
+            <button type="button" id="nsa-btn-tutup-printer-apotek" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 flex items-center justify-center transition-colors" title="Tutup">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Area Cetak: SVG Printer Realistis di Atas + Auto-Fit 1 Halaman di Bawah -->
+        <div class="relative flex-1 min-h-0 w-full p-3 flex flex-col items-center bg-gradient-to-b from-slate-900 via-slate-900 to-pink-950/40 overflow-hidden">
+            
+            <!-- SVG Printer Desktop / Thermal Realistis (Aksen Pink/Amber) -->
+            <div id="nsa-wrapper-svg-printer-apotek" class="relative z-20 w-full max-w-[420px] flex-shrink-0 select-none pointer-events-none">
+                <svg viewBox="0 0 360 112" class="w-full h-auto drop-shadow-xl" aria-label="Printer Apotek">
+                    <path d="M84 10 L276 10 L292 40 L68 40 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="2" />
+                    <rect x="96" y="16" width="168" height="24" rx="3" fill="#fff1f2" />
+                    <rect x="20" y="34" width="320" height="58" rx="14" fill="url(#nsaPrintApotekGrad)" stroke="#9d174d" stroke-width="2" />
+                    <rect x="38" y="48" width="88" height="22" rx="6" fill="#0f172a" />
+                    <circle cx="52" cy="59" r="4.5" fill="#f472b6" />
+                    <rect x="65" y="55" width="48" height="8" rx="3" fill="#1e293b" />
+                    <circle cx="304" cy="59" r="6" fill="#db2777" />
+                    <circle cx="322" cy="59" r="4" fill="#fbbf24" />
+                    <rect x="44" y="84" width="272" height="14" rx="6" fill="#020617" />
+                    <rect x="56" y="92" width="248" height="3" rx="1.5" fill="#f472b6" opacity="0.6" />
+                    <defs>
+                        <linearGradient id="nsaPrintApotekGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fdf2f8" />
+                            <stop offset="100%" stop-color="#fbcfe8" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Viewport Auto-Fit 1 Lembar Slip Gaji (Tanpa Over ke Bawah) -->
+            <div id="nsa-slot-kertas-printer-apotek" class="relative z-10 flex-1 min-h-0 w-full -mt-3 rounded-2xl bg-slate-950/70 border border-slate-800 flex items-start justify-center overflow-hidden p-2">
+                <div id="nsa-kertas-slip-animasi-apotek" class="origin-top bg-white rounded-lg shadow-2xl overflow-hidden will-change-transform" style="transform: translateY(-18%); clip-path: inset(0% 0% 100% 0%); -webkit-clip-path: inset(0% 0% 100% 0%);">
+                    <img id="nsa-img-slip-tercetak-apotek" src="" alt="Slip Gaji Apotek Tercetak" class="block select-none pointer-events-none">
+                </div>
+
+                <!-- Overlay Centang Sukses di Tengah -->
+                <div id="nsa-centang-sukses-overlay-apotek" class="absolute inset-0 z-30 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 opacity-0 pointer-events-none transition-opacity duration-300">
+                    <div class="w-20 h-20 rounded-full bg-pink-600 text-white flex items-center justify-center shadow-[0_0_35px_rgba(219,39,119,0.7)] scale-75 transition-transform duration-300" id="nsa-centang-badge-apotek">
+                        <i class="fa-solid fa-check text-4xl"></i>
+                    </div>
+                    <div class="text-center px-4">
+                        <p class="text-sm font-extrabold tracking-wide text-white">Slip Gaji Selesai Dicetak</p>
+                        <p id="nsa-printer-substatus-apotek" class="text-[11px] text-pink-200 mt-0.5">Membuka menu bagikan...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Aksi -->
+        <div id="nsa-printer-footer-aksi-apotek" class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 hidden flex-col gap-2 flex-shrink-0">
+            <button type="button" id="nsa-btn-share-manual-slip-apotek" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs uppercase tracking-widest py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-share-nodes"></i> Bagikan / Kirim ke WhatsApp
+            </button>
+        </div>
+
+    </div>
+</div>
+
 
 
 
@@ -8226,6 +8298,55 @@ listKhusus.forEach((kh, idx) => {
                 clonedSlip.style.margin = '0'; // Hapus margin luar penyebab sisi kanan terpotong
                 clonedSlip.style.boxSizing = 'border-box';
                 clonedSlip.style.transform = 'none';
+                clonedSlip.style.webkitTextSizeAdjust = '100%';
+                clonedSlip.style.textSizeAdjust = '100%';
+
+                // Kunci angka total agar selalu 1 baris saat dirender di HP
+                clonedSlip.querySelectorAll('#pv-rekap-final-apotek, #pv-total-akumulasi-apotek').forEach((el) => {
+                    el.style.whiteSpace = 'nowrap';
+                    el.style.display = 'inline-block';
+                    el.textContent = el.textContent.replace(/Rp\s+/g, 'Rp\u00A0');
+                });
+
+                // Pastikan logo header Apotek ikut ter-render di domtoimage (anti-CORS / tainted image)
+                const logoImgs = Array.from(clonedSlip.querySelectorAll('img'));
+                await Promise.all(logoImgs.map(async (img) => {
+                    const srcAsli = img.getAttribute('src') || '';
+                    if (!srcAsli || srcAsli.startsWith('data:')) return;
+
+                    img.setAttribute('crossOrigin', 'anonymous');
+                    img.crossOrigin = 'anonymous';
+
+                    try {
+                        const resp = await fetch(srcAsli, { mode: 'cors', cache: 'force-cache' });
+                        if (resp.ok) {
+                            const blobLogo = await resp.blob();
+                            const dataUrlLogo = await new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => resolve(reader.result);
+                                reader.onerror = reject;
+                                reader.readAsDataURL(blobLogo);
+                            });
+                            if (typeof dataUrlLogo === 'string' && dataUrlLogo.startsWith('data:image/')) {
+                                img.src = dataUrlLogo;
+                            }
+                        }
+                    } catch (_) {
+                        // Fallback bila fetch CORS ditolak: tetap tunggu load/decode gambar asli
+                    }
+
+                    if (!img.complete || img.naturalWidth === 0) {
+                        await new Promise((resolve) => {
+                            const done = () => resolve();
+                            img.addEventListener('load', done, { once: true });
+                            img.addEventListener('error', done, { once: true });
+                            setTimeout(done, 1500);
+                        });
+                    }
+                    if (typeof img.decode === 'function') {
+                        try { await img.decode(); } catch (_) {}
+                    }
+                }));
 
                 sandboxWrapper.appendChild(clonedSlip);
                 document.body.appendChild(sandboxWrapper);
@@ -8280,39 +8401,48 @@ listKhusus.forEach((kh, idx) => {
                     console.warn("Proses upload Drive background error (Apotek):", errDrive);
                 }
 
-                // Web Share / Fallback
+                // Animasi printer cetak sinkron audio -> centang sukses -> baru media share
+                this.innerHTML = `<i class="fa-solid fa-print"></i> Mencetak Slip...`;
+
                 const responBlob = await fetch(dataUrl);
                 const blobGambar = await responBlob.blob();
                 const fileGambar = new File([blobGambar], namaFileJpg, { type: "image/jpeg" });
 
-                let isSharedSuccess = false;
-                if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
-                    try {
-                        await navigator.share({
-                            files: [fileGambar],
-                            title: `Slip Gaji Apotek ${namaLengkapKaryawan}`,
-                            text: teksSapaan
-                        });
-                        isSharedSuccess = true;
-                    } catch (shareErr) {
-                        console.warn("Web Share dibatalkan atau diblokir browser:", shareErr);
-                        if (shareErr.name === "AbortError") {
+                const jalankanMediaShareApotek = async () => {
+                    let isSharedSuccess = false;
+                    if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
+                        try {
+                            await navigator.share({
+                                files: [fileGambar],
+                                title: `Slip Gaji Apotek ${namaLengkapKaryawan}`,
+                                text: teksSapaan
+                            });
                             isSharedSuccess = true;
+                        } catch (shareErr) {
+                            console.warn("Web Share dibatalkan atau diblokir browser:", shareErr);
+                            if (shareErr.name === "AbortError") {
+                                isSharedSuccess = true;
+                            }
                         }
                     }
-                }
 
-                if (!isSharedSuccess) {
-                    let linkDownload = document.createElement('a');
-                    linkDownload.download = namaFileJpg;
-                    linkDownload.href = dataUrl;
-                    document.body.appendChild(linkDownload);
-                    linkDownload.click();
-                    document.body.removeChild(linkDownload);
+                    if (!isSharedSuccess) {
+                        let linkDownload = document.createElement('a');
+                        linkDownload.download = namaFileJpg;
+                        linkDownload.href = dataUrl;
+                        document.body.appendChild(linkDownload);
+                        linkDownload.click();
+                        document.body.removeChild(linkDownload);
 
-                    const urlWhatsApp = `https://api.whatsapp.com/send?phone=${nomorWa}&text=${encodeURIComponent(teksSapaan)}`;
-                    window.open(urlWhatsApp, '_blank');
-                }
+                        const urlWhatsApp = `https://api.whatsapp.com/send?phone=${nomorWa}&text=${encodeURIComponent(teksSapaan)}`;
+                        window.open(urlWhatsApp, '_blank');
+                    }
+                };
+
+                await nsaTampilkanAnimasiPrinterApotekLaluShare({
+                    dataUrl,
+                    onShare: jalankanMediaShareApotek
+                });
 
             } catch (error) {
                 console.error('Gagal render slip gaji Apotek:', error);
@@ -8326,7 +8456,202 @@ listKhusus.forEach((kh, idx) => {
                 }
 
                 this.innerHTML = textAwalTombol;
-                this.disabled = false;
+                nsaResetSemuaStateTombolSlipApotek();
+            }
+        });
+    }
+
+    function nsaResetSemuaStateTombolSlipApotek() {
+        const btnGen = document.getElementById("btn-generate-slip-gaji-apotek");
+        const btnWa  = document.getElementById("nsa-btn-wa-kirim-slip-apotek");
+        const modalPrinter = document.getElementById("modal-printer-slip-apotek");
+
+        if (btnGen) {
+            btnGen.disabled = false;
+            btnGen.style.pointerEvents = "auto";
+        }
+        if (btnWa) {
+            btnWa.disabled = false;
+            btnWa.style.pointerEvents = "auto";
+        }
+        if (modalPrinter && modalPrinter.classList.contains("opacity-0")) {
+            modalPrinter.classList.add("pointer-events-none", "hidden");
+            modalPrinter.setAttribute("aria-hidden", "true");
+        }
+    }
+
+    window.addEventListener("focus", nsaResetSemuaStateTombolSlipApotek);
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) nsaResetSemuaStateTombolSlipApotek();
+    });
+
+    function nsaTampilkanAnimasiPrinterApotekLaluShare({ dataUrl, onShare }) {
+        return new Promise((resolve) => {
+            const modalPrinter = document.getElementById("modal-printer-slip-apotek");
+            const slotKertas = document.getElementById("nsa-slot-kertas-printer-apotek");
+            const wrapPrinter = document.getElementById("nsa-wrapper-svg-printer-apotek");
+            const imgSlip = document.getElementById("nsa-img-slip-tercetak-apotek");
+            const kertasAnim = document.getElementById("nsa-kertas-slip-animasi-apotek");
+            const statusText = document.getElementById("nsa-printer-status-text-apotek");
+            const subStatusText = document.getElementById("nsa-printer-substatus-apotek");
+            const overlayCentang = document.getElementById("nsa-centang-sukses-overlay-apotek");
+            const badgeCentang = document.getElementById("nsa-centang-badge-apotek");
+            const footerAksi = document.getElementById("nsa-printer-footer-aksi-apotek");
+            const btnShareManual = document.getElementById("nsa-btn-share-manual-slip-apotek");
+            const btnTutup = document.getElementById("nsa-btn-tutup-printer-apotek");
+
+            if (!modalPrinter || !imgSlip || !kertasAnim) {
+                Promise.resolve(onShare()).finally(() => {
+                    nsaResetSemuaStateTombolSlipApotek();
+                    resolve();
+                });
+                return;
+            }
+
+            const audioSlip = new Audio("assets/slip.mp3");
+            audioSlip.preload = "auto";
+            try { audioSlip.load(); } catch (_) {}
+
+            let selesai = false;
+            let timerCetak = null;
+            let timerCentang = null;
+            let timerShare = null;
+            let timerAudio = null;
+
+            const hentikanAudio = () => {
+                clearTimeout(timerAudio);
+                try {
+                    audioSlip.pause();
+                    audioSlip.currentTime = 0;
+                } catch (_) {}
+            };
+
+            const tutupModal = () => {
+                clearTimeout(timerCetak);
+                clearTimeout(timerCentang);
+                clearTimeout(timerShare);
+                hentikanAudio();
+                modalPrinter.classList.add("opacity-0", "pointer-events-none", "hidden");
+                modalPrinter.setAttribute("aria-hidden", "true");
+                nsaResetSemuaStateTombolSlipApotek();
+                if (!selesai) {
+                    selesai = true;
+                    resolve();
+                }
+            };
+
+            footerAksi?.classList.add("hidden");
+            footerAksi?.classList.remove("flex");
+            overlayCentang?.classList.add("opacity-0", "pointer-events-none");
+            badgeCentang?.classList.remove("scale-100");
+            badgeCentang?.classList.add("scale-75");
+            kertasAnim.style.transition = "none";
+            kertasAnim.style.clipPath = "inset(0% 0% 100% 0%)";
+            kertasAnim.style.webkitClipPath = "inset(0% 0% 100% 0%)";
+            kertasAnim.style.transform = "translateY(-18%)";
+            if (statusText) statusText.innerText = "Mencetak Slip Gaji...";
+            if (subStatusText) subStatusText.innerText = "Membuka menu bagikan...";
+
+            if (btnTutup) btnTutup.onclick = tutupModal;
+            if (btnShareManual) {
+                btnShareManual.onclick = async () => {
+                    try {
+                        await onShare();
+                    } finally {
+                        tutupModal();
+                    }
+                };
+            }
+
+            const hitungAutoFit = () => {
+                if (!slotKertas || !imgSlip.naturalWidth || !imgSlip.naturalHeight) return;
+                const lebarCelahPrinter = wrapPrinter && wrapPrinter.clientWidth > 0
+                    ? Math.floor(wrapPrinter.clientWidth * 0.68)
+                    : Math.max(140, slotKertas.clientWidth - 32);
+                const availW = Math.min(Math.max(140, slotKertas.clientWidth - 16), lebarCelahPrinter);
+                const availH = Math.max(180, slotKertas.clientHeight - 16);
+                const aspectRatio = imgSlip.naturalWidth / imgSlip.naturalHeight;
+
+                let targetW = availW;
+                let targetH = targetW / aspectRatio;
+                if (targetH > availH) {
+                    targetH = availH;
+                    targetW = targetH * aspectRatio;
+                }
+
+                kertasAnim.style.width = `${Math.floor(targetW)}px`;
+                kertasAnim.style.height = `${Math.floor(targetH)}px`;
+                imgSlip.style.width = "100%";
+                imgSlip.style.height = "100%";
+                imgSlip.style.objectFit = "contain";
+            };
+
+            const mulaiAnimasiCetak = () => {
+                const durasiAudioMs = Number.isFinite(audioSlip.duration) && audioSlip.duration > 0
+                    ? Math.round(audioSlip.duration * 1000)
+                    : 2000;
+                const durasiTargetMs = Math.max(1200, durasiAudioMs);
+                const delayAudioMs = 480;
+                const kompensasiTempoMs = 800;
+                const durasiKertasMs = Math.max(450, durasiTargetMs - kompensasiTempoMs);
+
+                modalPrinter.classList.remove("hidden", "opacity-0", "pointer-events-none");
+                modalPrinter.setAttribute("aria-hidden", "false");
+
+                requestAnimationFrame(() => {
+                    hitungAutoFit();
+                    kertasAnim.style.transition = "none";
+                    kertasAnim.style.clipPath = "inset(0% 0% 100% 0%)";
+                    kertasAnim.style.webkitClipPath = "inset(0% 0% 100% 0%)";
+                    kertasAnim.style.transform = "translateY(-18%)";
+
+                    requestAnimationFrame(() => {
+                        kertasAnim.style.transition = `transform ${durasiKertasMs}ms linear, clip-path ${durasiKertasMs}ms linear, -webkit-clip-path ${durasiKertasMs}ms linear`;
+                        kertasAnim.style.clipPath = "inset(0% 0% 0% 0%)";
+                        kertasAnim.style.webkitClipPath = "inset(0% 0% 0% 0%)";
+                        kertasAnim.style.transform = "translateY(0%)";
+                    });
+
+                    timerAudio = setTimeout(() => {
+                        try {
+                            audioSlip.currentTime = 0;
+                            const p = audioSlip.play();
+                            if (p && typeof p.catch === "function") p.catch(() => {});
+                        } catch (_) {}
+                    }, delayAudioMs);
+
+                    timerCetak = setTimeout(() => {
+                        if (statusText) statusText.innerText = "Cetak Selesai";
+                        overlayCentang?.classList.remove("opacity-0", "pointer-events-none");
+                        requestAnimationFrame(() => {
+                            badgeCentang?.classList.remove("scale-75");
+                            badgeCentang?.classList.add("scale-100");
+                        });
+
+                        timerCentang = setTimeout(async () => {
+                            footerAksi?.classList.remove("hidden");
+                            footerAksi?.classList.add("flex");
+                            try {
+                                await onShare();
+                            } finally {
+                                nsaResetSemuaStateTombolSlipApotek();
+                                timerShare = setTimeout(() => {
+                                    tutupModal();
+                                }, 400);
+                            }
+                        }, 900);
+                    }, durasiKertasMs + 80);
+                });
+            };
+
+            imgSlip.onload = () => {
+                imgSlip.onload = null;
+                mulaiAnimasiCetak();
+            };
+            imgSlip.src = dataUrl;
+            if (imgSlip.complete && imgSlip.naturalHeight > 0) {
+                imgSlip.onload = null;
+                mulaiAnimasiCetak();
             }
         });
     }
