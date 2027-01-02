@@ -3383,7 +3383,14 @@ body {
 
 
 </style>
-
+<style>
+#modal-preview-slip.opacity-0,
+#modal-printer-slip.opacity-0,
+#modal-kartu-presensi-apotek.opacity-0,
+#modal-printer-kartu-apotek.opacity-0 {
+    pointer-events: none !important;
+}
+</style>
 </head>
 <body>
 
@@ -6330,7 +6337,194 @@ const worker = html2pdf().set(opsiSetelan).from(elementTarget);
     );
 }
 
-// UNDUH PDF LOKAL APOTEK
+// ANIMASI PRINTER KARTU PRESENSI APOTEK (NON-BLOCKING AUDIO + AUTO-FIT)
+function nsaTampilkanAnimasiPrinterApotek({ dataUrl, labelStatus = "Mencetak Kartu Presensi...", onAction }) {
+    return new Promise((resolve) => {
+        const modalPrinter   = document.getElementById("modal-printer-kartu-apotek");
+        const slotKertas     = document.getElementById("nsa-slot-kertas-printer-apotek");
+        const wrapPrinter    = document.getElementById("nsa-wrapper-svg-printer-apotek");
+        const imgSlip        = document.getElementById("nsa-img-slip-tercetak-apotek");
+        const kertasAnim     = document.getElementById("nsa-kertas-slip-animasi-apotek");
+        const statusText     = document.getElementById("nsa-printer-status-text-apotek");
+        const overlayCentang = document.getElementById("nsa-centang-sukses-overlay-apotek");
+        const badgeCentang   = document.getElementById("nsa-centang-badge-apotek");
+        const footerAksi     = document.getElementById("nsa-printer-footer-aksi-apotek");
+        const btnShareManual = document.getElementById("nsa-btn-share-manual-slip-apotek");
+        const btnTutup       = document.getElementById("nsa-btn-tutup-printer-apotek");
+
+        const resetTombolApotek = () => {
+            const btnCloud = document.getElementById("btn-upload-presensi-cloud-apotek");
+            const btnPdf   = document.getElementById("btn-unduh-pdf-apotek");
+            if (btnCloud) { btnCloud.disabled = false; btnCloud.removeAttribute("disabled"); btnCloud.style.pointerEvents = "auto"; }
+            if (btnPdf)   { btnPdf.disabled = false;   btnPdf.removeAttribute("disabled");   btnPdf.style.pointerEvents = "auto"; }
+        };
+
+        if (!modalPrinter || !imgSlip || !kertasAnim) {
+            Promise.resolve(onAction ? onAction() : null).finally(() => {
+                resetTombolApotek();
+                resolve();
+            });
+            return;
+        }
+
+        const audioSlip = new Audio("assets/slip.mp3");
+        audioSlip.preload = "auto";
+        try { audioSlip.load(); } catch (_) {}
+
+        let selesai = false;
+        let timerCetak = null, timerCentang = null, timerTutup = null, timerAudio = null;
+
+        const tutupModalPrinter = () => {
+            clearTimeout(timerCetak);
+            clearTimeout(timerCentang);
+            clearTimeout(timerTutup);
+            clearTimeout(timerAudio);
+            try { audioSlip.pause(); audioSlip.currentTime = 0; } catch (_) {}
+
+            modalPrinter.style.zIndex = "";
+            modalPrinter.style.display = "";
+            modalPrinter.style.visibility = "";
+            modalPrinter.style.opacity = "";
+            modalPrinter.style.pointerEvents = "";
+            modalPrinter.classList.remove("hidden", "opacity-100", "pointer-events-auto");
+            modalPrinter.classList.add("opacity-0", "pointer-events-none");
+            modalPrinter.setAttribute("aria-hidden", "true");
+
+            resetTombolApotek();
+            if (!selesai) {
+                selesai = true;
+                resolve();
+            }
+        };
+
+        footerAksi?.classList.add("hidden");
+        footerAksi?.classList.remove("flex");
+        overlayCentang?.classList.add("opacity-0", "pointer-events-none");
+        badgeCentang?.classList.remove("scale-100");
+        badgeCentang?.classList.add("scale-75");
+        if (statusText) statusText.textContent = labelStatus;
+
+        if (btnTutup) {
+            btnTutup.disabled = false;
+            btnTutup.style.pointerEvents = "auto";
+            btnTutup.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                tutupModalPrinter();
+            };
+        }
+
+        if (btnShareManual) {
+            btnShareManual.onclick = async () => {
+                try {
+                    if (onAction) await onAction();
+                } finally {
+                    tutupModalPrinter();
+                }
+            };
+        }
+
+        const hitungAutoFit = () => {
+            if (!slotKertas || !imgSlip.naturalWidth || !imgSlip.naturalHeight) return;
+            const lebarCelah = wrapPrinter && wrapPrinter.clientWidth > 0
+                ? Math.floor(wrapPrinter.clientWidth * 0.68)
+                : Math.max(140, slotKertas.clientWidth - 32);
+            const availW = Math.min(Math.max(140, slotKertas.clientWidth - 16), lebarCelah);
+            const availH = Math.max(180, slotKertas.clientHeight - 16);
+            const aspect = imgSlip.naturalWidth / imgSlip.naturalHeight;
+            let targetW = availW;
+            let targetH = targetW / aspect;
+            if (targetH > availH) {
+                targetH = availH;
+                targetW = targetH * aspect;
+            }
+            kertasAnim.style.width = `${Math.floor(targetW)}px`;
+            kertasAnim.style.height = `${Math.floor(targetH)}px`;
+            imgSlip.style.width = "100%";
+            imgSlip.style.height = "100%";
+            imgSlip.style.objectFit = "contain";
+        };
+
+        const mulaiAnimasiCetak = () => {
+            const durasiAudioMs = Number.isFinite(audioSlip.duration) && audioSlip.duration > 0
+                ? Math.round(audioSlip.duration * 1000)
+                : 2000;
+            const durasiKertasMs = Math.max(450, Math.max(1200, durasiAudioMs) - 800);
+
+            modalPrinter.style.zIndex = "15000";
+            modalPrinter.classList.remove("hidden", "opacity-0", "pointer-events-none");
+            modalPrinter.classList.add("opacity-100", "pointer-events-auto");
+            modalPrinter.style.display = "flex";
+            modalPrinter.style.visibility = "visible";
+            modalPrinter.style.opacity = "1";
+            modalPrinter.style.pointerEvents = "auto";
+            modalPrinter.setAttribute("aria-hidden", "false");
+
+            requestAnimationFrame(() => {
+                hitungAutoFit();
+                kertasAnim.style.transition = "none";
+                kertasAnim.style.clipPath = "inset(0% 0% 100% 0%)";
+                kertasAnim.style.webkitClipPath = "inset(0% 0% 100% 0%)";
+                kertasAnim.style.transform = "translateY(-18%)";
+
+                requestAnimationFrame(() => {
+                    kertasAnim.style.transition = `transform ${durasiKertasMs}ms linear, clip-path ${durasiKertasMs}ms linear, -webkit-clip-path ${durasiKertasMs}ms linear`;
+                    kertasAnim.style.clipPath = "inset(0% 0% 0% 0%)";
+                    kertasAnim.style.webkitClipPath = "inset(0% 0% 0% 0%)";
+                    kertasAnim.style.transform = "translateY(0%)";
+                });
+
+                timerAudio = setTimeout(() => {
+                    try {
+                        audioSlip.currentTime = 0;
+                        audioSlip.play()?.catch(() => {});
+                    } catch (_) {}
+                }, 480);
+
+                timerCetak = setTimeout(() => {
+                    if (statusText) statusText.textContent = "Cetak Selesai";
+                    overlayCentang?.classList.remove("opacity-0", "pointer-events-none");
+                    requestAnimationFrame(() => {
+                        badgeCentang?.classList.remove("scale-75");
+                        badgeCentang?.classList.add("scale-100");
+                    });
+
+                    timerCentang = setTimeout(async () => {
+                        footerAksi?.classList.remove("hidden");
+                        footerAksi?.classList.add("flex");
+                        try {
+                            if (onAction) await onAction();
+                        } finally {
+                            resetTombolApotek();
+                            timerTutup = setTimeout(() => tutupModalPrinter(), 450);
+                        }
+                    }, 900);
+                }, durasiKertasMs + 80);
+            });
+        };
+
+        imgSlip.onload = () => {
+            imgSlip.onload = null;
+            mulaiAnimasiCetak();
+        };
+        imgSlip.src = dataUrl;
+        if (imgSlip.complete && imgSlip.naturalHeight > 0) {
+            imgSlip.onload = null;
+            mulaiAnimasiCetak();
+        }
+    });
+}
+
+document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+        const btnCloud = document.getElementById("btn-upload-presensi-cloud-apotek");
+        const btnPdf   = document.getElementById("btn-unduh-pdf-apotek");
+        if (btnCloud) { btnCloud.disabled = false; btnCloud.removeAttribute("disabled"); btnCloud.style.pointerEvents = "auto"; }
+        if (btnPdf)   { btnPdf.disabled = false;   btnPdf.removeAttribute("disabled");   btnPdf.style.pointerEvents = "auto"; }
+    }
+});
+
+// UNDUH PDF LOKAL APOTEK (DENGAN ANIMASI PRINTER)
 function unduhKartuApotekPdf() {
     const elementTarget = document.getElementById("area-cetak-pdf-apotek");
     const btn = document.getElementById("btn-unduh-pdf-apotek");
@@ -6343,7 +6537,15 @@ function unduhKartuApotekPdf() {
     btn.setAttribute("disabled", "disabled");
     btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Merender PDF...`;
 
-    jalankanHtml2PdfApotek(elementTarget, namaFile, "save")
+    jalankanHtml2PdfApotek(elementTarget, namaFile, "dataurl")
+        .then(async (dataUri) => {
+            const src = typeof dataUri === "string" ? dataUri : dataUri?.src || "";
+            await nsaTampilkanAnimasiPrinterApotek({
+                dataUrl: src,
+                labelStatus: "Mencetak PDF Kartu Presensi...",
+                onAction: () => jalankanHtml2PdfApotek(elementTarget, namaFile, "save")
+            });
+        })
         .catch((err) => {
             console.error("Gagal render PDF apotek:", err);
             alert("Gagal merender PDF: " + (err?.message || err));
@@ -6351,6 +6553,70 @@ function unduhKartuApotekPdf() {
         .finally(() => {
             btn.removeAttribute("disabled");
             btn.innerHTML = `<i class="fa-solid fa-file-pdf text-sm"></i> Unduh Dokumen PDF`;
+        });
+}
+
+// UPLOAD GAMBAR KE DRIVE APOTEK (DENGAN ANIMASI PRINTER)
+function uploadKartuApotekKeDrive() {
+    const elementTarget = document.getElementById("area-cetak-pdf-apotek");
+    const btn = document.getElementById("btn-upload-presensi-cloud-apotek");
+    if (!elementTarget) return;
+
+    const txtNama = document.getElementById("modal-nama-karyawan-apotek")?.textContent || "Karyawan";
+    const txtPeriode = document.getElementById("modal-periode-kerja-apotek")?.textContent || "Periode";
+    const namaFile = `Kartu_Presensi_Apotek_${txtNama.replace(/\s+/g, "_")}_${txtPeriode.replace(/\s+/g, "_")}.jpg`;
+
+    btn.setAttribute("disabled", "disabled");
+    btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Merender...`;
+
+    jalankanHtml2PdfApotek(elementTarget, namaFile, "dataurl")
+        .then(async (dataUri) => {
+            const src = typeof dataUri === "string" ? dataUri : dataUri?.src || "";
+            const base64String = src.split(",")[1] || "";
+            if (!base64String) {
+                throw new Error("Hasil gambar kosong");
+            }
+
+            let hasilUpload = null;
+            await nsaTampilkanAnimasiPrinterApotek({
+                dataUrl: src,
+                labelStatus: "Mencetak & Mengarsipkan ke NSA Cloud...",
+                onAction: async () => {
+                    btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Mengunggah...`;
+                    const payload = { action: "generateServerJPG", filename: namaFile, image_blob: base64String };
+                    const res = await fetch(API_URL_UPLOAD_APOTEK, {
+                        method: "POST",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    const rawText = await res.text();
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+                    }
+                    try {
+                        hasilUpload = JSON.parse(rawText);
+                    } catch {
+                        throw new Error(`Respons bukan JSON: ${rawText.slice(0, 120)}`);
+                    }
+                }
+            });
+
+            if (hasilUpload) {
+                if (hasilUpload.status === "success") {
+                    alert(hasilUpload.message || "Berhasil diarsipkan ke NSA Cloud.");
+                } else {
+                    alert("Gagal: " + (hasilUpload.message || "Respons tidak diketahui"));
+                }
+            }
+        })
+        .catch((err) => {
+            console.error("Upload error:", err);
+            alert("Gagal mengupload ke Cloud Drive: " + (err?.message || err));
+        })
+        .finally(() => {
+            btn.removeAttribute("disabled");
+            btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-sm"></i> Arsipkan ke NSA Cloud`;
         });
 }
 
@@ -6690,15 +6956,61 @@ function uploadKartuApotekKeDrive() {
             </div> 
         </div>
 
+<!-- Footer Tombol Aksi -->
         <div class="px-6 py-4 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-3 flex-shrink-0">
-            <button type="button" id="btn-upload-presensi-cloud" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 font-bold text-xs rounded-2xl uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 border border-slate-700/60 shadow-md transform active:scale-95">
-                <i class="fa-solid fa-cloud-arrow-up text-sm"></i> Arsipkan ke Cloud Drive
+            <button type="button" id="btn-upload-presensi-cloud-apotek" onclick="uploadKartuApotekKeDrive()" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-pink-400 hover:text-pink-300 font-bold text-xs rounded-2xl uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 border border-slate-700/60 shadow-md active:scale-95">
+                <i class="fa-solid fa-cloud-arrow-up text-sm"></i> Arsipkan ke NSA Cloud
             </button>
-            <button type="button" id="btn-unduh-pdf" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs rounded-2xl uppercase tracking-wider shadow-[0_4px_20px_rgba(16,185,129,0.4)] hover:shadow-[0_4px_25px_rgba(16,185,129,0.6)] transition-all duration-200 flex items-center justify-center gap-2 transform active:scale-95">
+            <button type="button" id="btn-unduh-pdf-apotek" onclick="unduhKartuApotekPdf()" class="px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-black text-xs rounded-2xl uppercase tracking-wider shadow-[0_4px_20px_rgba(236,72,153,0.4)] transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
                 <i class="fa-solid fa-file-pdf text-sm"></i> Unduh Dokumen PDF
             </button>
         </div>
 
+    </div>
+</div>
+
+<!-- MODAL ANIMASI PRINTER KARTU PRESENSI APOTEK (z-[15000]) -->
+<div id="modal-printer-kartu-apotek" aria-hidden="true" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[15000] flex items-center justify-center p-3 transition-opacity duration-300 opacity-0 pointer-events-none hidden">
+    <div class="bg-slate-900 w-full max-w-md rounded-[28px] border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-pulse"></span>
+                <span id="nsa-printer-status-text-apotek" class="text-xs font-black text-pink-200 uppercase tracking-wider">Mencetak Kartu Presensi...</span>
+            </div>
+            <button type="button" id="nsa-btn-tutup-printer-apotek" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <div id="nsa-wrapper-svg-printer-apotek" class="relative p-4 bg-slate-950 flex flex-col items-center justify-center">
+            <!-- Bodi Printer SVG Auto-Fit -->
+            <svg viewBox="0 0 320 96" class="w-full max-w-[320px] h-auto select-none">
+                <rect x="20" y="28" width="280" height="54" rx="14" fill="#1e293b" stroke="#ec4899" stroke-width="2.5" />
+                <rect x="52" y="16" width="216" height="18" rx="6" fill="#0f172a" stroke="#f472b6" stroke-width="2" />
+                <circle cx="268" cy="54" r="5" fill="#10b981" />
+                <rect x="44" y="68" width="232" height="8" rx="4" fill="#090d16" />
+            </svg>
+
+            <!-- Slot Kertas Keluar -->
+            <div id="nsa-slot-kertas-printer-apotek" class="relative -mt-4 w-full h-[330px] flex items-start justify-center overflow-hidden rounded-2xl bg-slate-900/70 border border-slate-800 pt-2">
+                <div id="nsa-kertas-slip-animasi-apotek" class="relative rounded-xl overflow-hidden shadow-xl border border-pink-200 bg-white">
+                    <img id="nsa-img-slip-tercetak-apotek" alt="Preview Kartu Presensi" class="block w-full h-full object-contain" />
+                </div>
+
+                <!-- Overlay Centang Sukses -->
+                <div id="nsa-centang-sukses-overlay-apotek" class="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none">
+                    <div id="nsa-centang-badge-apotek" class="w-20 h-20 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xl transform scale-75 transition-transform duration-300">
+                        <i class="fa-solid fa-check text-4xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="nsa-printer-footer-aksi-apotek" class="hidden px-4 py-3 bg-slate-950 border-t border-slate-800 justify-end gap-2">
+            <button type="button" id="nsa-btn-share-manual-slip-apotek" class="w-full py-2.5 px-4 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-right"></i> Selesai / Ulangi Aksi
+            </button>
+        </div>
     </div>
 </div>
 
