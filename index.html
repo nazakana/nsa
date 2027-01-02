@@ -5883,25 +5883,25 @@ function inisialisasiPanzoomApotek() {
     if (!areaCetakApotek || typeof Panzoom === "undefined") return;
 
     if (panzoomInstanceApotek) {
-        try { panzoomInstanceApotek.destroy(); } catch(e) {}
+        try { panzoomInstanceApotek.destroy(); } catch (e) {}
     }
 
     panzoomInstanceApotek = Panzoom(areaCetakApotek, {
         maxScale: 4.0,
         minScale: 0.1,
         startScale: 1,
-        contain: 'none',
+        contain: "none",
         canvas: true,
-        cursor: 'grab'
+        cursor: "grab"
     });
 
     if (wrapperViewportApotek) {
-        wrapperViewportApotek.addEventListener('wheel', panzoomInstanceApotek.zoomWithWheel, { passive: false });
+        wrapperViewportApotek.addEventListener("wheel", panzoomInstanceApotek.zoomWithWheel, { passive: false });
 
         const parentTarget = areaCetakApotek.parentElement || wrapperViewportApotek;
-        parentTarget.addEventListener('pointerdown', panzoomInstanceApotek.handleDown);
-        parentTarget.addEventListener('pointermove', panzoomInstanceApotek.handleMove);
-        parentTarget.addEventListener('pointerup', panzoomInstanceApotek.handleUp);
+        parentTarget.addEventListener("pointerdown", panzoomInstanceApotek.handleDown);
+        parentTarget.addEventListener("pointermove", panzoomInstanceApotek.handleMove);
+        parentTarget.addEventListener("pointerup", panzoomInstanceApotek.handleUp);
     }
 }
 
@@ -5949,7 +5949,7 @@ function resetPanzoomMurniApotek() {
     }
 }
 
-window.addEventListener("resize", function() {
+window.addEventListener("resize", function () {
     const lebarLayarSekarang = window.innerWidth;
     if (lebarLayarSekarang !== lebarLayarSebelumnyaApotek) {
         lebarLayarSebelumnyaApotek = lebarLayarSekarang;
@@ -5958,15 +5958,15 @@ window.addEventListener("resize", function() {
 });
 
 // AUTOMATIC OBSERVER APOTEK
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
     const modalTarget = document.getElementById("modal-kartu-presensi-apotek");
-    
+
     if (modalTarget) {
-        const observer = new MutationObserver(function(mutations) {
-            mutations.forEach(function(mutation) {
+        const observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
                 if (mutation.attributeName === "class") {
-                    const isVisible = !modalTarget.classList.contains("hidden") && 
-                                      !modalTarget.classList.contains("opacity-0");
+                    const isVisible = !modalTarget.classList.contains("hidden") &&
+                        !modalTarget.classList.contains("opacity-0");
                     if (isVisible) {
                         requestAnimationFrame(() => {
                             setTimeout(() => {
@@ -5984,14 +5984,14 @@ document.addEventListener("DOMContentLoaded", function() {
 
 // SINKRONISASI CATATAN APOTEK
 function sinkronisasiCatatanApotek() {
-    const listChipsInput = document.querySelectorAll('.input-catatan-chip-apotek');
+    const listChipsInput = document.querySelectorAll(".input-catatan-chip-apotek");
     const mirrorCatatan = document.getElementById("mirror-catatan-final-apotek");
-    
+
     if (mirrorCatatan) {
         let htmlListChips = "";
         let adaIsi = false;
 
-        listChipsInput.forEach(input => {
+        listChipsInput.forEach((input) => {
             const isiPoin = input.value.trim();
             if (isiPoin !== "") {
                 adaIsi = true;
@@ -6003,13 +6003,15 @@ function sinkronisasiCatatanApotek() {
                 `;
             }
         });
-        mirrorCatatan.innerHTML = adaIsi ? htmlListChips : `<li class="flex items-start gap-1.5 text-slate-400 italic font-normal">- BELUM ADA CATATAN -</li>`;
+        mirrorCatatan.innerHTML = adaIsi
+            ? htmlListChips
+            : `<li class="flex items-start gap-1.5 text-slate-400 italic font-normal">- BELUM ADA CATATAN -</li>`;
     }
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-    document.querySelectorAll('.input-catatan-chip-apotek').forEach(input => {
-        input.addEventListener('input', sinkronisasiCatatanApotek);
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".input-catatan-chip-apotek").forEach((input) => {
+        input.addEventListener("input", sinkronisasiCatatanApotek);
     });
 });
 
@@ -6053,11 +6055,11 @@ function pemicuBukaKartuApotek() {
 
     // FETCH DATA API SPREADSHEET APOTEK
     fetch(`${API_URL_KARTU_APOTEK}?sheetName=${encodeURIComponent(namaKaryawan)}&tanggal=${encodeURIComponent(tglInput)}`)
-        .then(res => {
+        .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
         })
-        .then(result => {
+        .then((result) => {
             if (result.status !== "success" || !result.data || result.data.length === 0) {
                 tabelKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
                 tabelKanan.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Kosong</td></tr>`;
@@ -6069,7 +6071,7 @@ function pemicuBukaKartuApotek() {
             const barisTerakhir = result.data[totalDataAwal - 1];
             const periodeAktif = barisTerakhir?.periode || result.data[0]?.periode;
 
-            const dataRows = result.data.filter(row => row.periode === periodeAktif);
+            const dataRows = result.data.filter((row) => row.periode === periodeAktif);
 
             if (dataRows.length === 0) {
                 tabelKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-amber-600 text-[10px]">Data Periode Ini Kosong</td></tr>`;
@@ -6098,23 +6100,38 @@ function pemicuBukaKartuApotek() {
                     teksPresensiDisplay = jamKhususStr;
                 }
 
-                if (presensiStr.includes("Shift 1")) countShift1++;
-                else if (presensiStr.includes("Shift 2")) countShift2++;
-                else if (presensiStr.includes("Lembur")) countLembur++;
-                else if (presensiStr.includes("Khusus")) countKhusus++;
-                else if (presensiStr.includes("Libur")) countLibur++;
+                // Ringkas label shift agar tidak wrap 2 baris di kanvas 756x756
+                const presensiLower = teksPresensiDisplay.toLowerCase();
+                if (presensiLower.includes("shift 1")) {
+                    teksPresensiDisplay = "SHIFT 1";
+                } else if (presensiLower.includes("shift 2")) {
+                    teksPresensiDisplay = "SHIFT 2";
+                } else if (presensiLower.includes("shift 3")) {
+                    teksPresensiDisplay = "SHIFT 3";
+                } else if (presensiLower.includes("lembur")) {
+                    teksPresensiDisplay = "LEMBUR";
+                } else if (presensiLower.includes("libur")) {
+                    teksPresensiDisplay = "LIBUR";
+                }
+
+                const presensiNorm = presensiStr.toLowerCase();
+                if (presensiNorm.includes("shift 1")) countShift1++;
+                else if (presensiNorm.includes("shift 2")) countShift2++;
+                else if (presensiNorm.includes("lembur")) countLembur++;
+                else if (presensiNorm.includes("khusus")) countKhusus++;
+                else if (presensiNorm.includes("libur")) countLibur++;
                 else countAbsen++;
 
                 totalDefisitMenit += parseJamKeMenit(defisitStr);
                 totalGantiMenit += parseJamKeMenit(gantiStr);
 
                 const trHtml = `
-                    <tr class="h-[18px] bg-white text-[8.5px]">
-                        <td class="border-r border-pink-900 py-0.5 text-center font-mono font-normal text-slate-500">${hariKe}</td>
-                        <td class="border-r border-pink-900 py-0.5 text-center font-semibold">${formatSingkatTanggalIndo(row.tanggal)}</td>
-                        <td class="border-r border-pink-900 py-0.5 text-center uppercase tracking-tighter text-[8px] font-black">${teksPresensiDisplay}</td>
-                        <td class="border-r border-pink-900 py-0.5 text-center text-amber-700">${defisitStr !== "00:00" ? defisitStr : "-"}</td>
-                        <td class="py-0.5 text-center text-emerald-700">${gantiStr !== "00:00" ? gantiStr : "-"}</td>
+                    <tr class="h-[22px] bg-white text-[8.5px] leading-none">
+                        <td class="border-r border-pink-900 px-1 py-0.5 text-center font-mono font-normal text-slate-500 whitespace-nowrap">${hariKe}</td>
+                        <td class="border-r border-pink-900 px-1 py-0.5 text-center font-semibold whitespace-nowrap">${formatSingkatTanggalIndo(row.tanggal)}</td>
+                        <td class="border-r border-pink-900 px-1 py-0.5 text-center uppercase tracking-tight text-[8px] font-black whitespace-nowrap overflow-hidden text-ellipsis">${teksPresensiDisplay}</td>
+                        <td class="border-r border-pink-900 px-1 py-0.5 text-center text-amber-700 whitespace-nowrap">${defisitStr !== "00:00" ? defisitStr : "-"}</td>
+                        <td class="px-1 py-0.5 text-center text-emerald-700 whitespace-nowrap">${gantiStr !== "00:00" ? gantiStr : "-"}</td>
                     </tr>
                 `;
 
@@ -6134,7 +6151,7 @@ function pemicuBukaKartuApotek() {
             document.getElementById("rekap-shift2-apotek").textContent = `${countShift2} hari`;
             document.getElementById("rekap-lembur-apotek").textContent = `${countLembur} hari`;
             document.getElementById("rekap-khusus-apotek").textContent = `${countKhusus} hari`;
-            document.getElementById("rekap-totalkERJA-apotek").textContent = `${countShift1 + countShift2 + countLembur + countKhusus} hari`;
+            document.getElementById("rekap-total-kerja-apotek").textContent = `${countShift1 + countShift2 + countLembur + countKhusus} hari`;
             document.getElementById("rekap-libur-apotek").textContent = `${countLibur} hari`;
             document.getElementById("rekap-absen-apotek").textContent = `${countAbsen} hari`;
 
@@ -6151,7 +6168,7 @@ function pemicuBukaKartuApotek() {
                 elIndikator.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Defisit Jam tersisa: ${formatMenitKeTeksJam(sisaMenit)}`;
             }
         })
-        .catch(err => {
+        .catch((err) => {
             console.error("Gagal membaca kartu presensi apotek:", err);
             tabelKiri.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-rose-600 text-[10px]">Gagal Memuat Data</td></tr>`;
         });
@@ -6171,8 +6188,8 @@ function tutupModalKartuApotek() {
 function parseJamKeMenit(strJam) {
     if (!strJam || strJam === "-") return 0;
     const parts = strJam.split(":");
-    const jam = parseInt(parts[0]) || 0;
-    const menit = parseInt(parts[1]) || 0;
+    const jam = parseInt(parts[0], 10) || 0;
+    const menit = parseInt(parts[1], 10) || 0;
     return (jam * 60) + menit;
 }
 
@@ -6186,34 +6203,31 @@ function formatSingkatTanggalIndo(strTanggalFull) {
     if (!strTanggalFull) return "-";
 
     const NAMA_HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-    
-    // Jika format input adalah 'YYYY-MM-DD' (contoh: '2026-10-17')
+
     if (strTanggalFull.includes("-")) {
         const parts = strTanggalFull.split("-");
         if (parts.length === 3) {
             const tahun = parseInt(parts[0], 10);
-            const bulan = parseInt(parts[1], 10) - 1; // Month di JS Date dimulai dari 0
+            const bulan = parseInt(parts[1], 10) - 1;
             const tanggal = parseInt(parts[2], 10);
-            
+
             const objDate = new Date(tahun, bulan, tanggal);
             if (!isNaN(objDate.getTime())) {
                 const hari = NAMA_HARI[objDate.getDay()];
-                const tglPadded = String(tanggal).padStart(2, '0');
-                const blnPadded = String(bulan + 1).padStart(2, '0');
-                
+                const tglPadded = String(tanggal).padStart(2, "0");
+                const blnPadded = String(bulan + 1).padStart(2, "0");
+
                 return `${hari}, ${tglPadded}/${blnPadded}`;
             }
         }
     }
 
-    // Fallback jika data dari API berbentuk string teks (contoh: "Sabtu, 17 Oktober 2026")
     const partsKoma = strTanggalFull.split(",");
     if (partsKoma.length >= 2) {
         const hariStr = partsKoma[0].trim().substring(0, 3);
         const tglFullStr = partsKoma[1].trim().split(" ");
-        const tglAngka = (tglFullStr[0] || "").padStart(2, '0');
-        
-        // Peta bulan jika dikirim nama bulan teks
+        const tglAngka = (tglFullStr[0] || "").padStart(2, "0");
+
         const petaBulan = {
             "january": "01", "januari": "01", "february": "02", "februari": "02",
             "march": "03", "maret": "03", "april": "04", "may": "05", "mei": "05",
@@ -6230,42 +6244,114 @@ function formatSingkatTanggalIndo(strTanggalFull) {
     return strTanggalFull;
 }
 
+// HELPER JALANKAN html2pdf TANPA GESER KIRI (UNTUK PDF & JPG)
+function jalankanHtml2PdfApotek(elementTarget, namaFile, modeOutput = "save") {
+    sinkronisasiCatatanApotek();
+
+    const parentAsli = elementTarget.parentNode;
+    const nextSiblingAsli = elementTarget.nextSibling;
+    const styleAsli = elementTarget.getAttribute("style") || "";
+
+    const stage = document.createElement("div");
+    stage.style.cssText = [
+        "position:fixed",
+        "inset:0",
+        "width:756px",
+        "height:756px",
+        "overflow:hidden",
+        "background:#ffffff",
+        "z-index:2147483647",
+        "opacity:0.01",
+        "pointer-events:none"
+    ].join(";");
+
+    elementTarget.style.cssText = [
+        "width:756px",
+        "height:756px",
+        "min-width:756px",
+        "min-height:756px",
+        "max-width:756px",
+        "max-height:756px",
+        "margin:0",
+        "transform:none",
+        "border-radius:0",
+        "box-shadow:none"
+    ].join(";");
+
+    stage.appendChild(elementTarget);
+    document.body.appendChild(stage);
+
+    const opsiSetelan = {
+        margin: 0,
+        filename: namaFile,
+        image: { type: "jpeg", quality: 0.92 },
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 756,
+            height: 756,
+            windowWidth: 756,
+            windowHeight: 756
+        },
+        jsPDF: { unit: "cm", format: [20, 20], orientation: "portrait" }
+    };
+
+const worker = html2pdf().set(opsiSetelan).from(elementTarget);
+
+    const promise = modeOutput === "dataurl"
+        ? worker.toPdf().get("canvas").then((canvas) => canvas.toDataURL("image/jpeg", 0.85))
+        : worker.save();
+
+    return promise.then(
+        (hasil) => {
+            elementTarget.setAttribute("style", styleAsli);
+            if (parentAsli) {
+                parentAsli.insertBefore(elementTarget, nextSiblingAsli);
+            }
+            stage.remove();
+            requestAnimationFrame(() => autoFitPanzoomApotek());
+            return hasil;
+        },
+        (err) => {
+            elementTarget.setAttribute("style", styleAsli);
+            if (parentAsli) {
+                parentAsli.insertBefore(elementTarget, nextSiblingAsli);
+            }
+            stage.remove();
+            requestAnimationFrame(() => autoFitPanzoomApotek());
+            throw err;
+        }
+    );
+}
+
 // UNDUH PDF LOKAL APOTEK
 function unduhKartuApotekPdf() {
     const elementTarget = document.getElementById("area-cetak-pdf-apotek");
     const btn = document.getElementById("btn-unduh-pdf-apotek");
     if (!elementTarget) return;
 
-    sinkronisasiCatatanApotek();
-
     const txtNama = document.getElementById("modal-nama-karyawan-apotek")?.textContent || "Karyawan";
     const txtPeriode = document.getElementById("modal-periode-kerja-apotek")?.textContent || "Periode";
-    const namaFile = `Kartu_Presensi_Apotek_${txtNama.replace(/\s+/g, '_')}_${txtPeriode.replace(/\s+/g, '_')}.pdf`;
+    const namaFile = `Kartu_Presensi_Apotek_${txtNama.replace(/\s+/g, "_")}_${txtPeriode.replace(/\s+/g, "_")}.pdf`;
 
     btn.setAttribute("disabled", "disabled");
     btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Merender PDF...`;
 
-    const styleAsli = elementTarget.getAttribute("style") || "";
-    elementTarget.style.setProperty("transform", "none", "important");
-
-    const opsiSetelan = {
-        margin: 0,
-        filename: namaFile,
-        image: { type: 'jpeg', quality: 1.0 },
-        html2canvas: { scale: 3, useCORS: true, logging: false, scrollY: 0, scrollX: 0, width: 756, height: 756 },
-        jsPDF: { unit: 'cm', format: [20, 20], orientation: 'portrait' }
-    };
-
-    html2pdf().set(opsiSetelan).from(elementTarget).save().then(() => {
-        elementTarget.setAttribute("style", styleAsli);
-        btn.removeAttribute("disabled");
-        btn.innerHTML = `<i class="fa-solid fa-file-pdf text-sm"></i> Unduh Dokumen PDF`;
-    }).catch(err => {
-        console.error(err);
-        elementTarget.setAttribute("style", styleAsli);
-        btn.removeAttribute("disabled");
-        btn.innerHTML = `<i class="fa-solid fa-file-pdf text-sm"></i> Unduh Dokumen PDF`;
-    });
+    jalankanHtml2PdfApotek(elementTarget, namaFile, "save")
+        .catch((err) => {
+            console.error("Gagal render PDF apotek:", err);
+            alert("Gagal merender PDF: " + (err?.message || err));
+        })
+        .finally(() => {
+            btn.removeAttribute("disabled");
+            btn.innerHTML = `<i class="fa-solid fa-file-pdf text-sm"></i> Unduh Dokumen PDF`;
+        });
 }
 
 // UPLOAD GAMBAR KE DRIVE APOTEK
@@ -6274,52 +6360,57 @@ function uploadKartuApotekKeDrive() {
     const btn = document.getElementById("btn-upload-presensi-cloud-apotek");
     if (!elementTarget) return;
 
-    sinkronisasiCatatanApotek();
-
     const txtNama = document.getElementById("modal-nama-karyawan-apotek")?.textContent || "Karyawan";
     const txtPeriode = document.getElementById("modal-periode-kerja-apotek")?.textContent || "Periode";
-    const namaFile = `Kartu_Presensi_Apotek_${txtNama.replace(/\s+/g, '_')}_${txtPeriode.replace(/\s+/g, '_')}.jpg`;
+    const namaFile = `Kartu_Presensi_Apotek_${txtNama.replace(/\s+/g, "_")}_${txtPeriode.replace(/\s+/g, "_")}.jpg`;
 
     btn.setAttribute("disabled", "disabled");
     btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Merender...`;
 
-    const styleAsli = elementTarget.getAttribute("style") || "";
-    elementTarget.style.setProperty("transform", "none", "important");
+    jalankanHtml2PdfApotek(elementTarget, namaFile, "dataurl")
+        .then((dataUri) => {
+            const src = typeof dataUri === "string" ? dataUri : dataUri?.src || "";
+            const base64String = src.split(",")[1] || "";
+            if (!base64String) {
+                throw new Error("Hasil gambar kosong");
+            }
 
-    const opsiSetelan = {
-        margin: 0,
-        filename: namaFile,
-        image: { type: 'jpeg', quality: 1.0 },
-        html2canvas: { scale: 3, useCORS: true, logging: false, scrollY: 0, scrollX: 0, width: 756, height: 756 },
-        jsPDF: { unit: 'cm', format: [20, 20], orientation: 'portrait' }
-    };
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Mengunggah...`;
 
-    html2pdf().set(opsiSetelan).from(elementTarget).outputImg('dataurl').then(function(dataUri) {
-        elementTarget.setAttribute("style", styleAsli);
-        const base64String = dataUri.split(',')[1];
-
-        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Mengunggah...`;
-
-        const payload = { action: "generateServerJPG", filename: namaFile, image_blob: base64String };
-        return fetch(API_URL_UPLOAD_APOTEK, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            const payload = { action: "generateServerJPG", filename: namaFile, image_blob: base64String };
+            return fetch(API_URL_UPLOAD_APOTEK, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+        })
+        .then(async (res) => {
+            const rawText = await res.text();
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+            }
+            try {
+                return JSON.parse(rawText);
+            } catch {
+                throw new Error(`Respons bukan JSON: ${rawText.slice(0, 120)}`);
+            }
+        })
+        .then((result) => {
+            if (result.status === "success") {
+                alert(result.message || "Berhasil diarsipkan ke NSA Cloud.");
+            } else {
+                alert("Gagal: " + (result.message || "Respons tidak diketahui"));
+            }
+        })
+        .catch((err) => {
+            console.error("Upload error:", err);
+            alert("Gagal mengupload ke Cloud Drive: " + (err?.message || err));
+        })
+        .finally(() => {
+            btn.removeAttribute("disabled");
+            btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-sm"></i> Arsipkan ke NSA Cloud`;
         });
-    })
-    .then(res => res.json())
-    .then(result => {
-        alert(result.status === "success" ? result.message : "Gagal: " + result.message);
-    })
-    .catch(err => {
-        console.error("Upload error:", err);
-        alert("Gagal mengupload ke Cloud Drive.");
-    })
-    .finally(() => {
-        elementTarget.setAttribute("style", styleAsli);
-        btn.removeAttribute("disabled");
-        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-sm"></i> Arsipkan ke Cloud Drive`;
-    });
 }
 </script>
 
@@ -7070,7 +7161,7 @@ function uploadKartuApotekKeDrive() {
         <div class="p-5 overflow-y-auto overflow-x-hidden modal-scroll-container flex-1 bg-slate-950 pattern-grid-lg flex justify-center items-start">
             
 <!-- Wrapper Viewport Cetak Apotek -->
-<div id="wrapper-viewport-cetak-apotek" class="relative overflow-hidden flex items-center justify-center w-full max-w-[756px] h-[756px] mx-auto rounded-[24px] touch-none select-none">
+<div id="wrapper-viewport-cetak-apotek" class="relative overflow-hidden flex items-center justify-center w-full max-w-[756px] aspect-square mx-auto rounded-[24px] touch-none select-none">
     
     <!-- AREA CANVAS CETAK 756x756px (TEMA PINK APOTEK) -->
     <div id="area-cetak-pdf-apotek" class="bg-white text-slate-900 pt-4 px-6 pb-6 rounded-[24px] border border-slate-200 shadow-2xl flex flex-col justify-between [color-scheme:light]" style="width: 756px; height: 756px; min-width: 756px; min-height: 756px; font-family: 'Arial', sans-serif; box-sizing: border-box; transform-origin: center center; touch-action: none;">
@@ -7163,7 +7254,7 @@ function uploadKartuApotekKeDrive() {
                     </li>
                     <li class="flex justify-between items-center bg-pink-600 text-white rounded-lg px-2 py-0.5 shadow-2xs">
                         <span class="font-black text-[9px] uppercase">TOTAL HARI KERJA</span>
-                        <span id="rekap-totalkERJA-apotek" class="font-black text-white bg-pink-800 px-1.5 py-0.2 rounded text-[9px]">0 hari</span>
+                        <span id="rekap-total-kerja-apotek" class="font-black text-white bg-pink-800 px-1.5 py-0.2 rounded text-[9px]">0 hari</span>
                     </li>
                     <li class="flex justify-between items-center bg-white border border-amber-200 rounded-lg px-2 py-0.5 shadow-2xs">
                         <span class="font-bold text-amber-900 text-[9px]">Libur</span>
