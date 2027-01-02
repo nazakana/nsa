@@ -1819,14 +1819,18 @@ html.dark-mode-active #greeting-icon-container {
                     <select id="select_bulan_operasional" required
                         class="w-full appearance-none px-4 py-3 pr-10 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-sm">
                         <option value="" disabled selected>-- Pilih Bulan Buku Kerja --</option>
-                        <option value="Mei2026">Mei 2026</option>
-                        <option value="Juni2026">Juni 2026</option>
-                        <option value="Juli2026">Juli 2026</option>
-                        <option value="Agustus2026">Agustus 2026</option>
-                        <option value="September2026">September 2026</option>
-                        <option value="Oktober2026">Oktober 2026</option>
-                        <option value="November2026">November 2026</option>
-                        <option value="Desember2026">Desember 2026</option>
+                        <option value="Januari2027">Januari 2027</option>
+                        <option value="Februari2027">Februari 2027</option>
+						<option value="Maret2027">Maret 2027</option>
+						<option value="April2027">April 2027</option>
+						<option value="Mei2027">Mei 2027</option>
+						<option value="Juni2027">Juni 2027</option>
+						<option value="Juli2027">Juli 2027</option>
+						<option value="Agustus2027">Agustus 2027</option>
+						<option value="September2027">September 2027</option>
+						<option value="Oktober2027">Oktober 2027</option>
+						<option value="November027">November 2027</option>
+						<option value="Desember2027">Desember 2027</option>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-emerald-600">
                         <i class="fa-solid fa-chevron-down text-xs"></i>
@@ -1863,7 +1867,7 @@ html.dark-mode-active #greeting-icon-container {
          
         </div>
 
-        <!-- Grid Pilihan Bulan & Tahun -->
+ <!-- Grid Pilihan Bulan & Tahun -->
         <div class="p-4 sm:p-5 bg-slate-50/60 border border-slate-200/80 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
             
             <div>
@@ -1873,6 +1877,7 @@ html.dark-mode-active #greeting-icon-container {
                 <div class="relative">
                     <select id="upload_pdf_bulan" onchange="perbaruiPratinjauNamaFile()"
                         class="w-full appearance-none px-4 py-3 pr-10 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-sm">
+                        <option value="" disabled selected>-- Pilih Bulan Buku Kerja --</option>
                         <option value="Januari">Januari</option>
                         <option value="Februari">Februari</option>
                         <option value="Maret">Maret</option>
@@ -1880,7 +1885,7 @@ html.dark-mode-active #greeting-icon-container {
                         <option value="Mei">Mei</option>
                         <option value="Juni">Juni</option>
                         <option value="Juli">Juli</option>
-                        <option value="Agustus" selected>Agustus</option>
+                        <option value="Agustus">Agustus</option>
                         <option value="September">September</option>
                         <option value="Oktober">Oktober</option>
                         <option value="November">November</option>
@@ -1899,8 +1904,9 @@ html.dark-mode-active #greeting-icon-container {
                 <div class="relative">
                     <select id="upload_pdf_tahun" onchange="perbaruiPratinjauNamaFile()"
                         class="w-full appearance-none px-4 py-3 pr-10 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-sm">
+                        <option value="" disabled selected>-- Pilih Tahun Buku Kerja --</option>
                         <option value="2025">2025</option>
-                        <option value="2026" selected>2026</option>
+                        <option value="2026">2026</option>
                         <option value="2027">2027</option>
                         <option value="2028">2028</option>
                     </select>
@@ -1983,10 +1989,15 @@ function perbaruiPratinjauNamaFile() {
     const bulan = document.getElementById("upload_pdf_bulan").value;
     const tahun = document.getElementById("upload_pdf_tahun").value;
     const previewEl = document.getElementById("label_preview_nama_file");
-    
-    if (previewEl) {
-        previewEl.textContent = `Penutupan Pembukuan - ${bulan} ${tahun}.pdf`;
+
+    if (!previewEl) return;
+
+    if (!bulan) {
+        previewEl.textContent = "Penutupan Pembukuan - [Pilih Bulan] " + (tahun || "") + ".pdf";
+        return;
     }
+
+    previewEl.textContent = `Penutupan Pembukuan - ${bulan} ${tahun}.pdf`;
 }
 
 // Menampilkan nama file yang dipilih di UI
@@ -2008,23 +2019,41 @@ function tanganiSeleksiFilePdf(input) {
 
 // Batalkan pilihan file PDF
 function batalSeleksiFilePdf(e) {
-    e.stopPropagation();
+    if (e && typeof e.stopPropagation === "function") {
+        e.stopPropagation();
+    }
     const input = document.getElementById("input_file_pdf");
     const placeholder = document.getElementById("placeholder_upload_pdf");
     const indikator = document.getElementById("indikator_file_terpilih");
+    const namaEl = document.getElementById("nama_file_terpilih");
+    const ukuranEl = document.getElementById("ukuran_file_terpilih");
 
-    input.value = "";
-    placeholder.classList.remove("hidden");
-    indikator.classList.add("hidden");
+    if (input) input.value = "";
+    if (namaEl) namaEl.textContent = "";
+    if (ukuranEl) ukuranEl.textContent = "";
+    if (indikator) indikator.classList.add("hidden");
+    if (placeholder) placeholder.classList.remove("hidden");
 }
 
-// Proses Kirim Data File PDF via doPost
+// Kirim Data File PDF via doPost
 async function prosesUnggahLaporanPdf() {
     const fileInput = document.getElementById("input_file_pdf");
     const bulan = document.getElementById("upload_pdf_bulan").value;
     const tahun = document.getElementById("upload_pdf_tahun").value;
     const btnSubmit = document.getElementById("tombol_kirim_pdf");
     const bannerStatus = document.getElementById("banner_status_upload");
+
+    if (!bulan) {
+        alert("Silakan pilih Bulan Buku Kerja terlebih dahulu!");
+        document.getElementById("upload_pdf_bulan").focus();
+        return;
+    }
+
+    if (!tahun) {
+        alert("Silakan pilih Tahun Buku Kerja terlebih dahulu!");
+        document.getElementById("upload_pdf_tahun").focus();
+        return;
+    }
 
     if (!fileInput.files || !fileInput.files[0]) {
         alert("Silakan pilih berkas PDF terlebih dahulu!");
@@ -2063,7 +2092,7 @@ async function prosesUnggahLaporanPdf() {
             bannerStatus.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-2"></i> Berhasil! Berkas tersimpan sebagai: <b>${result.fileName}</b>`;
 
             // Reset Input File
-            batalSeleksiFilePdf(new Event('click'));
+            batalSeleksiFilePdf(new Event("click"));
 
             // Opsi: Panggil ulang pemuatan arsip jika fungsi ini ada di JS Anda
             if (typeof fetchArchiveData === "function") {
@@ -2072,7 +2101,6 @@ async function prosesUnggahLaporanPdf() {
         } else {
             throw new Error(result.message || "Gagal menyimpan berkas");
         }
-
     } catch (error) {
         console.error("Gagal Upload:", error);
         bannerStatus.className = "text-center p-3.5 rounded-[16px] text-xs font-black bg-red-50 text-red-800 border-2 border-red-200 block";
@@ -2092,6 +2120,9 @@ function konversiFileKeBase64(file) {
         reader.onerror = (err) => reject(err);
     });
 }
+
+// Sinkronkan pratinjau saat halaman pertama kali dimuat
+document.addEventListener("DOMContentLoaded", perbaruiPratinjauNamaFile);
 </script>
 
 
@@ -5437,54 +5468,83 @@ window.card2NominalData = { val: 'Rp 0', hidden: false };
     // 1. URL Web App Google Apps Script Nurjaya Photocopy
     const SPREADSHEET_BASE_URL = "https://script.google.com/macros/s/AKfycbxS5Ly5fEBsZqIKCj1BAIQW5ns5AyQ87NgPN2hINvSsqGf3GOo7bwXAW3yfVIS1nxkKbQ/exec";
 
+    // Helper: set tampilan jika data kosong / gagal dimuat agar tidak looping loading
+    function tampilkanStatusKosong(pesanTanggal = 'Belum ada data') {
+        window.card2NominalData.val = 'Rp 0';
+
+        const elTglCard = document.getElementById('hari-terbaru-tgl-card');
+        if (elTglCard) elTglCard.innerText = pesanTanggal;
+
+        const elTglModal = document.getElementById('hari-terbaru-tgl');
+        if (elTglModal) elTglModal.innerText = pesanTanggal;
+
+        const elKotorCard = document.getElementById('hari-terbaru-kotor-card');
+        if (elKotorCard) {
+            elKotorCard.innerText = window.card2NominalData.hidden ? '••••••••' : window.card2NominalData.val;
+        }
+
+        const elKotorModal = document.getElementById('hari-terbaru-kotor');
+        if (elKotorModal) elKotorModal.innerText = 'Rp 0';
+    }
+
     // 2. Fungsi utama untuk menarik data dan mengisi HTML secara mandiri
     async function ambilDataLaporanHarian() {
         try {
-            // --- OTOMATISASI PENENTUAN NAMA SHEET BULAN BERJALAN ---
+            // --- OTOMATISASI PENENTUAN NAMA SHEET BULAN BERJALAN + FALLBACK BULAN SEBELUMNYA ---
             const sekarang = new Date();
             const listBulanDinamis = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            
-            const namaBulanAktif = listBulanDinamis[sekarang.getMonth()]; 
-            const tahunAktif = sekarang.getFullYear();             
-            
-            const parameterBulan = `${namaBulanAktif}${tahunAktif}`;   
-            const urlDenganParam = `${SPREADSHEET_BASE_URL}?bulan=${encodeURIComponent(parameterBulan)}`;
 
-            // Ambil data dari Google Sheets via Apps Script
-            const response = await fetch(urlDenganParam);
-            
-            if (!response.ok) {
-                throw new Error("Gagal menyambung ke server Google Apps Script");
+            const prevDate = new Date(sekarang.getFullYear(), sekarang.getMonth() - 1, 1);
+
+            const daftarKandidatBulan = [
+                `${listBulanDinamis[sekarang.getMonth()]}${sekarang.getFullYear()}`,
+                `${listBulanDinamis[prevDate.getMonth()]}${prevDate.getFullYear()}`
+            ];
+
+            let hasil = null;
+
+            // Cek bulan berjalan dulu; jika kosong/gagal, mundur 1 bulan ke belakang
+            for (const parameterBulan of daftarKandidatBulan) {
+                const urlDenganParam = `${SPREADSHEET_BASE_URL}?bulan=${encodeURIComponent(parameterBulan)}`;
+                const response = await fetch(urlDenganParam);
+
+                if (!response.ok) {
+                    continue;
+                }
+
+                const json = await response.json();
+                if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
+                    hasil = json;
+                    break;
+                }
             }
-            
-            const hasil = await response.json();
-            
-            if (hasil.status === "success" && hasil.data && hasil.data.length > 0) {
+
+            if (hasil && hasil.data && hasil.data.length > 0) {
                 const daftarData = hasil.data;
                 const dataTerbaru = daftarData[daftarData.length - 1];
-                
+
                 // --- PROSES INJEKSI DATA KE ID HTML ---
-                
+
                 // --- FIX BUG TANGGAL TERTUKAR (HARI/BULAN VS BULAN/HARI) ---
                 let teksTanggalRaw = dataTerbaru.tanggal; // String seperti "01/06/2026"
                 let teksTanggalFinal = teksTanggalRaw;
 
                 if (teksTanggalRaw) {
                     const bagian = teksTanggalRaw.split('/');
-                    
+
                     if (bagian.length === 3) {
                         const listBulanManual = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
                         const hariNama = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                        
+
                         const tgl = parseInt(bagian[0], 10);
                         const blnIndex = parseInt(bagian[1], 10) - 1;
                         const thn = parseInt(bagian[2], 10);
-                        
+
                         const blnNama = listBulanManual[blnIndex];
-                        
+
                         const tglDibuat = new Date(thn, blnIndex, tgl);
                         const hariNamaBenar = hariNama[tglDibuat.getDay()];
-                        
+
                         teksTanggalFinal = `${hariNamaBenar}, ${tgl} ${blnNama} ${thn}`;
                     }
                 }
@@ -5534,7 +5594,7 @@ window.card2NominalData = { val: 'Rp 0', hidden: false };
                 if (document.getElementById('hari-terbaru-tabungan-b')) {
                     document.getElementById('hari-terbaru-tabungan-b').innerText = 'Rp ' + Number(dataTerbaru.tabungan_b || 0).toLocaleString('id-ID');
                 }
-                
+
                 // --- ANGKA METERAI TERJUAL & KALKULASI POKOK/LABA ---
                 const qtyMeterai = Number(dataTerbaru.meterai_terjual) || 0;
 
@@ -5553,7 +5613,7 @@ window.card2NominalData = { val: 'Rp 0', hidden: false };
                 if (document.getElementById('hari-terbaru-meterai-qris')) {
                     document.getElementById('hari-terbaru-meterai-qris').innerText = dataTerbaru.meterai_terjual_qris || 0;
                 }
-                
+
                 // --- LOGIKA CEK TARGET TABUNGAN B ---
                 const targetElement = document.getElementById('hari-terbaru-target');
                 if (targetElement) {
@@ -5565,12 +5625,14 @@ window.card2NominalData = { val: 'Rp 0', hidden: false };
                         targetElement.className = 'font-black text-red-600 bg-red-50 px-3 py-1 rounded-md text-sm uppercase tracking-wider';
                     }
                 }
-                
+
             } else {
-                console.error("Data kosong atau Apps Script error:", hasil.message);
+                console.error("Data kosong pada bulan berjalan maupun bulan sebelumnya.");
+                tampilkanStatusKosong('Belum ada data');
             }
         } catch (error) {
             console.error("Gagal melakukan fetch data laporan harian:", error);
+            tampilkanStatusKosong('Gagal memuat data');
         }
     }
 
@@ -5603,7 +5665,6 @@ function toggleNominalCard(targetId, btnElement) {
     }
 }
 </script>
-
 
 
 
