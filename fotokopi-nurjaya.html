@@ -5718,23 +5718,24 @@ document.addEventListener("DOMContentLoaded", function () {
     /**
  * REVISI: Deteksi otomatis tanggal terakhir berdasarkan nilai pendapatan kotor > 0
  */
-function muatDataTerakhirCloud() {
+async function muatDataTerakhirCloud() {
     if (!bannerLastEntry) return;
-    
-    // Kita panggil parameter baru yang sudah cerdas dari server
-    fetch(`${WEB_APP_URL}?cek_terakhir=true`)
-        .then(response => response.json())
-        .then(res => {
-            if (res.status === "success" && res.tanggal_terakhir !== "-") {
-                bannerLastEntry.className = "w-full px-4 py-3 bg-green-50 border-2 border-green-200 rounded-[18px] text-xs md:text-sm text-green-800 font-bold flex items-center gap-3 transition-all duration-300";
-                bannerLastEntry.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 text-base"></i> <span>Data Operasional Terakhir: <strong class="underline font-black text-green-700">${res.tanggal_terakhir}</strong></span>`;
-            } else {
-                bannerLastEntry.innerHTML = `<i class="fa-solid fa-circle-info text-blue-600"></i> <span>Belum ada data transaksi yang tersimpan.</span>`;
-            }
-        })
-        .catch(err => {
-            console.error("Gagal memuat status entri:", err);
-        });
+
+    try {
+        const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, { cache: "no-store" }).then(r => r.json());
+        const list = Array.isArray(res.data) ? res.data : [];
+        const terakhir = list.length > 0 ? list[list.length - 1] : null;
+
+        if (res.status === "success" && terakhir && terakhir.tanggal) {
+            const labelSheet = res.sheet_digunakan ? ` (${res.sheet_digunakan})` : "";
+            bannerLastEntry.className = "w-full px-4 py-3 bg-green-50 border-2 border-green-200 rounded-[18px] text-xs md:text-sm text-green-800 font-bold flex items-center gap-3 transition-all duration-300";
+            bannerLastEntry.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 text-base"></i> <span>Data Operasional Terakhir: <strong class="underline font-black text-green-700">${terakhir.tanggal}</strong>${labelSheet}</span>`;
+        } else {
+            bannerLastEntry.innerHTML = `<i class="fa-solid fa-circle-info text-blue-600"></i> <span>Belum ada data transaksi yang tersimpan.</span>`;
+        }
+    } catch (err) {
+        console.error("Gagal memuat status entri:", err);
+    }
 }
 
     // Jalankan otomatis untuk memberi tahu kasir entri baris data terakhir
